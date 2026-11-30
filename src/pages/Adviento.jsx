@@ -102,7 +102,7 @@ function Puerta({ p, estado, onAbrir, i }) {
           {cerrada && <span className="text-crema/30"><Candado /></span>}
           {estado === 'abierta' && <span className="w-1.5 h-1.5 mt-1 rounded-full bg-teal" title="Ya la abriste" />}
           {hoy && <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-[0.12em] px-1.5 py-0.5 rounded" style={{ color: '#0B1020', background: ORO }}>Hoy</span>}
-          {hoy && <span className="sm:hidden w-1.5 h-1.5 mt-1 rounded-full" style={{ background: ORO }} />}
+          {hoy && <span className="sm:hidden text-[11px] leading-none" style={{ color: ORO }}>✦</span>}
         </span>
         <span className={`relative font-bold leading-none tracking-tight text-[2rem] sm:text-5xl tabular-nums ${cerrada ? 'text-crema/20' : 'text-crema'}`}>
           {dd(p.dia)}
@@ -345,39 +345,70 @@ function Checklist({ items }) {
   )
 }
 
-// Animación de apertura (1,6 s): el sello con el isologo se enciende y se rompe, la cinta dorada se suelta,
-// las dos hojas de la puerta se abren hacia afuera dejando salir luz, y aparece el regalo.
-const EASE_PUERTA = [0.7, 0, 0.25, 1]
+// Animación de apertura (unos 3,5 s, con misterio): el sello con el isologo late despacio, la cinta dorada se suelta,
+// por la rendija del medio se escapa luz dorada, las hojas se abren lentas, un halo dorado se expande desde el centro
+// con chispas y recién ahí aparece el regalo.
+const EASE_PUERTA = [0.45, 0, 0.2, 1]
+const CHISPAS = Array.from({ length: 18 }, (_, i) => {
+  const ang = (i / 18) * Math.PI * 2 + (i % 3) * 0.35
+  const dist = 120 + ((i * 47) % 140)
+  return { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, t: 2 + (i % 4), d: (i % 6) * 0.06 }
+})
+
 function Hojas({ dia }) {
   const hoja = 'absolute inset-y-0 w-1/2 flex items-center overflow-hidden border-white/10 [backface-visibility:hidden]'
   const fondoHoja = { background: 'linear-gradient(160deg,#16213D 0%,#0F1730 55%,#0B1226 100%)', transformStyle: 'preserve-3d' }
+  const marco = { borderColor: 'rgba(226,194,122,0.28)' }
   return (
-    <div className="pointer-events-none absolute inset-0 z-30 [perspective:1600px]" aria-hidden="true">
-      {/* Luz que sale de adentro cuando se abre */}
-      <motion.div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, rgba(34,211,238,0.55) 0%, rgba(61,123,255,0.25) 35%, transparent 70%)' }}
-        initial={{ opacity: 0 }} animate={{ opacity: [0, 0, 1, 0] }} transition={{ duration: 1.6, times: [0, 0.3, 0.55, 1] }} />
-      <motion.div className={`${hoja} left-0 border-r justify-end pr-4 origin-left`} style={fondoHoja}
-        initial={{ rotateY: 0 }} animate={{ rotateY: -112 }} transition={{ delay: 0.5, duration: 1, ease: EASE_PUERTA }}>
-        <span className="text-7xl sm:text-8xl font-bold text-crema tabular-nums">{dd(dia).slice(0, 1)}</span>
-        <span className="absolute right-0 inset-y-0 w-2 bg-gradient-to-l from-black/40 to-transparent" />
-      </motion.div>
-      <motion.div className={`${hoja} right-0 border-l justify-start pl-4 origin-right`} style={fondoHoja}
-        initial={{ rotateY: 0 }} animate={{ rotateY: 112 }} transition={{ delay: 0.5, duration: 1, ease: EASE_PUERTA }}>
-        <span className="text-7xl sm:text-8xl font-bold text-crema tabular-nums">{dd(dia).slice(1)}</span>
-        <span className="absolute left-0 inset-y-0 w-2 bg-gradient-to-r from-black/40 to-transparent" />
-      </motion.div>
-      {/* Cinta dorada vertical y horizontal */}
-      <motion.span className="absolute inset-y-0 left-[calc(50%-1.5px)] w-[3px]" style={{ background: `linear-gradient(to bottom, transparent, ${ORO}, transparent)` }}
-        initial={{ opacity: 1, scaleY: 1 }} animate={{ opacity: 0, scaleY: 0.2 }} transition={{ delay: 0.35, duration: 0.35 }} />
-      <motion.span className="absolute inset-x-0 top-[calc(50%-1.5px)] h-[3px]" style={{ background: `linear-gradient(to right, transparent, ${ORO}, transparent)` }}
-        initial={{ opacity: 1, scaleX: 1 }} animate={{ opacity: 0, scaleX: 0 }} transition={{ delay: 0.3, duration: 0.35 }} />
-      {/* Sello con el isologo: late y se rompe */}
+    <div className="pointer-events-none absolute inset-0 z-30 [perspective:1800px]" aria-hidden="true">
+      {/* Halo dorado que nace en el centro */}
       <div className="absolute inset-0 flex items-center justify-center">
-      <motion.div className="w-20 h-20 rounded-full flex items-center justify-center border"
-        style={{ background: '#0B1020', borderColor: ORO, boxShadow: `0 0 30px -4px ${ORO}` }}
-        initial={{ scale: 1, opacity: 1 }} animate={{ scale: [1, 1.12, 1, 1.6], opacity: [1, 1, 1, 0] }} transition={{ duration: 0.6, times: [0, 0.3, 0.55, 1] }}>
-        <Isologo id={`iso-sello-${dia}`} className="w-12" />
+        <motion.div className="w-[46rem] h-[46rem] rounded-full shrink-0"
+          style={{ background: 'radial-gradient(circle, rgba(255,236,184,0.95) 0%, rgba(226,194,122,0.7) 18%, rgba(226,194,122,0.25) 38%, rgba(34,211,238,0.10) 55%, transparent 70%)' }}
+          initial={{ scale: 0.05, opacity: 0 }} animate={{ scale: [0.05, 0.15, 1.1, 1.5], opacity: [0, 0.9, 1, 0] }}
+          transition={{ delay: 1.0, duration: 2.4, times: [0, 0.2, 0.6, 1], ease: 'easeOut' }} />
+      </div>
+      {/* Hojas de la puerta, con un marco dorado fino como el de un regalo */}
+      <motion.div className={`${hoja} left-0 border-r justify-end pr-5 origin-left`} style={fondoHoja}
+        initial={{ rotateY: 0 }} animate={{ rotateY: -115 }} transition={{ delay: 1.35, duration: 1.9, ease: EASE_PUERTA }}>
+        <span className="absolute inset-3 right-0 border border-r-0 rounded-l-lg" style={marco} />
+        <span className="text-7xl sm:text-8xl font-bold text-crema tabular-nums">{dd(dia).slice(0, 1)}</span>
+        <span className="absolute right-0 inset-y-0 w-3 bg-gradient-to-l from-black/50 to-transparent" />
       </motion.div>
+      <motion.div className={`${hoja} right-0 border-l justify-start pl-5 origin-right`} style={fondoHoja}
+        initial={{ rotateY: 0 }} animate={{ rotateY: 115 }} transition={{ delay: 1.35, duration: 1.9, ease: EASE_PUERTA }}>
+        <span className="absolute inset-3 left-0 border border-l-0 rounded-r-lg" style={marco} />
+        <span className="text-7xl sm:text-8xl font-bold text-crema tabular-nums">{dd(dia).slice(1)}</span>
+        <span className="absolute left-0 inset-y-0 w-3 bg-gradient-to-r from-black/50 to-transparent" />
+      </motion.div>
+      {/* Rendija de luz en el medio: se enciende antes de que se abra */}
+      <div className="absolute inset-0 flex justify-center">
+        <motion.span className="h-full w-6 shrink-0" style={{ background: 'linear-gradient(to bottom, transparent, rgba(255,236,184,0.95) 30%, rgba(255,236,184,0.95) 70%, transparent)', filter: 'blur(6px)' }}
+          initial={{ opacity: 0, scaleX: 0.1 }} animate={{ opacity: [0, 1, 1, 0], scaleX: [0.1, 0.4, 1.4, 3] }}
+          transition={{ delay: 0.7, duration: 1.6, times: [0, 0.4, 0.7, 1] }} />
+      </div>
+      {/* Cinta dorada en cruz */}
+      <motion.span className="absolute inset-y-0 left-[calc(50%-2px)] w-[4px]" style={{ background: `linear-gradient(to bottom, transparent, ${ORO} 15%, ${ORO} 85%, transparent)` }}
+        initial={{ opacity: 1, scaleY: 1 }} animate={{ opacity: 0, scaleY: 0.3 }} transition={{ delay: 0.9, duration: 0.6 }} />
+      <motion.span className="absolute inset-x-0 top-[calc(50%-2px)] h-[4px]" style={{ background: `linear-gradient(to right, transparent, ${ORO} 15%, ${ORO} 85%, transparent)` }}
+        initial={{ opacity: 1, scaleX: 1 }} animate={{ opacity: 0, scaleX: 0 }} transition={{ delay: 0.8, duration: 0.6 }} />
+      {/* Chispas doradas que salen del centro */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        {CHISPAS.map((c, i) => (
+          <motion.span key={i} className="absolute rounded-full" style={{ width: c.t, height: c.t, background: i % 4 ? ORO : '#FFF4D6', boxShadow: `0 0 8px ${ORO}` }}
+            initial={{ x: 0, y: 0, opacity: 0 }} animate={{ x: c.x, y: c.y, opacity: [0, 1, 0] }}
+            transition={{ delay: 1.5 + c.d, duration: 1.7, ease: 'easeOut' }} />
+        ))}
+      </div>
+      {/* Sello con el isologo: late despacio dos veces y se deshace en luz */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <motion.div className="w-24 h-24 rounded-full flex items-center justify-center border-2"
+          style={{ background: 'radial-gradient(circle,#141D36,#0B1020)', borderColor: ORO }}
+          initial={{ scale: 1, opacity: 1, boxShadow: `0 0 12px -2px ${ORO}` }}
+          animate={{ scale: [1, 1.08, 1, 1.1, 1.9], opacity: [1, 1, 1, 1, 0], boxShadow: [`0 0 12px -2px ${ORO}`, `0 0 40px 4px ${ORO}`, `0 0 16px 0px ${ORO}`, `0 0 60px 10px ${ORO}`, `0 0 90px 20px ${ORO}`] }}
+          transition={{ duration: 1.5, times: [0, 0.25, 0.5, 0.75, 1], ease: 'easeInOut' }}>
+          <Isologo id={`iso-sello-${dia}`} className="w-14" />
+        </motion.div>
       </div>
     </div>
   )
@@ -403,7 +434,7 @@ function Modal({ p, onCerrar, tomados, recargar }) {
         <div className="relative overflow-y-auto overscroll-contain sm:min-h-[60vh]">
           <button type="button" onClick={onCerrar} aria-label="Cerrar" className="sticky top-0 float-right z-20 m-3 w-10 h-10 rounded-full bg-fondo/80 border border-white/10 text-crema/80 hover:text-crema flex items-center justify-center">✕</button>
           <div className="relative px-5 sm:px-8 pt-6 pb-8">
-            <motion.div initial={reducir ? false : { opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: reducir ? 0 : 0.95, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
+            <motion.div initial={reducir ? false : { opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: reducir ? 0 : 2.5, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}>
               <Contenido p={p} tomados={tomados} recargar={recargar} />
             </motion.div>
           </div>
@@ -481,6 +512,12 @@ export default function Adviento() {
       </Helmet>
       <Navbar />
       <main className="relative overflow-hidden">
+        {/* Nieve dorada muy sutil, detalle navideño */}
+        <div className="adv-nieve pointer-events-none absolute inset-x-0 top-0 h-[40rem] overflow-hidden" aria-hidden="true">
+          {Array.from({ length: 22 }, (_, i) => (
+            <span key={i} style={{ left: `${(i * 37) % 100}%`, width: 2 + (i % 3), height: 2 + (i % 3), animationDuration: `${9 + (i % 5) * 2}s`, animationDelay: `-${(i * 1.7) % 12}s`, background: i % 3 ? '#E2C27A' : '#EAF0FF' }} />
+          ))}
+        </div>
         {/* Marca de agua del isologo */}
         <Isologo id="iso-fondo" className="pointer-events-none absolute -right-24 top-[28rem] w-[38rem] max-w-none opacity-[0.05]" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[36rem] bg-[radial-gradient(ellipse_at_top,rgba(61,123,255,0.18),transparent_65%)]" />
