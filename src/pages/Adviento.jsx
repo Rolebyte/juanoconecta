@@ -345,72 +345,97 @@ function Checklist({ items }) {
   )
 }
 
-// Animación de apertura (unos 3,5 s, con misterio): el sello con el isologo late despacio, la cinta dorada se suelta,
-// por la rendija del medio se escapa luz dorada, las hojas se abren lentas, un halo dorado se expande desde el centro
-// con chispas y recién ahí aparece el regalo.
-const EASE_PUERTA = [0.45, 0, 0.2, 1]
-const CHISPAS = Array.from({ length: 18 }, (_, i) => {
-  const ang = (i / 18) * Math.PI * 2 + (i % 3) * 0.35
-  const dist = 120 + ((i * 47) % 140)
-  return { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, t: 2 + (i % 4), d: (i % 6) * 0.06 }
-})
+// Revelado de la puerta (unos 4,5 s, a pantalla completa): la puerta cerrada aparece en penumbra con sus bordes
+// recorridos por luz dorada y chispas que suben; las hojas se abren y sale una luz dorada intensa que llena la pantalla;
+// la cámara entra en la luz, se dibuja un marco dorado, aparece la tarjeta del regalo y la cruza un brillo blanco.
+// Se puede saltar con un toque.
+const EASE_CINE = [0.45, 0, 0.15, 1]
+const BRASAS = Array.from({ length: 26 }, (_, i) => ({
+  x: (i * 37) % 100, t: 2 + (i % 3), dur: 2.2 + (i % 5) * 0.45, d: (i % 9) * 0.22, deriva: ((i % 5) - 2) * 14,
+}))
+const DURACION_REVELADO = 4600
 
-function Hojas({ dia }) {
-  const hoja = 'absolute inset-y-0 w-1/2 flex items-center overflow-hidden border-white/10 [backface-visibility:hidden]'
-  const fondoHoja = { background: 'linear-gradient(160deg,#16213D 0%,#0F1730 55%,#0B1226 100%)', transformStyle: 'preserve-3d' }
-  const marco = { borderColor: 'rgba(226,194,122,0.28)' }
+function Revelado({ p, onFin }) {
+  const tipo = TIPOS[p.tipo]
+  useEffect(() => {
+    const t = setTimeout(onFin, DURACION_REVELADO)
+    const esc = (e) => e.key === 'Escape' && onFin()
+    document.addEventListener('keydown', esc)
+    return () => { clearTimeout(t); document.removeEventListener('keydown', esc) }
+  }, [onFin])
+  const hoja = 'absolute inset-y-0 w-1/2 flex items-center overflow-hidden [backface-visibility:hidden]'
+  const fondoHoja = { background: 'linear-gradient(165deg,#1A2542 0%,#0F1730 50%,#090E1E 100%)', transformStyle: 'preserve-3d' }
   return (
-    <div className="pointer-events-none absolute inset-0 z-30 [perspective:1800px]" aria-hidden="true">
-      {/* Halo dorado que nace en el centro */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <motion.div className="w-[46rem] h-[46rem] rounded-full shrink-0"
-          style={{ background: 'radial-gradient(circle, rgba(255,236,184,0.95) 0%, rgba(226,194,122,0.7) 18%, rgba(226,194,122,0.25) 38%, rgba(34,211,238,0.10) 55%, transparent 70%)' }}
-          initial={{ scale: 0.05, opacity: 0 }} animate={{ scale: [0.05, 0.15, 1.1, 1.5], opacity: [0, 0.9, 1, 0] }}
-          transition={{ delay: 1.0, duration: 2.4, times: [0, 0.2, 0.6, 1], ease: 'easeOut' }} />
-      </div>
-      {/* Hojas de la puerta, con un marco dorado fino como el de un regalo */}
-      <motion.div className={`${hoja} left-0 border-r justify-end pr-5 origin-left`} style={fondoHoja}
-        initial={{ rotateY: 0 }} animate={{ rotateY: -115 }} transition={{ delay: 1.35, duration: 1.9, ease: EASE_PUERTA }}>
-        <span className="absolute inset-3 right-0 border border-r-0 rounded-l-lg" style={marco} />
-        <span className="text-7xl sm:text-8xl font-bold text-crema tabular-nums">{dd(dia).slice(0, 1)}</span>
-        <span className="absolute right-0 inset-y-0 w-3 bg-gradient-to-l from-black/50 to-transparent" />
-      </motion.div>
-      <motion.div className={`${hoja} right-0 border-l justify-start pl-5 origin-right`} style={fondoHoja}
-        initial={{ rotateY: 0 }} animate={{ rotateY: 115 }} transition={{ delay: 1.35, duration: 1.9, ease: EASE_PUERTA }}>
-        <span className="absolute inset-3 left-0 border border-l-0 rounded-r-lg" style={marco} />
-        <span className="text-7xl sm:text-8xl font-bold text-crema tabular-nums">{dd(dia).slice(1)}</span>
-        <span className="absolute left-0 inset-y-0 w-3 bg-gradient-to-r from-black/50 to-transparent" />
-      </motion.div>
-      {/* Rendija de luz en el medio: se enciende antes de que se abra */}
-      <div className="absolute inset-0 flex justify-center">
-        <motion.span className="h-full w-6 shrink-0" style={{ background: 'linear-gradient(to bottom, transparent, rgba(255,236,184,0.95) 30%, rgba(255,236,184,0.95) 70%, transparent)', filter: 'blur(6px)' }}
-          initial={{ opacity: 0, scaleX: 0.1 }} animate={{ opacity: [0, 1, 1, 0], scaleX: [0.1, 0.4, 1.4, 3] }}
-          transition={{ delay: 0.7, duration: 1.6, times: [0, 0.4, 0.7, 1] }} />
-      </div>
-      {/* Cinta dorada en cruz */}
-      <motion.span className="absolute inset-y-0 left-[calc(50%-2px)] w-[4px]" style={{ background: `linear-gradient(to bottom, transparent, ${ORO} 15%, ${ORO} 85%, transparent)` }}
-        initial={{ opacity: 1, scaleY: 1 }} animate={{ opacity: 0, scaleY: 0.3 }} transition={{ delay: 0.9, duration: 0.6 }} />
-      <motion.span className="absolute inset-x-0 top-[calc(50%-2px)] h-[4px]" style={{ background: `linear-gradient(to right, transparent, ${ORO} 15%, ${ORO} 85%, transparent)` }}
-        initial={{ opacity: 1, scaleX: 1 }} animate={{ opacity: 0, scaleX: 0 }} transition={{ delay: 0.8, duration: 0.6 }} />
-      {/* Chispas doradas que salen del centro */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        {CHISPAS.map((c, i) => (
-          <motion.span key={i} className="absolute rounded-full" style={{ width: c.t, height: c.t, background: i % 4 ? ORO : '#FFF4D6', boxShadow: `0 0 8px ${ORO}` }}
-            initial={{ x: 0, y: 0, opacity: 0 }} animate={{ x: c.x, y: c.y, opacity: [0, 1, 0] }}
-            transition={{ delay: 1.5 + c.d, duration: 1.7, ease: 'easeOut' }} />
-        ))}
-      </div>
-      {/* Sello con el isologo: late despacio dos veces y se deshace en luz */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <motion.div className="w-24 h-24 rounded-full flex items-center justify-center border-2"
-          style={{ background: 'radial-gradient(circle,#141D36,#0B1020)', borderColor: ORO }}
-          initial={{ scale: 1, opacity: 1, boxShadow: `0 0 12px -2px ${ORO}` }}
-          animate={{ scale: [1, 1.08, 1, 1.1, 1.9], opacity: [1, 1, 1, 1, 0], boxShadow: [`0 0 12px -2px ${ORO}`, `0 0 40px 4px ${ORO}`, `0 0 16px 0px ${ORO}`, `0 0 60px 10px ${ORO}`, `0 0 90px 20px ${ORO}`] }}
-          transition={{ duration: 1.5, times: [0, 0.25, 0.5, 0.75, 1], ease: 'easeInOut' }}>
-          <Isologo id={`iso-sello-${dia}`} className="w-14" />
+    <motion.div className="fixed inset-0 z-[70] overflow-hidden cursor-pointer select-none" style={{ background: '#04060D' }}
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.35 } }} onClick={onFin}
+      role="presentation" aria-hidden="true">
+      {/* Brasas doradas que suben todo el tiempo */}
+      {BRASAS.map((b, i) => (
+        <motion.span key={i} className="absolute bottom-0 rounded-full" style={{ left: `${b.x}%`, width: b.t, height: b.t, background: i % 4 ? ORO : '#FFF4D6', boxShadow: `0 0 6px ${ORO}` }}
+          initial={{ y: 20, x: 0, opacity: 0 }} animate={{ y: '-105vh', x: b.deriva, opacity: [0, 0.9, 0.9, 0] }}
+          transition={{ delay: b.d, duration: b.dur, repeat: Infinity, ease: 'linear' }} />
+      ))}
+
+      {/* Escena: la cámara entra en la puerta */}
+      <motion.div className="absolute inset-0 flex items-center justify-center [perspective:1400px]"
+        initial={{ scale: 0.92 }} animate={{ scale: [0.92, 1, 1.05, 2.6] }} transition={{ duration: 2.6, times: [0, 0.3, 0.6, 1], ease: EASE_CINE }}>
+        <motion.div className="relative w-[min(70vw,340px)] aspect-[4/5]" style={{ transformStyle: 'preserve-3d' }}
+          initial={{ rotateX: 22 }} animate={{ rotateX: [22, 14, 0] }} transition={{ duration: 1.8, ease: EASE_CINE }}>
+          {/* Luz dorada que está adentro */}
+          <div className="absolute inset-0 rounded-xl" style={{ background: 'radial-gradient(circle at 50% 50%, #FFF6D8 0%, #F3D98F 30%, #E2C27A 55%, #9A7A33 100%)', boxShadow: '0 0 120px 30px rgba(226,194,122,0.55)' }} />
+          {/* Hojas */}
+          <motion.div className={`${hoja} left-0 rounded-l-xl border border-r-0 justify-end pr-4 origin-left`} style={{ ...fondoHoja, borderColor: 'rgba(226,194,122,0.35)' }}
+            initial={{ rotateY: 0 }} animate={{ rotateY: -118 }} transition={{ delay: 1.25, duration: 1.3, ease: EASE_CINE }}>
+            <span className="text-7xl font-bold text-crema/90 tabular-nums">{dd(p.dia).slice(0, 1)}</span>
+          </motion.div>
+          <motion.div className={`${hoja} right-0 rounded-r-xl border border-l-0 justify-start pl-4 origin-right`} style={{ ...fondoHoja, borderColor: 'rgba(226,194,122,0.35)' }}
+            initial={{ rotateY: 0 }} animate={{ rotateY: 118 }} transition={{ delay: 1.25, duration: 1.3, ease: EASE_CINE }}>
+            <span className="text-7xl font-bold text-crema/90 tabular-nums">{dd(p.dia).slice(1)}</span>
+          </motion.div>
+          {/* Luz que recorre los bordes y la rendija */}
+          <svg className="absolute -inset-[3px] w-[calc(100%+6px)] h-[calc(100%+6px)] overflow-visible pointer-events-none" viewBox="0 0 100 125" preserveAspectRatio="none" style={{ filter: `drop-shadow(0 0 6px ${ORO}) drop-shadow(0 0 14px ${ORO})` }}>
+            <motion.rect x="0.5" y="0.5" width="99" height="124" rx="3" fill="none" stroke="#FFE9B0" strokeWidth="0.8" vectorEffect="non-scaling-stroke"
+              initial={{ pathLength: 0, opacity: 1 }} animate={{ pathLength: [0, 1, 1], opacity: [1, 1, 0] }} transition={{ duration: 1.6, times: [0, 0.75, 1], ease: 'easeInOut' }} />
+            <motion.line x1="50" y1="0" x2="50" y2="125" stroke="#FFE9B0" strokeWidth="1.5" vectorEffect="non-scaling-stroke"
+              initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: [0, 1], opacity: [0, 1, 0] }} transition={{ delay: 0.5, duration: 1.0, times: [0, 0.6, 1] }} />
+          </svg>
         </motion.div>
+      </motion.div>
+
+      {/* La luz llena la pantalla */}
+      <motion.div className="absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 50%, rgba(255,246,216,0.95) 0%, rgba(226,194,122,0.85) 35%, rgba(120,92,36,0.9) 75%, #1A1408 100%)' }}
+        initial={{ opacity: 0 }} animate={{ opacity: [0, 0, 1, 0.92] }} transition={{ duration: 3.0, times: [0, 0.68, 0.88, 1] }} />
+
+      {/* Marco dorado que se dibuja y tarjeta del regalo */}
+      <div className="absolute inset-0 flex flex-col items-center justify-center px-6">
+        <motion.p className="mb-5 text-[#1A1408] text-lg sm:text-xl font-bold uppercase tracking-[0.22em]"
+          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.6, duration: 0.5 }}>Puerta {dd(p.dia)}</motion.p>
+        <div className="relative w-[min(64vw,260px)] aspect-square">
+          <svg className="absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 100 100">
+            <motion.rect x="1" y="1" width="98" height="98" rx="4" fill="none" stroke="#FFF4D6" strokeWidth="1.6"
+              style={{ filter: 'drop-shadow(0 0 4px #FFF4D6)' }}
+              initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ delay: 2.55, duration: 0.55, ease: 'easeInOut' }} />
+          </svg>
+          <motion.div className="absolute inset-[6px] rounded-lg overflow-hidden flex flex-col items-center justify-center text-center p-4"
+            style={{ background: 'linear-gradient(150deg,#16213D,#0B1020)', boxShadow: `0 0 60px -6px ${ORO}` }}
+            initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 3.0, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
+            <Isologo id={`iso-rev-${p.dia}`} className="w-16 opacity-90" />
+            <span className="mt-3 text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: tipo.color }}>{tipo.etiqueta}</span>
+            <span className="mt-1.5 text-crema text-sm sm:text-base font-semibold leading-snug" style={{ textWrap: 'balance' }}>{p.titulo}</span>
+            {/* Brillo blanco que cruza la tarjeta */}
+            <motion.span className="absolute inset-y-[-20%] w-1/2 rotate-12" style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent)' }}
+              initial={{ x: '-160%' }} animate={{ x: '320%' }} transition={{ delay: 3.45, duration: 0.7, ease: 'easeInOut' }} />
+          </motion.div>
+        </div>
       </div>
-    </div>
+      {/* Destello final */}
+      <motion.div className="absolute inset-0 bg-white" initial={{ opacity: 0 }} animate={{ opacity: [0, 0, 0.55, 0] }} transition={{ duration: 4.5, times: [0, 0.86, 0.92, 1] }} />
+
+      <button type="button" onClick={(e) => { e.stopPropagation(); onFin() }}
+        className="absolute left-1/2 -translate-x-1/2 bottom-[calc(28px+env(safe-area-inset-bottom,0px))] text-xs font-semibold uppercase tracking-[0.16em] px-4 py-2 rounded-full border border-white/25 text-white/70 bg-black/20 backdrop-blur-sm">
+        Saltar
+      </button>
+    </motion.div>
   )
 }
 
@@ -434,12 +459,11 @@ function Modal({ p, onCerrar, tomados, recargar }) {
         <div className="relative overflow-y-auto overscroll-contain sm:min-h-[60vh]">
           <button type="button" onClick={onCerrar} aria-label="Cerrar" className="sticky top-0 float-right z-20 m-3 w-10 h-10 rounded-full bg-fondo/80 border border-white/10 text-crema/80 hover:text-crema flex items-center justify-center">✕</button>
           <div className="relative px-5 sm:px-8 pt-6 pb-8">
-            <motion.div initial={reducir ? false : { opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: reducir ? 0 : 2.5, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}>
+            <motion.div initial={reducir ? false : { opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: reducir ? 0 : 0.15, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
               <Contenido p={p} tomados={tomados} recargar={recargar} />
             </motion.div>
           </div>
         </div>
-        {!reducir && <Hojas dia={p.dia} />}
       </motion.div>
     </motion.div>
   )
@@ -475,8 +499,15 @@ export default function Adviento() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hoy > 0])
 
+  const reducirMov = useReducedMotion()
+  const [revelando, setRevelando] = useState(null)
+  const finRevelado = useCallback(() => {
+    setRevelando((r) => { if (r) setActiva(r); return null })
+  }, [])
+
   function abrir(p) {
-    setActiva(p)
+    if (reducirMov) setActiva(p)
+    else setRevelando(p)
     contarApertura(p.dia)
     if (!abiertas.includes(p.dia)) { const l = [...abiertas, p.dia]; setAbiertas(l); guardarAbiertas(l) }
     try { history.replaceState(null, '', `#puerta-${dd(p.dia)}`) } catch { /* nada */ }
@@ -588,6 +619,7 @@ export default function Adviento() {
       </main>
       <Footer />
       <WhatsAppButton />
+      <AnimatePresence>{revelando && <Revelado key={`rev-${revelando.dia}`} p={revelando} onFin={finRevelado} />}</AnimatePresence>
       <AnimatePresence>{activa && <Modal key={activa.dia} p={activa} onCerrar={cerrar} tomados={tomados} recargar={recargar} />}</AnimatePresence>
     </div>
   )
