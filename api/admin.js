@@ -3,6 +3,7 @@
 import { productos, precioNumero } from '../src/data/tienda.js'
 import { armarHoy } from './_agente-hoy.js'
 import { claveAdmin, cortarAdmin } from './_seguridad.js'
+import { PUERTAS } from '../src/data/adviento.js'
 
 const ETAPAS = ['nuevo', 'contactado', 'interesado', 'propuesta', 'cliente', 'descartado']
 const ORIGENES = ['lead', 'encuesta', 'venta', 'manual', 'curso', 'contacto']
@@ -100,7 +101,8 @@ async function armarSeguimientos(db) {
       nombre: g.nombre || '', contacto: g.contacto || '', created_at: g.created_at, detalle: 'Lista de espera del curso de IA', etapa: g.etapa,
     })),
     ...guardados.filter((g) => g.origen === 'contacto').map((g) => armar('contacto', g.ref_id, {
-      nombre: g.nombre || '', contacto: g.contacto || '', created_at: g.created_at, detalle: 'Formulario de contacto de la web', etapa: g.etapa,
+      nombre: g.nombre || '', contacto: g.contacto || '', created_at: g.created_at, etapa: g.etapa,
+      detalle: String(g.ref_id).startsWith('adv') ? `Calendario de Adviento, puerta ${String(g.ref_id).slice(3, 5)}` : 'Formulario de contacto de la web',
     })),
     ...guardados.filter((g) => g.origen === 'manual').map((g) => armar('manual', g.ref_id, {
       nombre: g.nombre || '', contacto: g.contacto || '', created_at: g.created_at, detalle: 'Cargado a mano', etapa: g.etapa,
@@ -137,6 +139,23 @@ export default async function handler(req, res) {
     if (req.method === 'GET' && accion === 'clics') {
       const desde = new Date(Date.now() - 90 * 86400000).toISOString()
       return res.status(200).json(await db(`clics?select=created_at,pagina,boton,destino&created_at=gte.${desde}&order=created_at.desc&limit=10000`))
+    }
+
+    // Calendario de Adviento: aperturas por puerta (clics /adviento/NN) y reclamos de cupos y sorteos (seguimientos adv..).
+    if (req.method === 'GET' && accion === 'adviento') {
+      const [aperturas, reclamos] = await Promise.all([
+        db('clics?select=pagina,created_at&pagina=like./adviento/*&limit=50000'),
+        db('seguimientos?select=ref_id,nombre,contacto,notas,etapa,created_at&origen=eq.contacto&ref_id=like.adv*&order=created_at.desc'),
+      ])
+      const puertas = PUERTAS.map((p) => {
+        const nn = String(p.dia).padStart(2, '0')
+        return {
+          dia: p.dia, titulo: p.titulo, tipo: p.tipo, cupos: p.cupos || null,
+          aperturas: aperturas.filter((a) => a.pagina === `/adviento/${nn}`).length,
+          reclamos: reclamos.filter((r) => String(r.ref_id).slice(3, 5) === nn).length,
+        }
+      })
+      return res.status(200).json({ puertas, reclamos })
     }
 
     // Lista "Hoy": el agente lee los contactos y deja temperatura, motivo y mensaje listo. Se arma cuando Juan aprieta el botón.

@@ -36,7 +36,16 @@ export default async function handler(req, res) {
     const b = cuerpo(req)
     const pagina = String(b.pagina || '').replace(/[?#].*$/, '').slice(0, 120)
     if (!pagina.startsWith('/')) return res.status(400).end()
-    await guardar({ pagina, destino: ['mercadopago', 'gumroad'].includes(b.destino) ? b.destino : 'whatsapp', boton: String(b.boton || '').trim().slice(0, 60) || null })
+    const boton = String(b.boton || '').trim().slice(0, 60) || null
+    if (b.destino === 'adviento') {
+      // Puertas abiertas del calendario (/adviento/01 ...). Si la tabla no acepta el destino, se guarda sin él:
+      // el panel las reconoce por la página.
+      if (!/^\/adviento\/\d{2}$/.test(pagina)) return res.status(400).end()
+      const r = await guardar({ pagina, destino: 'adviento', boton })
+      if (!r.ok) await guardar({ pagina, boton })
+      return res.status(204).end()
+    }
+    await guardar({ pagina, destino: ['mercadopago', 'gumroad'].includes(b.destino) ? b.destino : 'whatsapp', boton })
   } catch (e) {
     console.error('clic', e?.message)
   }
