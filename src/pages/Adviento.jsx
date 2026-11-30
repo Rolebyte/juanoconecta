@@ -367,16 +367,18 @@ function Hojas({ dia }) {
         <span className="absolute left-0 inset-y-0 w-2 bg-gradient-to-r from-black/40 to-transparent" />
       </motion.div>
       {/* Cinta dorada vertical y horizontal */}
-      <motion.span className="absolute inset-y-0 left-1/2 w-[3px] -translate-x-1/2" style={{ background: `linear-gradient(to bottom, transparent, ${ORO}, transparent)` }}
+      <motion.span className="absolute inset-y-0 left-[calc(50%-1.5px)] w-[3px]" style={{ background: `linear-gradient(to bottom, transparent, ${ORO}, transparent)` }}
         initial={{ opacity: 1, scaleY: 1 }} animate={{ opacity: 0, scaleY: 0.2 }} transition={{ delay: 0.35, duration: 0.35 }} />
-      <motion.span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2" style={{ background: `linear-gradient(to right, transparent, ${ORO}, transparent)` }}
+      <motion.span className="absolute inset-x-0 top-[calc(50%-1.5px)] h-[3px]" style={{ background: `linear-gradient(to right, transparent, ${ORO}, transparent)` }}
         initial={{ opacity: 1, scaleX: 1 }} animate={{ opacity: 0, scaleX: 0 }} transition={{ delay: 0.3, duration: 0.35 }} />
       {/* Sello con el isologo: late y se rompe */}
-      <motion.div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full flex items-center justify-center border"
+      <div className="absolute inset-0 flex items-center justify-center">
+      <motion.div className="w-20 h-20 rounded-full flex items-center justify-center border"
         style={{ background: '#0B1020', borderColor: ORO, boxShadow: `0 0 30px -4px ${ORO}` }}
         initial={{ scale: 1, opacity: 1 }} animate={{ scale: [1, 1.12, 1, 1.6], opacity: [1, 1, 1, 0] }} transition={{ duration: 0.6, times: [0, 0.3, 0.55, 1] }}>
         <Isologo id={`iso-sello-${dia}`} className="w-12" />
       </motion.div>
+      </div>
     </div>
   )
 }
