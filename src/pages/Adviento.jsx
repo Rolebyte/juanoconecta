@@ -84,6 +84,7 @@ function Puerta({ p, estado, onAbrir, i }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.02 * i, ease: [0.16, 1, 0.3, 1] }}
       whileHover={cerrada ? undefined : { y: -3 }}
+      whileTap={cerrada ? undefined : { scale: 0.94 }}
       aria-label={cerrada ? `Puerta ${p.dia}, se abre el ${p.dia} de diciembre` : `Abrir puerta ${p.dia}: ${p.titulo}`}
       className={`group relative aspect-[4/5] rounded-xl text-left overflow-hidden transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal ${
         hoy ? 'p-px bg-gradient-to-br from-[#EAF0FF] via-teal to-acento shadow-[0_0_40px_-8px_rgba(34,211,238,0.55)]'
@@ -344,6 +345,42 @@ function Checklist({ items }) {
   )
 }
 
+// Animación de apertura (1,6 s): el sello con el isologo se enciende y se rompe, la cinta dorada se suelta,
+// las dos hojas de la puerta se abren hacia afuera dejando salir luz, y aparece el regalo.
+const EASE_PUERTA = [0.7, 0, 0.25, 1]
+function Hojas({ dia }) {
+  const hoja = 'absolute inset-y-0 w-1/2 flex items-center overflow-hidden border-white/10 [backface-visibility:hidden]'
+  const fondoHoja = { background: 'linear-gradient(160deg,#16213D 0%,#0F1730 55%,#0B1226 100%)', transformStyle: 'preserve-3d' }
+  return (
+    <div className="pointer-events-none absolute inset-0 z-30 [perspective:1600px]" aria-hidden="true">
+      {/* Luz que sale de adentro cuando se abre */}
+      <motion.div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at center, rgba(34,211,238,0.55) 0%, rgba(61,123,255,0.25) 35%, transparent 70%)' }}
+        initial={{ opacity: 0 }} animate={{ opacity: [0, 0, 1, 0] }} transition={{ duration: 1.6, times: [0, 0.3, 0.55, 1] }} />
+      <motion.div className={`${hoja} left-0 border-r justify-end pr-4 origin-left`} style={fondoHoja}
+        initial={{ rotateY: 0 }} animate={{ rotateY: -112 }} transition={{ delay: 0.5, duration: 1, ease: EASE_PUERTA }}>
+        <span className="text-7xl sm:text-8xl font-bold text-crema tabular-nums">{dd(dia).slice(0, 1)}</span>
+        <span className="absolute right-0 inset-y-0 w-2 bg-gradient-to-l from-black/40 to-transparent" />
+      </motion.div>
+      <motion.div className={`${hoja} right-0 border-l justify-start pl-4 origin-right`} style={fondoHoja}
+        initial={{ rotateY: 0 }} animate={{ rotateY: 112 }} transition={{ delay: 0.5, duration: 1, ease: EASE_PUERTA }}>
+        <span className="text-7xl sm:text-8xl font-bold text-crema tabular-nums">{dd(dia).slice(1)}</span>
+        <span className="absolute left-0 inset-y-0 w-2 bg-gradient-to-r from-black/40 to-transparent" />
+      </motion.div>
+      {/* Cinta dorada vertical y horizontal */}
+      <motion.span className="absolute inset-y-0 left-1/2 w-[3px] -translate-x-1/2" style={{ background: `linear-gradient(to bottom, transparent, ${ORO}, transparent)` }}
+        initial={{ opacity: 1, scaleY: 1 }} animate={{ opacity: 0, scaleY: 0.2 }} transition={{ delay: 0.35, duration: 0.35 }} />
+      <motion.span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2" style={{ background: `linear-gradient(to right, transparent, ${ORO}, transparent)` }}
+        initial={{ opacity: 1, scaleX: 1 }} animate={{ opacity: 0, scaleX: 0 }} transition={{ delay: 0.3, duration: 0.35 }} />
+      {/* Sello con el isologo: late y se rompe */}
+      <motion.div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full flex items-center justify-center border"
+        style={{ background: '#0B1020', borderColor: ORO, boxShadow: `0 0 30px -4px ${ORO}` }}
+        initial={{ scale: 1, opacity: 1 }} animate={{ scale: [1, 1.12, 1, 1.6], opacity: [1, 1, 1, 0] }} transition={{ duration: 0.6, times: [0, 0.3, 0.55, 1] }}>
+        <Isologo id={`iso-sello-${dia}`} className="w-12" />
+      </motion.div>
+    </div>
+  )
+}
+
 function Modal({ p, onCerrar, tomados, recargar }) {
   const reducir = useReducedMotion()
   useEffect(() => {
@@ -353,34 +390,23 @@ function Modal({ p, onCerrar, tomados, recargar }) {
     document.body.style.overflow = 'hidden'
     return () => { document.removeEventListener('keydown', esc); document.body.style.overflow = prev }
   }, [onCerrar])
-  const hoja = 'absolute inset-y-0 w-1/2 bg-[#111A31] border-white/10 flex items-center'
   return (
-    <motion.div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm sm:p-6"
+    <motion.div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-6"
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onCerrar}>
       <motion.div role="dialog" aria-modal="true" aria-label={`Puerta ${p.dia}`} onClick={(e) => e.stopPropagation()}
-        className="relative w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto overscroll-contain rounded-t-2xl sm:rounded-2xl border border-white/10 bg-[#0D1426] [perspective:1400px]"
-        initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
+        className="relative w-full sm:max-w-2xl h-[88vh] sm:h-auto sm:max-h-[90vh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-white/10 bg-[#0D1426] overflow-hidden"
+        initial={reducir ? { opacity: 0 } : { scale: 0.85, opacity: 0, y: 30 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ opacity: 0, y: 40 }}
+        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
         <Isologo id="iso-modal" className="pointer-events-none absolute -right-10 -bottom-6 w-72 opacity-[0.06]" />
-        <button type="button" onClick={onCerrar} aria-label="Cerrar" className="sticky top-0 float-right z-20 m-3 w-10 h-10 rounded-full bg-fondo/80 border border-white/10 text-crema/80 hover:text-crema flex items-center justify-center">✕</button>
-        <div className="relative px-5 sm:px-8 pt-6 pb-8">
-          <motion.div initial={reducir ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reducir ? 0 : 0.55, duration: 0.5 }}>
-            <Contenido p={p} tomados={tomados} recargar={recargar} />
-          </motion.div>
-        </div>
-        {/* Las dos hojas de la puerta se abren hacia afuera */}
-        {!reducir && (
-          <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
-            <motion.div className={`${hoja} left-0 border-r justify-end pr-3 origin-left`} style={{ transformStyle: 'preserve-3d' }}
-              initial={{ rotateY: 0 }} animate={{ rotateY: -105, opacity: 0 }} transition={{ duration: 0.8, ease: [0.65, 0, 0.35, 1], opacity: { delay: 0.5, duration: 0.3 } }}>
-              <span className="text-6xl font-bold text-crema tabular-nums">{dd(p.dia).slice(0, 1)}</span>
+        <div className="relative overflow-y-auto overscroll-contain sm:min-h-[60vh]">
+          <button type="button" onClick={onCerrar} aria-label="Cerrar" className="sticky top-0 float-right z-20 m-3 w-10 h-10 rounded-full bg-fondo/80 border border-white/10 text-crema/80 hover:text-crema flex items-center justify-center">✕</button>
+          <div className="relative px-5 sm:px-8 pt-6 pb-8">
+            <motion.div initial={reducir ? false : { opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: reducir ? 0 : 0.95, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
+              <Contenido p={p} tomados={tomados} recargar={recargar} />
             </motion.div>
-            <motion.div className={`${hoja} right-0 border-l justify-start pl-3 origin-right`} style={{ transformStyle: 'preserve-3d' }}
-              initial={{ rotateY: 0 }} animate={{ rotateY: 105, opacity: 0 }} transition={{ duration: 0.8, ease: [0.65, 0, 0.35, 1], opacity: { delay: 0.5, duration: 0.3 } }}>
-              <span className="text-6xl font-bold text-crema tabular-nums">{dd(p.dia).slice(1)}</span>
-            </motion.div>
-            <motion.span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2" style={{ background: ORO }} initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 0.4 }} />
           </div>
-        )}
+        </div>
+        {!reducir && <Hojas dia={p.dia} />}
       </motion.div>
     </motion.div>
   )
