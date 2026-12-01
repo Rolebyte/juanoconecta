@@ -306,6 +306,7 @@ function Contenido({ p, tomados, recargar }) {
       {p.pendiente && <p className="text-sm text-crema/50">La plantilla se suma acá el 24 de diciembre.</p>}
 
       {seReclama(p) && <Reclamo p={p} quedan={quedan} onReclamado={recargar} />}
+      {p.despues && <p className="text-sm text-crema/70 leading-relaxed border-l-2 pl-3" style={{ borderColor: ORO }}>{p.despues}</p>}
 
       {p.condiciones && (
         <div>
@@ -321,6 +322,24 @@ function Contenido({ p, tomados, recargar }) {
             className="shrink-0 inline-flex items-center justify-center border border-white/20 hover:border-teal/60 text-crema font-semibold text-sm px-5 py-3 rounded-full transition-colors">Escribime</a>
         </div>
       )}
+
+      <Proxima p={p} />
+    </div>
+  )
+}
+
+// Pista de la puerta siguiente, para dar ganas de volver mañana.
+function Proxima({ p }) {
+  const sig = PUERTAS.find((x) => x.dia === p.dia + 1)
+  if (!sig) return null
+  return (
+    <div className="rounded-2xl border p-5 flex flex-col sm:flex-row sm:items-center gap-4 justify-between" style={{ borderColor: 'rgba(226,194,122,0.35)', background: 'rgba(226,194,122,0.05)' }}>
+      <p className="text-sm leading-relaxed text-crema/80">
+        <span className="block text-[11px] font-bold uppercase tracking-[0.14em]" style={{ color: ORO }}>{sig.dia} de diciembre · puerta {dd(sig.dia)}</span>
+        Se abre {sig.pista}.
+      </p>
+      <a href={`${ADVIENTO.instagram}?utm_source=web&utm_campaign=adv2026`} target="_blank" rel="noopener noreferrer" onClick={() => window.gtag?.('event', 'adviento_instagram', { dia: p.dia })}
+        className="shrink-0 inline-flex items-center justify-center font-semibold text-sm px-5 py-3 rounded-full text-[#0B1020]" style={{ background: ORO }}>Seguí @juanoconecta para no perdértela</a>
     </div>
   )
 }
@@ -579,6 +598,9 @@ export default function Adviento() {
                 </button>
               )}
             </div>
+            {hoy >= 0 && hoy < 24 && ahora !== null && !prever && (
+              <p className="mt-4 text-sm text-crema/70"><span className="font-semibold" style={{ color: ORO }}>✦ {hoy === 0 ? 'El 1 de diciembre' : 'Mañana'}:</span> {PUERTAS[hoy].pista}.</p>
+            )}
             {prever && <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em]" style={{ color: ORO }}>Vista previa: todas las puertas abiertas (solo para revisar)</p>}
           </div>
         </section>
