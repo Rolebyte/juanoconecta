@@ -116,6 +116,16 @@ tr:hover td{background:#0E1528}
 .hoy-aviso{margin:16px 28px 0;padding:14px 16px;border:1px solid #2a3557;border-radius:10px;background:#121A30;font-size:13px;color:#A3B0D0;line-height:1.55}
 .hoy-aviso b{color:#EAF0FF}
 .grupo{padding:18px 28px 0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6B769A}
+.inv-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:end}
+.inv-form label{font-size:10px;color:#6B769A;text-transform:uppercase;letter-spacing:.05em;display:flex;flex-direction:column;gap:4px}
+.inv-form input,.inv-form select{padding:7px 10px;background:#18223D;border:1px solid #2a3557;border-radius:8px;color:#EAF0FF;font-size:13px;font-family:inherit;width:100%}
+.inv-form input:focus,.inv-form select:focus{outline:none;border-color:#3D7BFF}
+.inv-form .ancho{grid-column:span 2}
+.rapidos{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.neg{color:#FF6B6B}.pos{color:#1D9E75}
+td.num,th.num{text-align:right;white-space:nowrap}
+.bajo{opacity:.5}
+@media(max-width:700px){.inv-form .ancho{grid-column:span 1}.table-wrap{margin:0 16px 20px;overflow-x:auto}}
 </style>
 </head>
 <body>
@@ -139,7 +149,7 @@ tr:hover td{background:#0E1528}
       <span style="font-size:13px;color:#6B769A">Panel</span>
     </div>
     <div style="display:flex;gap:7px">
-      <button class="btn btn-sm" onclick="loadLeads();loadExtras();loadSeg();loadClics();loadOpiniones();loadAdviento()">↻ Actualizar</button>
+      <button class="btn btn-sm" onclick="loadLeads();loadExtras();loadSeg();loadClics();loadOpiniones();loadAdviento();loadInversiones()">↻ Actualizar</button>
       <button class="btn btn-sm btn-green" onclick="copyEmails()" title="Copiar todos los emails visibles">⎘ Copiar emails</button>
       <button class="btn btn-sm" onclick="exportCSV()">↓ CSV</button>
       <button class="btn btn-sm btn-coral" onclick="triggerSequence()" title="Ejecutar secuencia manualmente">▶ Secuencia</button>
@@ -153,6 +163,7 @@ tr:hover td{background:#0E1528}
     <button class="tab" data-tab="leads" onclick="showTab('leads')">Leads<span class="n" id="n-leads"></span></button>
     <button class="tab" data-tab="encuestas" onclick="showTab('encuestas')">Encuestas<span class="n" id="n-encuestas"></span></button>
     <button class="tab" data-tab="ventas" onclick="showTab('ventas')">Ventas<span class="n" id="n-ventas"></span></button>
+    <button class="tab" data-tab="inversiones" onclick="showTab('inversiones')">Inversiones<span class="n" id="n-inversiones"></span></button>
     <button class="tab" data-tab="clics" onclick="showTab('clics')">Clics en WhatsApp<span class="n" id="n-clics"></span></button>
     <button class="tab" data-tab="opiniones" onclick="showTab('opiniones')">Opiniones<span class="n" id="n-opiniones"></span></button>
     <button class="tab" data-tab="adviento" onclick="showTab('adviento')">Adviento<span class="n" id="n-adviento"></span></button>
@@ -208,14 +219,35 @@ tr:hover td{background:#0E1528}
       <div class="metric"><div class="metric-label">Ticket promedio</div><div class="metric-val amber" id="v-ticket">—</div></div>
       <div class="metric"><div class="metric-label">Clics en "Pagar" (30 días)</div><div class="metric-val blue" id="v-intentos">—</div><div class="metric-sub" id="v-intentos-sub"></div></div>
     </div>
-    <div class="metric-sub" style="margin-top:10px">Incluye las compras de la tienda con Mercado Pago y Gumroad: se traen solas cada vez que abrís el panel.</div>
-    <div class="table-wrap" style="margin-top:16px">
-      <table><thead><tr><th>Fecha</th><th>Servicio</th><th>Monto</th><th>Cliente</th><th>Email</th><th>Cupón / origen</th><th>ID de pago</th></tr></thead>
-      <tbody id="v-body"><tr><td colspan="7" class="empty">Cargando...</td></tr></tbody></table>
+    <div class="toolbar">
+      <span class="metric-sub" style="margin:0">Las compras de la tienda (Mercado Pago y Gumroad) se traen solas. Lo que te pagan por transferencia, en efectivo o con link propio, cargalo a mano.</span>
+      <button class="btn btn-sm btn-coral" onclick="abrirVentaManual()">+ Cargar venta</button>
+    </div>
+    <div class="card" id="vm-form" style="display:none;margin:0 28px 14px">
+      <div class="top"><b id="vm-titulo">Cargar una venta</b></div>
+      <div class="inv-form">
+        <label>Fecha<input type="date" id="vm-fecha"></label>
+        <label class="ancho">Qué vendiste<input id="vm-servicio" placeholder="Ej: Web todo incluido, abono de redes diciembre" maxlength="200"></label>
+        <label>Cliente<input id="vm-cliente" placeholder="Nombre o negocio" maxlength="200"></label>
+        <label>Monto<input type="number" id="vm-monto" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+        <label>Moneda<select id="vm-moneda"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select></label>
+        <label>Cómo te pagó<select id="vm-medio"><option value="transferencia">Transferencia</option><option value="efectivo">Efectivo</option><option value="mercadopago">Mercado Pago (link o QR)</option><option value="tarjeta">Tarjeta</option><option value="otro">Otro</option></select></label>
+        <label>Proyecto o campaña<input id="vm-proyecto" list="proyectos-lista" placeholder="Opcional" maxlength="100"></label>
+        <label class="ancho">Nota<input id="vm-nota" placeholder="Opcional: seña, cuota 1 de 2, etc." maxlength="1000"></label>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-coral" onclick="guardarVentaManual()" id="vm-guardar">Guardar</button>
+          <button class="btn" onclick="cerrarVentaManual()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Fecha</th><th>Servicio</th><th>Monto</th><th>Cliente</th><th>Email</th><th>Cupón / origen</th><th>ID de pago</th><th></th></tr></thead>
+      <tbody id="v-body"><tr><td colspan="8" class="empty">Cargando...</td></tr></tbody></table>
     </div>
   </div>
 
   <div class="panel on" id="tab-hoy">
+    <div id="h-cobros"></div>
     <div class="metrics">
       <div class="metric"><div class="metric-label">Escribir hoy</div><div class="metric-val blue" id="h-escribir">—</div><div class="metric-sub">con el mensaje listo</div></div>
       <div class="metric"><div class="metric-label">Calientes</div><div class="metric-val amber" id="h-calientes">—</div><div class="metric-sub">pidieron algo concreto</div></div>
@@ -266,6 +298,81 @@ tr:hover td{background:#0E1528}
       </div>
     </div>
     <div class="cards" id="s-cards" style="padding-top:0"><div class="empty">Cargando...</div></div>
+  </div>
+
+  <div class="panel" id="tab-inversiones">
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Invertido este mes</div><div class="metric-val coral" id="i-mes">—</div><div class="metric-sub" id="i-mes-sub"></div></div>
+      <div class="metric"><div class="metric-label">Fijos por mes</div><div class="metric-val amber" id="i-fijos">—</div><div class="metric-sub" id="i-fijos-sub">suscripciones activas</div></div>
+      <div class="metric"><div class="metric-label">Vendido este mes</div><div class="metric-val green" id="i-ventas">—</div><div class="metric-sub">según la pestaña Ventas</div></div>
+      <div class="metric"><div class="metric-label">Resultado del mes</div><div class="metric-val" id="i-resultado">—</div><div class="metric-sub">ventas menos inversiones</div></div>
+      <div class="metric"><div class="metric-label">Invertido en el año</div><div class="metric-val purple" id="i-anio">—</div><div class="metric-sub" id="i-anio-sub"></div></div>
+    </div>
+    <div id="i-alerta"></div>
+
+    <div class="card" style="margin:16px 28px 0">
+      <div class="inv-form">
+        <label>Tope de inversión por mes<input type="number" id="c-tope" min="0" step="1000" inputmode="numeric" placeholder="Ej: 200000 (en pesos)"></label>
+        <label>Dólar para pasar a pesos<select id="c-casa"><option value="tarjeta">Tarjeta</option><option value="oficial">Oficial</option><option value="blue">Blue</option><option value="bolsa">MEP</option></select></label>
+        <label>O poné la cotización a mano<input type="number" id="c-cotiz" min="0" step="1" inputmode="decimal" placeholder="Vacío = la del día"></label>
+        <label style="flex-direction:row;align-items:center;gap:8px;text-transform:none;font-size:13px;color:#EAF0FF;padding-bottom:8px"><input type="checkbox" id="c-enpesos" style="width:auto"> Ver todo en pesos</label>
+        <div><button class="btn" onclick="guardarConfigInv()">Guardar ajustes</button></div>
+      </div>
+      <div class="metric-sub" id="c-dolar-txt" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card" style="margin:16px 28px 0">
+      <div class="top"><b id="i-form-titulo">Cargar una inversión o gasto</b><span style="font-size:11px;color:#6B769A">Atajos: tocá uno y completá el monto</span></div>
+      <div class="rapidos" id="i-rapidos"></div>
+      <div class="inv-form">
+        <label>Fecha<input type="date" id="i-fecha"></label>
+        <label class="ancho">Concepto<input id="i-concepto" placeholder="Ej: Entrevista en La Empresa Podcast" maxlength="200"></label>
+        <label>Categoría<select id="i-categoria"></select></label>
+        <label>Monto<input type="number" id="i-monto" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+        <label>Moneda<select id="i-moneda"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select></label>
+        <label>Se paga<select id="i-frecuencia" onchange="mostrarHasta()"><option value="unico">Una sola vez</option><option value="mensual">Todos los meses</option><option value="anual">Una vez por año</option></select></label>
+        <label id="i-hasta-wrap" style="display:none">Hasta (si lo diste de baja)<input type="date" id="i-hasta"></label>
+        <label>Proyecto o campaña<input id="i-proyecto" list="proyectos-lista" placeholder="Opcional: Navidad, Radio Nexo..." maxlength="100"></label>
+        <label class="ancho">Nota<input id="i-nota" placeholder="Opcional: para qué es, con qué tarjeta, etc." maxlength="1000"></label>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-coral" onclick="guardarInversion()" id="i-guardar">Guardar</button>
+          <button class="btn" onclick="limpiarInversion()" id="i-cancelar" style="display:none">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <datalist id="proyectos-lista"></datalist>
+
+    <div class="grupo">Próximos cobros de tus suscripciones (30 días)</div>
+    <div class="table-wrap" style="margin-top:10px">
+      <table><thead><tr><th>Cuándo</th><th>Qué</th><th class="num">Monto</th><th></th></tr></thead>
+      <tbody id="i-cobros"><tr><td colspan="4" class="empty">Cargando...</td></tr></tbody></table>
+    </div>
+
+    <div class="grupo">Mes a mes: lo que invertiste contra lo que vendiste</div>
+    <div class="table-wrap" style="margin-top:10px">
+      <table><thead><tr><th>Mes</th><th class="num">Invertido</th><th class="num">Vendido</th><th class="num">Resultado</th><th>En qué se fue</th></tr></thead>
+      <tbody id="i-meses"><tr><td colspan="5" class="empty">Cargando...</td></tr></tbody></table>
+    </div>
+
+    <div class="grupo">Por proyecto o campaña: cuánto pusiste y cuánto volvió</div>
+    <div class="table-wrap" style="margin-top:10px">
+      <table><thead><tr><th>Proyecto</th><th class="num">Invertido</th><th class="num">Vendido</th><th class="num">Resultado</th><th>Retorno</th></tr></thead>
+      <tbody id="i-proyectos"><tr><td colspan="5" class="empty">Cargando...</td></tr></tbody></table>
+    </div>
+
+    <div class="toolbar" style="padding-top:0">
+      <div class="toolbar-left">
+        <select class="filter" id="i-filtro-cat" onchange="renderInversiones()"><option value="">Todas las categorías</option></select>
+        <select class="filter" id="i-filtro-frec" onchange="renderInversiones()"><option value="">Únicas y fijas</option><option value="unico">Solo pagos únicos</option><option value="fijo">Solo fijas (suscripciones)</option></select>
+        <input class="search" type="text" placeholder="Buscar..." id="i-buscar" oninput="renderInversiones()">
+      </div>
+      <button class="btn btn-sm" onclick="exportInversiones()">↓ CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th class="num">Monto</th><th>Se paga</th><th>Proyecto</th><th>Nota</th><th></th></tr></thead>
+      <tbody id="i-body"><tr><td colspan="8" class="empty">Cargando...</td></tr></tbody></table>
+    </div>
   </div>
 
   <div class="panel" id="tab-clics">
@@ -357,7 +464,7 @@ let adminSecret = localStorage.getItem('admin_secret') || '';
 if (adminSecret) {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app').style.display = 'block';
-  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones(); loadAdviento();
+  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones(); loadAdviento(); loadInversiones();
 }
 
 function doLogin() {
@@ -367,7 +474,7 @@ function doLogin() {
   localStorage.setItem('admin_secret', pwd);
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app').style.display = 'block';
-  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones(); loadAdviento();
+  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones(); loadAdviento(); loadInversiones();
 }
 function doLogout() { localStorage.removeItem('admin_secret'); location.reload(); }
 
@@ -693,13 +800,16 @@ function renderVentas() {
   const mes = new Date().toISOString().slice(0, 7);
   document.getElementById('v-total').textContent = allVentas.length;
   document.getElementById('v-monto').textContent = pesos(total) + (totalUsd ? ' + ' + dolares(totalUsd) : '');
-  document.getElementById('v-cupon').textContent = allVentas.filter((v) => v.cupon).length;
+  document.getElementById('v-cupon').textContent = allVentas.filter((v) => v.cupon && !v.manual).length;
   document.getElementById('v-mes').textContent = pesos(suma(ars.filter((v) => v.created_at?.slice(0, 7) === mes)));
   document.getElementById('v-ticket').textContent = ars.length ? pesos(total / ars.length) : '—';
   document.getElementById('v-body').innerHTML = allVentas.length
-    ? allVentas.map((v) => `<tr><td>${fecha(v.created_at)}</td><td>${esc(v.servicio)}</td><td>${monto(v)}</td><td>${esc(v.cliente)}</td><td>${esc(v.email)}</td><td>${esc(v.cupon || (v.material === 'tienda' ? 'Tienda' : '—'))}</td><td>${esc(v.mp_id)}</td></tr>`).join('')
-    : '<tr><td colspan="7" class="empty">Todavía no hay ventas. Aparecen acá apenas Mercado Pago o Gumroad aprueban un pago.</td></tr>';
+    ? allVentas.map((v, i) => v.manual
+      ? `<tr><td>${fechaCorta(v.created_at.slice(0, 10))}</td><td>${esc(v.servicio)}${v.nota ? `<div class="metric-sub">${esc(v.nota)}</div>` : ''}</td><td>${monto(v)}</td><td>${esc(v.cliente)}</td><td>—</td><td>${MEDIO_VTA[v.medio] || 'Otro'} (a mano)${v.proyecto ? ` <span class="chip">${esc(v.proyecto)}</span>` : ''}</td><td>—</td><td style="white-space:nowrap"><button class="mini" onclick="editarVentaManual(${i})">Editar</button> <button class="mini" onclick="borrarVentaManual(${i})">Borrar</button></td></tr>`
+      : `<tr><td>${fecha(v.created_at)}</td><td>${esc(v.servicio)}</td><td>${monto(v)}</td><td>${esc(v.cliente)}</td><td>${esc(v.email)}</td><td>${esc(v.cupon || (v.material === 'tienda' ? 'Tienda' : '—'))}</td><td>${esc(v.mp_id)}</td><td></td></tr>`).join('')
+    : '<tr><td colspan="8" class="empty">Todavía no hay ventas. Las de la tienda aparecen solas; las transferencias cargalas con "+ Cargar venta".</td></tr>';
   renderIntentos();
+  if (document.getElementById('i-categoria')?.options.length) renderInversiones();
 }
 
 // Clics en los botones de pago de la tienda: muestran cuánta gente quiso comprar, aunque no haya terminado.
@@ -829,6 +939,387 @@ async function borrarManual(i) {
     if (!res.ok) throw new Error(res.status);
     showToast('Borrado'); loadSeg();
   } catch (e) { showToast('No se pudo borrar', true); }
+}
+
+// ---- Inversiones: lo que Juan invierte en el negocio (pauta, suscripciones, podcast, herramientas) contra lo que vende ----
+let allInv = [], invEditando = null, invCfg = {}, invDolar = null, vmEditando = null;
+const CAT_INV = { publicidad: 'Publicidad (Meta Ads)', suscripcion: 'Suscripción', contenido: 'Contenido y prensa', herramienta: 'Herramienta / software', capacitacion: 'Capacitación', equipo: 'Equipo', servicio: 'Servicio contratado', otro: 'Otro' };
+const FREC_INV = { unico: 'Una vez', mensual: 'Todos los meses', anual: 'Una vez por año' };
+const MEDIO_VTA = { transferencia: 'Transferencia', efectivo: 'Efectivo', mercadopago: 'Mercado Pago', tarjeta: 'Tarjeta', otro: 'Otro' };
+const CASA_TXT = { tarjeta: 'tarjeta', oficial: 'oficial', blue: 'blue', bolsa: 'MEP' };
+const RAPIDOS_INV = [
+  { concepto: 'La Empresa Podcast', categoria: 'contenido', frecuencia: 'unico', moneda: 'ARS' },
+  { concepto: 'Pauta Meta Ads', categoria: 'publicidad', frecuencia: 'unico', moneda: 'ARS' },
+  { concepto: 'Meta Verified (Instagram verificado)', categoria: 'suscripcion', frecuencia: 'mensual', moneda: 'ARS' },
+  { concepto: 'ManyChat', categoria: 'suscripcion', frecuencia: 'mensual', moneda: 'USD' },
+  { concepto: 'ElevenLabs', categoria: 'suscripcion', frecuencia: 'mensual', moneda: 'USD' },
+  { concepto: 'Higgsfield', categoria: 'herramienta', frecuencia: 'mensual', moneda: 'USD' },
+  { concepto: 'Claude', categoria: 'herramienta', frecuencia: 'mensual', moneda: 'USD' },
+  { concepto: 'Dominio juanoconecta.ar', categoria: 'servicio', frecuencia: 'anual', moneda: 'ARS' },
+];
+const dolaresInv = (n) => 'USD ' + (Math.round(n * 100) / 100).toLocaleString('es-AR');
+const NOMBRE_MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const mesTxt = (m) => `${NOMBRE_MES[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+const mesAntes = (m) => { let [a, n] = m.split('-').map(Number); n -= 1; if (!n) { n = 12; a -= 1; } return `${a}-${String(n).padStart(2, '0')}`; };
+const fechaCorta = (f) => f.split('-').reverse().join('/');
+
+// Dólar: el que Juan puso a mano, o el del día (dolarapi) de la casa elegida. Sin dólar, pesos y dólares van separados.
+const cotizActual = () => Number(invCfg.cotizacion) || invDolar?.[invCfg.casa || 'tarjeta']?.venta || null;
+const enPesos = () => !!(invCfg.enPesos && cotizActual());
+const aPesos = (ars, usd) => ars + usd * (cotizActual() || 0);
+const dosMonedas = (ars, usd) => {
+  if (enPesos()) return pesos(aPesos(ars, usd));
+  return ars || !usd ? pesos(ars) + (usd ? ' + ' + dolaresInv(usd) : '') : dolaresInv(usd);
+};
+const conSigno = (n, f) => `<span class="${n < 0 ? 'neg' : n > 0 ? 'pos' : ''}">${n < 0 ? '−' : ''}${f(Math.abs(n))}</span>`;
+const resultadoTxt = (inv, ven) => {
+  if (enPesos()) return conSigno(aPesos(ven.ars, ven.usd) - aPesos(inv.ars, inv.usd), pesos);
+  return conSigno(ven.ars - inv.ars, pesos) + (inv.usd || ven.usd ? ' · ' + conSigno(ven.usd - inv.usd, dolaresInv) : '');
+};
+
+// ¿Cuánto de esta inversión cae en el mes m (YYYY-MM)? Las mensuales cuentan todos los meses desde que arrancan hasta la baja.
+function montoEnMes(r, m) {
+  const ini = r.fecha.slice(0, 7), fin = r.hasta ? r.hasta.slice(0, 7) : null;
+  if (r.frecuencia === 'unico') return m === ini ? r.monto : 0;
+  if (m < ini || (fin && m > fin)) return 0;
+  if (r.frecuencia === 'anual') return m.slice(5) === ini.slice(5) ? r.monto : 0;
+  return r.monto;
+}
+function totalMes(lista, m) {
+  const t = { ars: 0, usd: 0, cats: {} };
+  lista.forEach((r) => {
+    const v = montoEnMes(r, m); if (!v) return;
+    if (r.moneda === 'USD') t.usd += v; else t.ars += v;
+    t.cats[r.categoria] = (t.cats[r.categoria] || 0) + 1;
+  });
+  return t;
+}
+function sumarVentas(lista) {
+  const t = { ars: 0, usd: 0 };
+  lista.forEach((v) => { if (v.moneda && v.moneda !== 'ARS') t.usd += Number(v.monto) || 0; else t.ars += Number(v.monto) || 0; });
+  return t;
+}
+const ventasMes = (m) => sumarVentas((allVentas || []).filter((v) => String(v.created_at || '').slice(0, 7) === m));
+// Todo lo que lleva pagado una inversión hasta este mes (las mensuales suman cada mes).
+function totalHastaHoy(r) {
+  const hoyM = hoyISO().slice(0, 7);
+  let t = 0;
+  for (let m = hoyM, k = 0; m >= r.fecha.slice(0, 7) && k < 240; m = mesAntes(m), k++) t += montoEnMes(r, m);
+  return t;
+}
+
+// Próximos cobros de las suscripciones activas: el mismo día del mes (o del año) en que arrancaron.
+function proximosCobros(dias) {
+  const hoy = hoyISO(), limite = masDias(dias), out = [];
+  const fechaDe = (a, m, d) => { const ult = new Date(a, m, 0).getDate(); return `${a}-${String(m).padStart(2, '0')}-${String(Math.min(d, ult)).padStart(2, '0')}`; };
+  allInv.filter((r) => r.frecuencia !== 'unico').forEach((r) => {
+    const [, , d0] = r.fecha.split('-').map(Number), m0 = Number(r.fecha.slice(5, 7));
+    let [a, m] = hoy.split('-').map(Number);
+    for (let k = 0; k < 14; k++) {
+      const f = r.frecuencia === 'anual' ? fechaDe(a + k, m0, d0) : fechaDe(a, m, d0);
+      if (r.frecuencia === 'mensual') { m += 1; if (m > 12) { m = 1; a += 1; } }
+      if (f < hoy || f <= r.fecha) continue;
+      if (f > limite || (r.hasta && f > r.hasta)) break;
+      out.push({ r, fecha: f, dias: Math.round((new Date(f) - new Date(hoy)) / 86400000) });
+      break;
+    }
+  });
+  return out.sort((x, y) => x.fecha.localeCompare(y.fecha));
+}
+const cuandoTxt = (d) => (d === 0 ? 'hoy' : d === 1 ? 'mañana' : `en ${d} días`);
+const montoInv = (r) => (r.moneda === 'USD' ? dolaresInv(r.monto) + (enPesos() ? ` (${pesos(r.monto * cotizActual())})` : '') : pesos(r.monto));
+
+// Tope por mes: compara lo invertido este mes (dólares pasados a pesos si hay cotización) con el tope que puso Juan.
+function estadoTope() {
+  const tope = Number(invCfg.tope) || 0;
+  if (!tope) return null;
+  const t = totalMes(allInv, hoyISO().slice(0, 7));
+  const usado = t.ars + t.usd * (cotizActual() || 0);
+  return { tope, usado, pct: Math.round(usado / tope * 100), sinDolar: t.usd > 0 && !cotizActual() };
+}
+
+async function loadInversiones() {
+  try {
+    const d = await cargar('/api/admin?accion=inversiones');
+    if (!d) return;
+    allInv = d.lista || []; invCfg = d.config || {}; invDolar = d.dolar || null;
+    llenarConfigInv(); renderInversiones();
+  } catch (e) { showToast('Error al cargar inversiones', true); }
+}
+
+function llenarConfigInv() {
+  document.getElementById('c-tope').value = invCfg.tope || '';
+  document.getElementById('c-casa').value = invCfg.casa || 'tarjeta';
+  document.getElementById('c-cotiz').value = invCfg.cotizacion || '';
+  document.getElementById('c-enpesos').checked = !!invCfg.enPesos;
+}
+async function guardarConfigInv() {
+  const datos = {
+    tope: Number(document.getElementById('c-tope').value) || null,
+    casa: document.getElementById('c-casa').value,
+    cotizacion: Number(document.getElementById('c-cotiz').value) || null,
+    enPesos: document.getElementById('c-enpesos').checked,
+  };
+  if (datos.enPesos && !datos.cotizacion && !invDolar?.[datos.casa]) showToast('No pude traer el dólar de hoy: poné la cotización a mano', true);
+  try {
+    const res = await fetch('/api/admin?accion=guardar-config-inversiones', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-secret': adminSecret }, body: JSON.stringify(datos) });
+    if (!res.ok) throw new Error();
+    invCfg = await res.json(); renderInversiones(); renderVentas(); showToast('Ajustes guardados');
+  } catch (e) { showToast('No se pudieron guardar los ajustes', true); }
+}
+
+function llenarProyectos() {
+  const lista = [...new Set([...allInv.map((r) => r.proyecto), ...(allVentas || []).map((v) => v.proyecto)].filter(Boolean))].sort();
+  document.getElementById('proyectos-lista').innerHTML = lista.map((p) => `<option value="${esc(p)}">`).join('');
+}
+
+function prepararFormInversion() {
+  const cat = document.getElementById('i-categoria');
+  if (cat.options.length) return;
+  cat.innerHTML = Object.entries(CAT_INV).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  cat.value = 'otro';
+  document.getElementById('i-filtro-cat').innerHTML += Object.entries(CAT_INV).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  document.getElementById('i-rapidos').innerHTML = RAPIDOS_INV.map((r, i) => `<button class="mini" onclick="rapidoInversion(${i})">${esc(r.concepto)}</button>`).join('');
+  document.getElementById('i-fecha').value = hoyISO();
+}
+function mostrarHasta() { document.getElementById('i-hasta-wrap').style.display = document.getElementById('i-frecuencia').value === 'unico' ? 'none' : 'flex'; }
+function rapidoInversion(i) {
+  const r = RAPIDOS_INV[i];
+  document.getElementById('i-concepto').value = r.concepto;
+  document.getElementById('i-categoria').value = r.categoria;
+  document.getElementById('i-frecuencia').value = r.frecuencia;
+  document.getElementById('i-moneda').value = r.moneda;
+  mostrarHasta();
+  document.getElementById('i-monto').focus();
+}
+function limpiarInversion() {
+  invEditando = null;
+  ['i-concepto', 'i-monto', 'i-nota', 'i-hasta', 'i-proyecto'].forEach((id) => { document.getElementById(id).value = ''; });
+  document.getElementById('i-fecha').value = hoyISO();
+  document.getElementById('i-categoria').value = 'otro';
+  document.getElementById('i-moneda').value = 'ARS';
+  document.getElementById('i-frecuencia').value = 'unico';
+  document.getElementById('i-form-titulo').textContent = 'Cargar una inversión o gasto';
+  document.getElementById('i-guardar').textContent = 'Guardar';
+  document.getElementById('i-cancelar').style.display = 'none';
+  mostrarHasta();
+}
+function editarInversion(i) {
+  const r = allInv[i]; if (!r) return;
+  invEditando = r.id;
+  document.getElementById('i-fecha').value = r.fecha;
+  document.getElementById('i-concepto').value = r.concepto;
+  document.getElementById('i-categoria').value = r.categoria;
+  document.getElementById('i-monto').value = r.monto;
+  document.getElementById('i-moneda').value = r.moneda;
+  document.getElementById('i-frecuencia').value = r.frecuencia;
+  document.getElementById('i-hasta').value = r.hasta || '';
+  document.getElementById('i-proyecto').value = r.proyecto || '';
+  document.getElementById('i-nota').value = r.nota;
+  document.getElementById('i-form-titulo').textContent = 'Editar: ' + r.concepto;
+  document.getElementById('i-guardar').textContent = 'Guardar cambios';
+  document.getElementById('i-cancelar').style.display = '';
+  mostrarHasta();
+  document.getElementById('i-form-titulo').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+async function postAdmin(accion, datos) {
+  const res = await fetch('/api/admin?accion=' + accion, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-secret': adminSecret }, body: JSON.stringify(datos) });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error || 'No se pudo guardar');
+  return d;
+}
+async function guardarInversion() {
+  const montoTxt = document.getElementById('i-monto').value;
+  const datos = {
+    id: invEditando || undefined,
+    fecha: document.getElementById('i-fecha').value,
+    concepto: document.getElementById('i-concepto').value.trim(),
+    categoria: document.getElementById('i-categoria').value,
+    monto: Number(String(montoTxt).replace(',', '.')), moneda: document.getElementById('i-moneda').value,
+    frecuencia: document.getElementById('i-frecuencia').value,
+    hasta: document.getElementById('i-frecuencia').value === 'unico' ? null : document.getElementById('i-hasta').value || null,
+    proyecto: document.getElementById('i-proyecto').value.trim(),
+    nota: document.getElementById('i-nota').value.trim(),
+  };
+  if (!datos.concepto) return showToast('Poné en qué invertiste', true);
+  if (!datos.fecha) return showToast('Poné la fecha', true);
+  if (montoTxt === '' || !(datos.monto >= 0)) return showToast('Poné el monto', true);
+  try {
+    await postAdmin('guardar-inversion', datos);
+    showToast(invEditando ? 'Cambios guardados' : 'Inversión cargada');
+    limpiarInversion(); loadInversiones();
+  } catch (e) { showToast(e.message, true); }
+}
+async function bajaInversion(i) {
+  const r = allInv[i]; if (!r || !confirm(`¿Dar de baja ${r.concepto} desde este mes? Lo ya pagado queda registrado.`)) return;
+  try { await postAdmin('guardar-inversion', { ...r, hasta: hoyISO() }); showToast('Dada de baja'); loadInversiones(); }
+  catch (e) { showToast(e.message, true); }
+}
+async function borrarInversion(i) {
+  const r = allInv[i]; if (!r || !confirm(`¿Borrar "${r.concepto}"? Se borra del registro y de los totales.`)) return;
+  try {
+    await postAdmin('borrar-inversion', { id: r.id });
+    if (invEditando === r.id) limpiarInversion();
+    showToast('Borrada'); loadInversiones();
+  } catch (e) { showToast('No se pudo borrar', true); }
+}
+
+// ---- Ventas cargadas a mano (transferencias, efectivo): se suman a la pestaña Ventas y a los totales de Inversiones ----
+function abrirVentaManual() {
+  vmEditando = null;
+  ['vm-servicio', 'vm-cliente', 'vm-monto', 'vm-proyecto', 'vm-nota'].forEach((id) => { document.getElementById(id).value = ''; });
+  document.getElementById('vm-fecha').value = hoyISO();
+  document.getElementById('vm-moneda').value = 'ARS';
+  document.getElementById('vm-medio').value = 'transferencia';
+  document.getElementById('vm-titulo').textContent = 'Cargar una venta';
+  document.getElementById('vm-guardar').textContent = 'Guardar';
+  document.getElementById('vm-form').style.display = 'block';
+  document.getElementById('vm-servicio').focus();
+}
+function cerrarVentaManual() { vmEditando = null; document.getElementById('vm-form').style.display = 'none'; }
+function editarVentaManual(i) {
+  const v = allVentas[i]; if (!v || !v.manual) return;
+  abrirVentaManual();
+  vmEditando = v.id;
+  document.getElementById('vm-fecha').value = v.created_at.slice(0, 10);
+  document.getElementById('vm-servicio').value = v.servicio;
+  document.getElementById('vm-cliente').value = v.cliente;
+  document.getElementById('vm-monto').value = v.monto;
+  document.getElementById('vm-moneda').value = v.moneda;
+  document.getElementById('vm-medio').value = v.medio;
+  document.getElementById('vm-proyecto').value = v.proyecto || '';
+  document.getElementById('vm-nota').value = v.nota || '';
+  document.getElementById('vm-titulo').textContent = 'Editar venta: ' + v.servicio;
+  document.getElementById('vm-guardar').textContent = 'Guardar cambios';
+  document.getElementById('vm-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+async function guardarVentaManual() {
+  const montoTxt = document.getElementById('vm-monto').value;
+  const datos = {
+    id: vmEditando || undefined,
+    fecha: document.getElementById('vm-fecha').value,
+    servicio: document.getElementById('vm-servicio').value.trim(),
+    cliente: document.getElementById('vm-cliente').value.trim(),
+    monto: Number(String(montoTxt).replace(',', '.')), moneda: document.getElementById('vm-moneda').value,
+    medio: document.getElementById('vm-medio').value,
+    proyecto: document.getElementById('vm-proyecto').value.trim(),
+    nota: document.getElementById('vm-nota').value.trim(),
+  };
+  if (!datos.servicio) return showToast('Poné qué vendiste', true);
+  if (!datos.fecha) return showToast('Poné la fecha', true);
+  if (montoTxt === '' || !(datos.monto >= 0)) return showToast('Poné el monto', true);
+  try {
+    await postAdmin('guardar-venta-manual', datos);
+    showToast(vmEditando ? 'Venta actualizada' : 'Venta cargada');
+    cerrarVentaManual(); loadExtras();
+  } catch (e) { showToast(e.message, true); }
+}
+async function borrarVentaManual(i) {
+  const v = allVentas[i]; if (!v || !v.manual || !confirm(`¿Borrar la venta "${v.servicio}"?`)) return;
+  try { await postAdmin('borrar-venta-manual', { id: v.id }); showToast('Venta borrada'); loadExtras(); }
+  catch (e) { showToast('No se pudo borrar', true); }
+}
+
+// Aviso arriba de la pestaña Hoy: cobros de los próximos 7 días y tope del mes.
+function renderAvisoHoy() {
+  const el = document.getElementById('h-cobros'); if (!el) return;
+  const cobros = proximosCobros(7), tope = estadoTope(), partes = [];
+  if (cobros.length) partes.push('<b>Se cobran pronto:</b> ' + cobros.map((c) => `${esc(c.r.concepto)} ${montoInv(c.r)} ${cuandoTxt(c.dias)}`).join(' · ') + '. Si alguna no la usás, dala de baja antes.');
+  if (tope && tope.pct >= 80) partes.push(`<b class="${tope.pct > 100 ? 'neg' : 'vence'}">${tope.pct > 100 ? 'Pasaste' : 'Estás cerca de'} tu tope de inversión del mes:</b> llevás ${pesos(tope.usado)} de ${pesos(tope.tope)} (${tope.pct}%).`);
+  el.innerHTML = partes.length ? `<div class="hoy-aviso">${partes.join('<br>')} <a href="#" onclick="showTab('inversiones');return false" style="color:#22D3EE">Ver inversiones</a></div>` : '';
+}
+
+function renderInversiones() {
+  prepararFormInversion();
+  llenarProyectos();
+  const hoyM = hoyISO().slice(0, 7);
+  document.getElementById('n-inversiones').textContent = allInv.length || '';
+
+  // Dólar
+  const c = cotizActual(), dia = invDolar?.[invCfg.casa || 'tarjeta'];
+  document.getElementById('c-dolar-txt').textContent = invCfg.cotizacion
+    ? `Usando tu cotización: $${Number(invCfg.cotizacion).toLocaleString('es-AR')} por dólar.`
+    : dia ? `Dólar ${CASA_TXT[invCfg.casa || 'tarjeta']} de hoy: $${dia.venta.toLocaleString('es-AR')} (dolarapi.com). Al ver todo en pesos, los meses pasados también se calculan con el dólar de hoy.`
+      : 'No pude traer el dólar de hoy. Si querés ver todo en pesos, poné la cotización a mano.';
+
+  // Tarjetas de arriba
+  const invMes = totalMes(allInv, hoyM), venMes = ventasMes(hoyM);
+  document.getElementById('i-mes').textContent = dosMonedas(invMes.ars, invMes.usd);
+  const tope = estadoTope();
+  document.getElementById('i-mes-sub').innerHTML = tope
+    ? `<span class="${tope.pct > 100 ? 'neg' : tope.pct >= 80 ? 'vence' : ''}">${tope.pct}% de tu tope de ${pesos(tope.tope)}</span>${tope.sinDolar ? ' (sin contar dólares)' : ''}`
+    : (invMes.usd && invMes.ars && !enPesos() ? 'pesos y dólares por separado' : '');
+  const fijos = allInv.filter((r) => r.frecuencia !== 'unico' && r.fecha.slice(0, 7) <= hoyM && (!r.hasta || r.hasta.slice(0, 7) >= hoyM));
+  const fArs = fijos.filter((r) => r.moneda === 'ARS').reduce((a, r) => a + (r.frecuencia === 'anual' ? r.monto / 12 : r.monto), 0);
+  const fUsd = fijos.filter((r) => r.moneda === 'USD').reduce((a, r) => a + (r.frecuencia === 'anual' ? r.monto / 12 : r.monto), 0);
+  document.getElementById('i-fijos').textContent = dosMonedas(fArs, fUsd);
+  document.getElementById('i-fijos-sub').textContent = fijos.length ? `${fijos.length} activa${fijos.length > 1 ? 's' : ''}${fijos.some((r) => r.frecuencia === 'anual') ? ' (las anuales, divididas por 12)' : ''}` : 'sin suscripciones cargadas';
+  document.getElementById('i-ventas').textContent = dosMonedas(venMes.ars, venMes.usd);
+  document.getElementById('i-resultado').innerHTML = resultadoTxt(invMes, venMes);
+  let m = hoyM, aArs = 0, aUsd = 0;
+  while (m.slice(0, 4) === hoyM.slice(0, 4)) { const t = totalMes(allInv, m); aArs += t.ars; aUsd += t.usd; m = mesAntes(m); }
+  document.getElementById('i-anio').textContent = dosMonedas(aArs, aUsd);
+  document.getElementById('i-anio-sub').textContent = `enero a ${NOMBRE_MES[Number(hoyM.slice(5)) - 1]} ${hoyM.slice(0, 4)}`;
+  document.getElementById('i-alerta').innerHTML = tope && tope.pct > 100
+    ? `<div class="hoy-aviso" style="border-color:#FF6B6B"><b class="neg">Pasaste tu tope del mes.</b> Llevás ${pesos(tope.usado)} invertidos y el tope es ${pesos(tope.tope)}.</div>` : '';
+
+  // Próximos cobros
+  const cobros = proximosCobros(30);
+  document.getElementById('i-cobros').innerHTML = cobros.length
+    ? cobros.map((x) => `<tr><td>${fechaCorta(x.fecha)} <span class="chip ${x.dias <= 3 ? 'no' : ''}">${cuandoTxt(x.dias)}</span></td><td>${esc(x.r.concepto)}</td><td class="num">${montoInv(x.r)}</td><td><button class="mini" onclick="bajaInversion(${allInv.indexOf(x.r)})">Dar de baja</button></td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty">No hay cobros de suscripciones en los próximos 30 días.</td></tr>';
+
+  // Mes a mes (hasta 12 meses, desde la primera inversión)
+  const primero = allInv.reduce((a, r) => (r.fecha.slice(0, 7) < a ? r.fecha.slice(0, 7) : a), hoyM);
+  const meses = []; for (let k = hoyM; k >= primero && meses.length < 12; k = mesAntes(k)) meses.push(k);
+  document.getElementById('i-meses').innerHTML = allInv.length
+    ? meses.map((k) => {
+      const inv = totalMes(allInv, k), ven = ventasMes(k);
+      const cats = Object.entries(inv.cats).map(([c2, n]) => `<span class="chip">${esc(CAT_INV[c2] || c2)}${n > 1 ? ' ×' + n : ''}</span>`).join('');
+      return `<tr><td>${mesTxt(k)}${k === hoyM ? ' <span class="chip">este mes</span>' : ''}</td><td class="num">${dosMonedas(inv.ars, inv.usd)}</td><td class="num">${dosMonedas(ven.ars, ven.usd)}</td><td class="num">${resultadoTxt(inv, ven)}</td><td>${cats || '—'}</td></tr>`;
+    }).join('')
+    : '<tr><td colspan="5" class="empty">Cuando cargues tu primera inversión vas a ver acá cada mes: cuánto pusiste, cuánto vendiste y la diferencia.</td></tr>';
+
+  // Por proyecto o campaña
+  const proys = {};
+  allInv.filter((r) => r.proyecto).forEach((r) => {
+    const p = (proys[r.proyecto] ||= { inv: { ars: 0, usd: 0 }, ven: [] });
+    const t = totalHastaHoy(r);
+    if (r.moneda === 'USD') p.inv.usd += t; else p.inv.ars += t;
+  });
+  (allVentas || []).filter((v) => v.proyecto).forEach((v) => { (proys[v.proyecto] ||= { inv: { ars: 0, usd: 0 }, ven: [] }).ven.push(v); });
+  const filasP = Object.entries(proys).map(([n, p]) => ({ n, inv: p.inv, ven: sumarVentas(p.ven) }))
+    .sort((x, y) => aPesos(y.inv.ars, y.inv.usd) - aPesos(x.inv.ars, x.inv.usd));
+  document.getElementById('i-proyectos').innerHTML = filasP.length
+    ? filasP.map(({ n, inv, ven }) => {
+      const pi = enPesos() ? aPesos(inv.ars, inv.usd) : inv.ars, pv = enPesos() ? aPesos(ven.ars, ven.usd) : ven.ars;
+      const ret = pi > 0 ? `<span class="${pv >= pi ? 'pos' : 'neg'}">${(pv / pi).toLocaleString('es-AR', { maximumFractionDigits: 1 })} a 1</span>` : '—';
+      return `<tr><td>${esc(n)}</td><td class="num">${dosMonedas(inv.ars, inv.usd)}</td><td class="num">${dosMonedas(ven.ars, ven.usd)}</td><td class="num">${resultadoTxt(inv, ven)}</td><td>${ret}</td></tr>`;
+    }).join('')
+    : '<tr><td colspan="5" class="empty">Poné un proyecto o campaña al cargar una inversión o una venta (por ejemplo "Navidad" o "Radio Nexo") y acá ves si volvió lo que pusiste.</td></tr>';
+
+  // Lista
+  const cat = document.getElementById('i-filtro-cat').value, frec = document.getElementById('i-filtro-frec').value;
+  const q = document.getElementById('i-buscar').value.trim().toLowerCase();
+  const filas = allInv.map((r, i) => ({ r, i })).filter(({ r }) => (!cat || r.categoria === cat)
+    && (!frec || (frec === 'unico' ? r.frecuencia === 'unico' : r.frecuencia !== 'unico'))
+    && (!q || (r.concepto + ' ' + r.nota + ' ' + r.proyecto).toLowerCase().includes(q)));
+  document.getElementById('i-body').innerHTML = filas.length
+    ? filas.map(({ r, i }) => {
+      const baja = r.frecuencia !== 'unico' && r.hasta && r.hasta.slice(0, 7) < hoyM;
+      const se = FREC_INV[r.frecuencia] + (r.frecuencia !== 'unico' ? (r.hasta ? ` · hasta ${fechaCorta(r.hasta)}` : ' · activa') : '');
+      return `<tr class="${baja ? 'bajo' : ''}"><td>${fechaCorta(r.fecha)}</td><td>${esc(r.concepto)}</td><td>${esc(CAT_INV[r.categoria] || r.categoria)}</td><td class="num">${r.moneda === 'USD' ? dolaresInv(r.monto) : pesos(r.monto)}</td><td>${se}</td><td>${r.proyecto ? `<span class="chip">${esc(r.proyecto)}</span>` : '—'}</td><td>${esc(r.nota)}</td>
+        <td style="white-space:nowrap"><button class="mini" onclick="editarInversion(${i})">Editar</button>${r.frecuencia !== 'unico' && !r.hasta ? ` <button class="mini" onclick="bajaInversion(${i})">Dar de baja</button>` : ''} <button class="mini" onclick="borrarInversion(${i})">Borrar</button></td></tr>`;
+    }).join('')
+    : `<tr><td colspan="8" class="empty">${allInv.length ? 'Nada coincide con el filtro.' : 'Todavía no cargaste inversiones. Usá los atajos de arriba para empezar: el podcast, Meta Verified, ManyChat...'}</td></tr>`;
+
+  renderAvisoHoy();
+}
+
+function exportInversiones() {
+  const cols = ['fecha', 'concepto', 'categoria', 'monto', 'moneda', 'frecuencia', 'hasta', 'proyecto', 'nota'];
+  const csv = [cols.join(',')].concat(allInv.map((r) => cols.map((c) => `"${String(c === 'categoria' ? CAT_INV[r[c]] || r[c] : c === 'frecuencia' ? FREC_INV[r[c]] : r[c] ?? '').replace(/"/g, '""')}"`).join(','))).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'inversiones.csv'; a.click();
 }
 
 // ---- Opiniones de clientes (se publican solas en el home; acá se ocultan o se vuelven a mostrar) ----
