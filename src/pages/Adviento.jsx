@@ -374,8 +374,32 @@ const BRASAS = Array.from({ length: 26 }, (_, i) => ({
 }))
 const DURACION_REVELADO = 4600
 
+// Sonido de la apertura (caja que cruje y se abre + magia). Se precarga al entrar a la página
+// y suena solo después del toque del visitante, así el navegador lo deja reproducir.
+const SONIDO_PUERTA = '/sonidos/puerta-adviento.mp3'
+let sonidoPuerta = null
+function precargarSonido() {
+  if (typeof window === 'undefined' || sonidoPuerta) return
+  try { sonidoPuerta = new Audio(SONIDO_PUERTA); sonidoPuerta.preload = 'auto'; sonidoPuerta.volume = 0.7 } catch { sonidoPuerta = null }
+}
+function leerMudo() { try { return localStorage.getItem('adv_mudo') === '1' } catch { return false } }
+
 function Revelado({ p, onFin }) {
   const tipo = TIPOS[p.tipo]
+  const [mudo, setMudo] = useState(leerMudo)
+  useEffect(() => {
+    const a = sonidoPuerta
+    return () => { if (a) a.pause() }
+  }, [])
+  const cambiarSonido = (e) => {
+    e.stopPropagation()
+    setMudo((m) => {
+      const v = !m
+      try { localStorage.setItem('adv_mudo', v ? '1' : '0') } catch { /* nada */ }
+      if (sonidoPuerta) sonidoPuerta.muted = v
+      return v
+    })
+  }
   useEffect(() => {
     const t = setTimeout(onFin, DURACION_REVELADO)
     const esc = (e) => e.key === 'Escape' && onFin()
@@ -454,6 +478,13 @@ function Revelado({ p, onFin }) {
         className="absolute left-1/2 -translate-x-1/2 bottom-[calc(28px+env(safe-area-inset-bottom,0px))] text-xs font-semibold uppercase tracking-[0.16em] px-4 py-2 rounded-full border border-white/25 text-white/70 bg-black/20 backdrop-blur-sm">
         Saltar
       </button>
+      <button type="button" onClick={cambiarSonido} aria-label={mudo ? 'Activar sonido' : 'Silenciar'}
+        className="absolute right-4 top-[calc(16px+env(safe-area-inset-top,0px))] w-10 h-10 rounded-full border border-white/25 text-white/70 bg-black/20 backdrop-blur-sm flex items-center justify-center">
+        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4z" />
+          {mudo ? <path d="m22 9-6 6M16 9l6 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />}
+        </svg>
+      </button>
     </motion.div>
   )
 }
@@ -524,9 +555,17 @@ export default function Adviento() {
     setRevelando((r) => { if (r) setActiva(r); return null })
   }, [])
 
+  useEffect(() => { precargarSonido() }, [])
+
   function abrir(p) {
     if (reducirMov) setActiva(p)
-    else setRevelando(p)
+    else {
+      // El sonido arranca dentro del toque (iPhone no deja reproducir audio fuera de un gesto).
+      precargarSonido()
+      const a = sonidoPuerta
+      if (a) { a.muted = leerMudo(); try { a.currentTime = 0 } catch { /* nada */ } a.play().catch(() => {}) }
+      setRevelando(p)
+    }
     contarApertura(p.dia)
     if (!abiertas.includes(p.dia)) { const l = [...abiertas, p.dia]; setAbiertas(l); guardarAbiertas(l) }
     try { history.replaceState(null, '', `#puerta-${dd(p.dia)}`) } catch { /* nada */ }
