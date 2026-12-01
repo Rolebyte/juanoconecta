@@ -68,6 +68,23 @@ async function sincronizarTienda(db) {
   }
 }
 
+// Inversiones y gastos del negocio (pestaña Inversiones). Viven en `seguimientos` como origen 'manual' con ref_id
+// "inv-..." porque desde acá no se pueden crear tablas nuevas; los datos van en `notas` como JSON y se filtran
+// de la lista de contactos. Etapa 'cliente' para que, si algo los leyera, nunca aparezcan como contacto abierto.
+const CATEGORIAS_INV = ['publicidad', 'suscripcion', 'contenido', 'herramienta', 'capacitacion', 'equipo', 'servicio', 'otro']
+const FRECUENCIAS_INV = ['unico', 'mensual', 'anual']
+const esInversion = (g) => String(g.ref_id || '').startsWith('inv-')
+const leerInversion = (g) => {
+  let d = {}
+  try { d = JSON.parse(g.notas || '{}') || {} } catch (e) { d = {} }
+  return {
+    id: g.ref_id, concepto: g.nombre || '', fecha: d.fecha || String(g.created_at || '').slice(0, 10), categoria: d.categoria || 'otro',
+    monto: Number(d.monto) || 0, moneda: d.moneda === 'USD' ? 'USD' : 'ARS', frecuencia: FRECUENCIAS_INV.includes(d.frecuencia) ? d.frecuencia : 'unico',
+    hasta: d.hasta || null, nota: d.nota || '', created_at: g.created_at,
+  }
+}
+const fechaOk = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '')
+
 // Une leads, encuestas, ventas, lista de espera y cargados a mano, con la etapa y notas guardadas en `seguimientos`.
 async function armarSeguimientos(db) {
   const [leads, encuestas, ventas, guardados] = await Promise.all([
@@ -104,7 +121,7 @@ async function armarSeguimientos(db) {
       nombre: g.nombre || '', contacto: g.contacto || '', created_at: g.created_at, etapa: g.etapa,
       detalle: String(g.ref_id).startsWith('adv') ? `Calendario de Adviento, puerta ${String(g.ref_id).slice(3, 5)}` : 'Formulario de contacto de la web',
     })),
-    ...guardados.filter((g) => g.origen === 'manual').map((g) => armar('manual', g.ref_id, {
+    ...guardados.filter((g) => g.origen === 'manual' && !esInversion(g)).map((g) => armar('manual', g.ref_id, {
       nombre: g.nombre || '', contacto: g.contacto || '', created_at: g.created_at, detalle: 'Cargado a mano', etapa: g.etapa,
     })),
   ]
@@ -200,6 +217,37 @@ export default async function handler(req, res) {
       const id = Number(b.id)
       if (!Number.isInteger(id) || typeof b.visible !== 'boolean') return res.status(400).json({ error: 'Datos inválidos' })
       await db(`opiniones?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ visible: b.visible }) })
+      return res.status(200).json({ ok: true })
+    }
+
+    if (req.method === 'GET' && accion === 'inversiones') {
+      const filas = await db('seguimientos?select=ref_id,nombre,notas,created_at&origen=eq.manual&ref_id=like.inv-*&order=created_at.desc')
+      return res.status(200).json(filas.map(leerInversion).sort((a, b) => b.fecha.localeCompare(a.fecha)))
+    }
+    if (req.method === 'POST' && accion === 'guardar-inversion') {
+      const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {}
+      const concepto = String(b.concepto || '').trim().slice(0, 200)
+      const monto = Math.round(Number(b.monto) * 100) / 100
+      if (!concepto) return res.status(400).json({ error: 'Falta el concepto' })
+      if (!Number.isFinite(monto) || monto < 0 || monto > 1e11) return res.status(400).json({ error: 'Monto inválido' })
+      if (!fechaOk(b.fecha)) return res.status(400).json({ error: 'Fecha inválida' })
+      const datos = {
+        fecha: b.fecha, monto, moneda: b.moneda === 'USD' ? 'USD' : 'ARS',
+        categoria: CATEGORIAS_INV.includes(b.categoria) ? b.categoria : 'otro',
+        frecuencia: FRECUENCIAS_INV.includes(b.frecuencia) ? b.frecuencia : 'unico',
+        hasta: fechaOk(b.hasta) ? b.hasta : null, nota: String(b.nota || '').slice(0, 1000),
+      }
+      const id = /^inv-\d{10,}$/.test(String(b.id || '')) ? String(b.id) : `inv-${Date.now()}`
+      const [g] = await db('seguimientos?on_conflict=origen,ref_id', {
+        method: 'POST', headers: { Prefer: 'return=representation,resolution=merge-duplicates' },
+        body: JSON.stringify({ origen: 'manual', ref_id: id, nombre: concepto, contacto: '', etapa: 'cliente', notas: JSON.stringify(datos), updated_at: new Date().toISOString() }),
+      })
+      return res.status(200).json(leerInversion(g))
+    }
+    if (req.method === 'POST' && accion === 'borrar-inversion') {
+      const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {}
+      if (!/^inv-\d{10,}$/.test(String(b.id || ''))) return res.status(400).json({ error: 'Falta la inversión' })
+      await db(`seguimientos?origen=eq.manual&ref_id=eq.${b.id}`, { method: 'DELETE' })
       return res.status(200).json({ ok: true })
     }
 

@@ -116,6 +116,16 @@ tr:hover td{background:#0E1528}
 .hoy-aviso{margin:16px 28px 0;padding:14px 16px;border:1px solid #2a3557;border-radius:10px;background:#121A30;font-size:13px;color:#A3B0D0;line-height:1.55}
 .hoy-aviso b{color:#EAF0FF}
 .grupo{padding:18px 28px 0;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#6B769A}
+.inv-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:end}
+.inv-form label{font-size:10px;color:#6B769A;text-transform:uppercase;letter-spacing:.05em;display:flex;flex-direction:column;gap:4px}
+.inv-form input,.inv-form select{padding:7px 10px;background:#18223D;border:1px solid #2a3557;border-radius:8px;color:#EAF0FF;font-size:13px;font-family:inherit;width:100%}
+.inv-form input:focus,.inv-form select:focus{outline:none;border-color:#3D7BFF}
+.inv-form .ancho{grid-column:span 2}
+.rapidos{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.neg{color:#FF6B6B}.pos{color:#1D9E75}
+td.num,th.num{text-align:right;white-space:nowrap}
+.bajo{opacity:.5}
+@media(max-width:700px){.inv-form .ancho{grid-column:span 1}.table-wrap{margin:0 16px 20px;overflow-x:auto}}
 </style>
 </head>
 <body>
@@ -139,7 +149,7 @@ tr:hover td{background:#0E1528}
       <span style="font-size:13px;color:#6B769A">Panel</span>
     </div>
     <div style="display:flex;gap:7px">
-      <button class="btn btn-sm" onclick="loadLeads();loadExtras();loadSeg();loadClics();loadOpiniones();loadAdviento()">↻ Actualizar</button>
+      <button class="btn btn-sm" onclick="loadLeads();loadExtras();loadSeg();loadClics();loadOpiniones();loadAdviento();loadInversiones()">↻ Actualizar</button>
       <button class="btn btn-sm btn-green" onclick="copyEmails()" title="Copiar todos los emails visibles">⎘ Copiar emails</button>
       <button class="btn btn-sm" onclick="exportCSV()">↓ CSV</button>
       <button class="btn btn-sm btn-coral" onclick="triggerSequence()" title="Ejecutar secuencia manualmente">▶ Secuencia</button>
@@ -153,6 +163,7 @@ tr:hover td{background:#0E1528}
     <button class="tab" data-tab="leads" onclick="showTab('leads')">Leads<span class="n" id="n-leads"></span></button>
     <button class="tab" data-tab="encuestas" onclick="showTab('encuestas')">Encuestas<span class="n" id="n-encuestas"></span></button>
     <button class="tab" data-tab="ventas" onclick="showTab('ventas')">Ventas<span class="n" id="n-ventas"></span></button>
+    <button class="tab" data-tab="inversiones" onclick="showTab('inversiones')">Inversiones<span class="n" id="n-inversiones"></span></button>
     <button class="tab" data-tab="clics" onclick="showTab('clics')">Clics en WhatsApp<span class="n" id="n-clics"></span></button>
     <button class="tab" data-tab="opiniones" onclick="showTab('opiniones')">Opiniones<span class="n" id="n-opiniones"></span></button>
     <button class="tab" data-tab="adviento" onclick="showTab('adviento')">Adviento<span class="n" id="n-adviento"></span></button>
@@ -268,6 +279,54 @@ tr:hover td{background:#0E1528}
     <div class="cards" id="s-cards" style="padding-top:0"><div class="empty">Cargando...</div></div>
   </div>
 
+  <div class="panel" id="tab-inversiones">
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Invertido este mes</div><div class="metric-val coral" id="i-mes">—</div><div class="metric-sub" id="i-mes-sub"></div></div>
+      <div class="metric"><div class="metric-label">Fijos por mes</div><div class="metric-val amber" id="i-fijos">—</div><div class="metric-sub" id="i-fijos-sub">suscripciones activas</div></div>
+      <div class="metric"><div class="metric-label">Vendido este mes</div><div class="metric-val green" id="i-ventas">—</div><div class="metric-sub">según la pestaña Ventas</div></div>
+      <div class="metric"><div class="metric-label">Resultado del mes</div><div class="metric-val" id="i-resultado">—</div><div class="metric-sub">ventas menos inversiones</div></div>
+      <div class="metric"><div class="metric-label">Invertido en el año</div><div class="metric-val purple" id="i-anio">—</div><div class="metric-sub" id="i-anio-sub"></div></div>
+    </div>
+
+    <div class="card" style="margin:16px 28px 0">
+      <div class="top"><b id="i-form-titulo">Cargar una inversión o gasto</b><span style="font-size:11px;color:#6B769A">Atajos: tocá uno y completá el monto</span></div>
+      <div class="rapidos" id="i-rapidos"></div>
+      <div class="inv-form">
+        <label>Fecha<input type="date" id="i-fecha"></label>
+        <label class="ancho">Concepto<input id="i-concepto" placeholder="Ej: Entrevista en La Empresa Podcast" maxlength="200"></label>
+        <label>Categoría<select id="i-categoria"></select></label>
+        <label>Monto<input type="number" id="i-monto" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+        <label>Moneda<select id="i-moneda"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select></label>
+        <label>Se paga<select id="i-frecuencia" onchange="mostrarHasta()"><option value="unico">Una sola vez</option><option value="mensual">Todos los meses</option><option value="anual">Una vez por año</option></select></label>
+        <label id="i-hasta-wrap" style="display:none">Hasta (si lo diste de baja)<input type="date" id="i-hasta"></label>
+        <label class="ancho">Nota<input id="i-nota" placeholder="Opcional: para qué es, con qué tarjeta, etc." maxlength="1000"></label>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-coral" onclick="guardarInversion()" id="i-guardar">Guardar</button>
+          <button class="btn" onclick="limpiarInversion()" id="i-cancelar" style="display:none">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grupo">Mes a mes: lo que invertiste contra lo que vendiste</div>
+    <div class="table-wrap" style="margin-top:10px">
+      <table><thead><tr><th>Mes</th><th class="num">Invertido</th><th class="num">Vendido</th><th class="num">Resultado</th><th>En qué se fue</th></tr></thead>
+      <tbody id="i-meses"><tr><td colspan="5" class="empty">Cargando...</td></tr></tbody></table>
+    </div>
+
+    <div class="toolbar" style="padding-top:0">
+      <div class="toolbar-left">
+        <select class="filter" id="i-filtro-cat" onchange="renderInversiones()"><option value="">Todas las categorías</option></select>
+        <select class="filter" id="i-filtro-frec" onchange="renderInversiones()"><option value="">Únicas y fijas</option><option value="unico">Solo pagos únicos</option><option value="fijo">Solo fijas (suscripciones)</option></select>
+        <input class="search" type="text" placeholder="Buscar..." id="i-buscar" oninput="renderInversiones()">
+      </div>
+      <button class="btn btn-sm" onclick="exportInversiones()">↓ CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Fecha</th><th>Concepto</th><th>Categoría</th><th class="num">Monto</th><th>Se paga</th><th>Nota</th><th></th></tr></thead>
+      <tbody id="i-body"><tr><td colspan="7" class="empty">Cargando...</td></tr></tbody></table>
+    </div>
+  </div>
+
   <div class="panel" id="tab-clics">
     <div class="metrics">
       <div class="metric"><div class="metric-label">Hoy</div><div class="metric-val blue" id="c-hoy">—</div></div>
@@ -357,7 +416,7 @@ let adminSecret = localStorage.getItem('admin_secret') || '';
 if (adminSecret) {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app').style.display = 'block';
-  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones(); loadAdviento();
+  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones(); loadAdviento(); loadInversiones();
 }
 
 function doLogin() {
@@ -367,7 +426,7 @@ function doLogin() {
   localStorage.setItem('admin_secret', pwd);
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app').style.display = 'block';
-  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones(); loadAdviento();
+  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones(); loadAdviento(); loadInversiones();
 }
 function doLogout() { localStorage.removeItem('admin_secret'); location.reload(); }
 
@@ -700,6 +759,7 @@ function renderVentas() {
     ? allVentas.map((v) => `<tr><td>${fecha(v.created_at)}</td><td>${esc(v.servicio)}</td><td>${monto(v)}</td><td>${esc(v.cliente)}</td><td>${esc(v.email)}</td><td>${esc(v.cupon || (v.material === 'tienda' ? 'Tienda' : '—'))}</td><td>${esc(v.mp_id)}</td></tr>`).join('')
     : '<tr><td colspan="7" class="empty">Todavía no hay ventas. Aparecen acá apenas Mercado Pago o Gumroad aprueban un pago.</td></tr>';
   renderIntentos();
+  if (allInv.length) renderInversiones();
 }
 
 // Clics en los botones de pago de la tienda: muestran cuánta gente quiso comprar, aunque no haya terminado.
@@ -829,6 +889,204 @@ async function borrarManual(i) {
     if (!res.ok) throw new Error(res.status);
     showToast('Borrado'); loadSeg();
   } catch (e) { showToast('No se pudo borrar', true); }
+}
+
+// ---- Inversiones: lo que Juan invierte en el negocio (pauta, suscripciones, podcast, herramientas) contra lo que vende ----
+let allInv = [], invEditando = null;
+const CAT_INV = { publicidad: 'Publicidad (Meta Ads)', suscripcion: 'Suscripción', contenido: 'Contenido y prensa', herramienta: 'Herramienta / software', capacitacion: 'Capacitación', equipo: 'Equipo', servicio: 'Servicio contratado', otro: 'Otro' };
+const FREC_INV = { unico: 'Una vez', mensual: 'Todos los meses', anual: 'Una vez por año' };
+const RAPIDOS_INV = [
+  { concepto: 'La Empresa Podcast', categoria: 'contenido', frecuencia: 'unico', moneda: 'ARS' },
+  { concepto: 'Pauta Meta Ads', categoria: 'publicidad', frecuencia: 'unico', moneda: 'ARS' },
+  { concepto: 'Meta Verified (Instagram verificado)', categoria: 'suscripcion', frecuencia: 'mensual', moneda: 'ARS' },
+  { concepto: 'ManyChat', categoria: 'suscripcion', frecuencia: 'mensual', moneda: 'USD' },
+  { concepto: 'ElevenLabs', categoria: 'suscripcion', frecuencia: 'mensual', moneda: 'USD' },
+  { concepto: 'Higgsfield', categoria: 'herramienta', frecuencia: 'mensual', moneda: 'USD' },
+  { concepto: 'Claude', categoria: 'herramienta', frecuencia: 'mensual', moneda: 'USD' },
+  { concepto: 'Dominio juanoconecta.ar', categoria: 'servicio', frecuencia: 'anual', moneda: 'ARS' },
+];
+const dolaresInv = (n) => 'USD ' + (Math.round(n * 100) / 100).toLocaleString('es-AR');
+const dosMonedas = (ars, usd) => ars || !usd ? pesos(ars) + (usd ? ' + ' + dolaresInv(usd) : '') : dolaresInv(usd);
+const NOMBRE_MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const mesTxt = (m) => `${NOMBRE_MES[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+const mesAntes = (m) => { let [a, n] = m.split('-').map(Number); n -= 1; if (!n) { n = 12; a -= 1; } return `${a}-${String(n).padStart(2, '0')}`; };
+
+// ¿Cuánto de esta inversión cae en el mes m (YYYY-MM)? Las mensuales cuentan todos los meses desde que arrancan hasta la baja.
+function montoEnMes(r, m) {
+  const ini = r.fecha.slice(0, 7), fin = r.hasta ? r.hasta.slice(0, 7) : null;
+  if (r.frecuencia === 'unico') return m === ini ? r.monto : 0;
+  if (m < ini || (fin && m > fin)) return 0;
+  if (r.frecuencia === 'anual') return m.slice(5) === ini.slice(5) ? r.monto : 0;
+  return r.monto;
+}
+function totalMes(lista, m) {
+  const t = { ars: 0, usd: 0, cats: {} };
+  lista.forEach((r) => {
+    const v = montoEnMes(r, m); if (!v) return;
+    if (r.moneda === 'USD') t.usd += v; else t.ars += v;
+    t.cats[r.categoria] = (t.cats[r.categoria] || 0) + 1;
+  });
+  return t;
+}
+function ventasMes(m) {
+  const t = { ars: 0, usd: 0 };
+  (allVentas || []).forEach((v) => {
+    if (String(v.created_at || '').slice(0, 7) !== m) return;
+    if (v.moneda && v.moneda !== 'ARS') t.usd += Number(v.monto) || 0; else t.ars += Number(v.monto) || 0;
+  });
+  return t;
+}
+const resultadoTxt = (inv, ven) => {
+  const ars = ven.ars - inv.ars, usd = ven.usd - inv.usd;
+  const uno = (n, f) => `<span class="${n < 0 ? 'neg' : n > 0 ? 'pos' : ''}">${n < 0 ? '−' : ''}${f(Math.abs(n))}</span>`;
+  return uno(ars, pesos) + (inv.usd || ven.usd ? ' · ' + uno(usd, dolaresInv) : '');
+};
+
+async function loadInversiones() {
+  try { const d = await cargar('/api/admin?accion=inversiones'); if (d) { allInv = d; renderInversiones(); } }
+  catch (e) { showToast('Error al cargar inversiones', true); }
+}
+
+function prepararFormInversion() {
+  const cat = document.getElementById('i-categoria');
+  if (cat.options.length) return;
+  cat.innerHTML = Object.entries(CAT_INV).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  document.getElementById('i-filtro-cat').innerHTML += Object.entries(CAT_INV).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  document.getElementById('i-rapidos').innerHTML = RAPIDOS_INV.map((r, i) => `<button class="mini" onclick="rapidoInversion(${i})">${esc(r.concepto)}</button>`).join('');
+  document.getElementById('i-fecha').value = hoyISO();
+}
+function mostrarHasta() { document.getElementById('i-hasta-wrap').style.display = document.getElementById('i-frecuencia').value === 'unico' ? 'none' : 'flex'; }
+function rapidoInversion(i) {
+  const r = RAPIDOS_INV[i];
+  document.getElementById('i-concepto').value = r.concepto;
+  document.getElementById('i-categoria').value = r.categoria;
+  document.getElementById('i-frecuencia').value = r.frecuencia;
+  document.getElementById('i-moneda').value = r.moneda;
+  mostrarHasta();
+  document.getElementById('i-monto').focus();
+}
+function limpiarInversion() {
+  invEditando = null;
+  ['i-concepto', 'i-monto', 'i-nota', 'i-hasta'].forEach((id) => { document.getElementById(id).value = ''; });
+  document.getElementById('i-fecha').value = hoyISO();
+  document.getElementById('i-categoria').value = 'otro';
+  document.getElementById('i-moneda').value = 'ARS';
+  document.getElementById('i-frecuencia').value = 'unico';
+  document.getElementById('i-form-titulo').textContent = 'Cargar una inversión o gasto';
+  document.getElementById('i-guardar').textContent = 'Guardar';
+  document.getElementById('i-cancelar').style.display = 'none';
+  mostrarHasta();
+}
+function editarInversion(i) {
+  const r = allInv[i]; if (!r) return;
+  invEditando = r.id;
+  document.getElementById('i-fecha').value = r.fecha;
+  document.getElementById('i-concepto').value = r.concepto;
+  document.getElementById('i-categoria').value = r.categoria;
+  document.getElementById('i-monto').value = r.monto;
+  document.getElementById('i-moneda').value = r.moneda;
+  document.getElementById('i-frecuencia').value = r.frecuencia;
+  document.getElementById('i-hasta').value = r.hasta || '';
+  document.getElementById('i-nota').value = r.nota;
+  document.getElementById('i-form-titulo').textContent = 'Editar: ' + r.concepto;
+  document.getElementById('i-guardar').textContent = 'Guardar cambios';
+  document.getElementById('i-cancelar').style.display = '';
+  mostrarHasta();
+  document.getElementById('tab-inversiones').scrollIntoView({ behavior: 'smooth' });
+}
+async function enviarInversion(datos) {
+  const res = await fetch('/api/admin?accion=guardar-inversion', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-secret': adminSecret }, body: JSON.stringify(datos) });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error || 'No se pudo guardar');
+  return d;
+}
+async function guardarInversion() {
+  const monto = Number(String(document.getElementById('i-monto').value).replace(',', '.'));
+  const datos = {
+    id: invEditando || undefined,
+    fecha: document.getElementById('i-fecha').value,
+    concepto: document.getElementById('i-concepto').value.trim(),
+    categoria: document.getElementById('i-categoria').value,
+    monto, moneda: document.getElementById('i-moneda').value,
+    frecuencia: document.getElementById('i-frecuencia').value,
+    hasta: document.getElementById('i-frecuencia').value === 'unico' ? null : document.getElementById('i-hasta').value || null,
+    nota: document.getElementById('i-nota').value.trim(),
+  };
+  if (!datos.concepto) return showToast('Poné en qué invertiste', true);
+  if (!datos.fecha) return showToast('Poné la fecha', true);
+  if (!(monto >= 0) || document.getElementById('i-monto').value === '') return showToast('Poné el monto', true);
+  try {
+    await enviarInversion(datos);
+    showToast(invEditando ? 'Cambios guardados' : 'Inversión cargada');
+    limpiarInversion(); loadInversiones();
+  } catch (e) { showToast(e.message, true); }
+}
+async function bajaInversion(i) {
+  const r = allInv[i]; if (!r || !confirm(`¿Dar de baja ${r.concepto} desde este mes? Lo ya pagado queda registrado.`)) return;
+  try { await enviarInversion({ ...r, hasta: hoyISO() }); showToast('Dada de baja'); loadInversiones(); }
+  catch (e) { showToast(e.message, true); }
+}
+async function borrarInversion(i) {
+  const r = allInv[i]; if (!r || !confirm(`¿Borrar "${r.concepto}"? Se borra del registro y de los totales.`)) return;
+  try {
+    const res = await fetch('/api/admin?accion=borrar-inversion', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-secret': adminSecret }, body: JSON.stringify({ id: r.id }) });
+    if (!res.ok) throw new Error();
+    if (invEditando === r.id) limpiarInversion();
+    showToast('Borrada'); loadInversiones();
+  } catch (e) { showToast('No se pudo borrar', true); }
+}
+
+function renderInversiones() {
+  prepararFormInversion();
+  const hoyM = hoyISO().slice(0, 7);
+  document.getElementById('n-inversiones').textContent = allInv.length || '';
+  // Tarjetas de arriba
+  const invMes = totalMes(allInv, hoyM), venMes = ventasMes(hoyM);
+  document.getElementById('i-mes').textContent = dosMonedas(invMes.ars, invMes.usd);
+  const fijos = allInv.filter((r) => r.frecuencia !== 'unico' && r.fecha.slice(0, 7) <= hoyM && (!r.hasta || r.hasta.slice(0, 7) >= hoyM));
+  const fArs = fijos.filter((r) => r.moneda === 'ARS').reduce((a, r) => a + (r.frecuencia === 'anual' ? r.monto / 12 : r.monto), 0);
+  const fUsd = fijos.filter((r) => r.moneda === 'USD').reduce((a, r) => a + (r.frecuencia === 'anual' ? r.monto / 12 : r.monto), 0);
+  document.getElementById('i-fijos').textContent = dosMonedas(fArs, fUsd);
+  document.getElementById('i-fijos-sub').textContent = fijos.length ? `${fijos.length} activa${fijos.length > 1 ? 's' : ''}${fijos.some((r) => r.frecuencia === 'anual') ? ' (las anuales, divididas por 12)' : ''}` : 'sin suscripciones cargadas';
+  document.getElementById('i-ventas').textContent = dosMonedas(venMes.ars, venMes.usd);
+  document.getElementById('i-resultado').innerHTML = resultadoTxt(invMes, venMes);
+  let m = hoyM, aArs = 0, aUsd = 0;
+  while (m.slice(0, 4) === hoyM.slice(0, 4)) { const t = totalMes(allInv, m); aArs += t.ars; aUsd += t.usd; m = mesAntes(m); }
+  document.getElementById('i-anio').textContent = dosMonedas(aArs, aUsd);
+  document.getElementById('i-anio-sub').textContent = `enero a ${NOMBRE_MES[Number(hoyM.slice(5)) - 1]} ${hoyM.slice(0, 4)}`;
+  document.getElementById('i-mes-sub').textContent = invMes.usd && invMes.ars ? 'pesos y dólares por separado' : '';
+
+  // Mes a mes (hasta 12 meses, desde la primera inversión)
+  const primero = allInv.reduce((a, r) => (r.fecha.slice(0, 7) < a ? r.fecha.slice(0, 7) : a), hoyM);
+  const meses = []; for (let k = hoyM; k >= primero && meses.length < 12; k = mesAntes(k)) meses.push(k);
+  document.getElementById('i-meses').innerHTML = allInv.length
+    ? meses.map((k) => {
+      const inv = totalMes(allInv, k), ven = ventasMes(k);
+      const cats = Object.entries(inv.cats).map(([c, n]) => `<span class="chip">${esc(CAT_INV[c] || c)}${n > 1 ? ' ×' + n : ''}</span>`).join('');
+      return `<tr><td>${mesTxt(k)}${k === hoyM ? ' <span class="chip">este mes</span>' : ''}</td><td class="num">${dosMonedas(inv.ars, inv.usd)}</td><td class="num">${dosMonedas(ven.ars, ven.usd)}</td><td class="num">${resultadoTxt(inv, ven)}</td><td>${cats || '—'}</td></tr>`;
+    }).join('')
+    : '<tr><td colspan="5" class="empty">Cuando cargues tu primera inversión vas a ver acá cada mes: cuánto pusiste, cuánto vendiste y la diferencia.</td></tr>';
+
+  // Lista
+  const cat = document.getElementById('i-filtro-cat').value, frec = document.getElementById('i-filtro-frec').value;
+  const q = document.getElementById('i-buscar').value.trim().toLowerCase();
+  const filas = allInv.map((r, i) => ({ r, i })).filter(({ r }) => (!cat || r.categoria === cat)
+    && (!frec || (frec === 'unico' ? r.frecuencia === 'unico' : r.frecuencia !== 'unico'))
+    && (!q || (r.concepto + ' ' + r.nota).toLowerCase().includes(q)));
+  document.getElementById('i-body').innerHTML = filas.length
+    ? filas.map(({ r, i }) => {
+      const baja = r.frecuencia !== 'unico' && r.hasta && r.hasta.slice(0, 7) < hoyM;
+      const se = FREC_INV[r.frecuencia] + (r.frecuencia !== 'unico' ? (r.hasta ? ` · hasta ${r.hasta.split('-').reverse().join('/')}` : ' · activa') : '');
+      return `<tr class="${baja ? 'bajo' : ''}"><td>${r.fecha.split('-').reverse().join('/')}</td><td>${esc(r.concepto)}</td><td>${esc(CAT_INV[r.categoria] || r.categoria)}</td><td class="num">${r.moneda === 'USD' ? dolaresInv(r.monto) : pesos(r.monto)}</td><td>${se}</td><td>${esc(r.nota)}</td>
+        <td style="white-space:nowrap"><button class="mini" onclick="editarInversion(${i})">Editar</button>${r.frecuencia !== 'unico' && !r.hasta ? ` <button class="mini" onclick="bajaInversion(${i})">Dar de baja</button>` : ''} <button class="mini" onclick="borrarInversion(${i})">Borrar</button></td></tr>`;
+    }).join('')
+    : `<tr><td colspan="7" class="empty">${allInv.length ? 'Nada coincide con el filtro.' : 'Todavía no cargaste inversiones. Usá los atajos de arriba para empezar: el podcast, Meta Verified, ManyChat...'}</td></tr>`;
+}
+
+function exportInversiones() {
+  const cols = ['fecha', 'concepto', 'categoria', 'monto', 'moneda', 'frecuencia', 'hasta', 'nota'];
+  const csv = [cols.join(',')].concat(allInv.map((r) => cols.map((c) => `"${String(c === 'categoria' ? CAT_INV[r[c]] || r[c] : c === 'frecuencia' ? FREC_INV[r[c]] : r[c] ?? '').replace(/"/g, '""')}"`).join(','))).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'inversiones.csv'; a.click();
 }
 
 // ---- Opiniones de clientes (se publican solas en el home; acá se ocultan o se vuelven a mostrar) ----
