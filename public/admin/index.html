@@ -173,13 +173,14 @@ td.num,th.num{text-align:right;white-space:nowrap}
     <div class="metrics">
       <div class="metric"><div class="metric-label">Puertas abiertas (total)</div><div class="metric-val blue" id="a-aperturas">—</div><div class="metric-sub">cada vez que alguien abre una puerta</div></div>
       <div class="metric"><div class="metric-label">Reclamos y participaciones</div><div class="metric-val green" id="a-reclamos">—</div><div class="metric-sub">también están en Seguimientos</div></div>
+      <div class="metric"><div class="metric-label">Historias compartidas</div><div class="metric-val green" id="a-historias">—</div><div class="metric-sub">gente que subió su puerta a Instagram</div></div>
       <div class="metric"><div class="metric-label">Puerta con más aperturas</div><div class="metric-sub" id="a-top" style="font-size:13px;color:#EAF0FF;margin-top:6px">—</div></div>
       <div class="metric"><div class="metric-label">Vista previa de todas las puertas</div><div class="metric-sub" style="font-size:12px;color:#8A94B8;margin-top:6px"><a href="/adviento?prever=juano" target="_blank" style="color:#22D3EE">juanoconecta.ar/adviento?prever=juano</a></div></div>
       <div class="metric"><div class="metric-label">Visitas, UTM e Instagram</div><div class="metric-sub" style="font-size:12px;color:#8A94B8;margin-top:6px">en Google Analytics (eventos adviento_*)</div></div>
     </div>
     <div class="table-wrap" style="margin-top:16px">
-      <table><thead><tr><th>Puerta</th><th>Contenido</th><th>Tipo</th><th>Aperturas</th><th>Cupos tomados</th></tr></thead>
-      <tbody id="a-body"><tr><td colspan="5" class="empty">Cargando...</td></tr></tbody></table>
+      <table><thead><tr><th>Puerta</th><th>Contenido</th><th>Tipo</th><th>Aperturas</th><th>Historias</th><th>Cupos tomados</th></tr></thead>
+      <tbody id="a-body"><tr><td colspan="6" class="empty">Cargando...</td></tr></tbody></table>
     </div>
     <div class="table-wrap">
       <table><thead><tr><th>Fecha</th><th>Nombre</th><th>Contacto</th><th>Detalle</th><th>Etapa</th></tr></thead>
@@ -1333,12 +1334,13 @@ async function loadAdviento() {
     const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const tot = d.puertas.reduce((a, p) => a + p.aperturas, 0);
     document.getElementById('a-aperturas').textContent = tot;
+    document.getElementById('a-historias').textContent = d.puertas.reduce((a, p) => a + (p.historias || 0), 0);
     document.getElementById('a-reclamos').textContent = d.reclamos.length;
     document.getElementById('n-adviento').textContent = d.reclamos.length || '';
     const top = [...d.puertas].sort((a, b) => b.aperturas - a.aperturas)[0];
     document.getElementById('a-top').textContent = top && top.aperturas ? `Puerta ${top.dia} (${top.aperturas})` : '—';
     const TIPO = { gratis: 'Gratis', cupos: 'Cupos', beneficio: 'Beneficio', sorteo: 'Sorteo', repaso: 'Repaso', regalo: 'Regalo' };
-    document.getElementById('a-body').innerHTML = d.puertas.map((p) => `<tr><td>${p.dia}</td><td>${esc(p.titulo)}</td><td>${TIPO[p.tipo] || p.tipo}</td><td>${p.aperturas}</td><td>${p.cupos ? `${p.reclamos} de ${p.cupos}${p.reclamos >= p.cupos ? ' · agotado' : ''}` : p.tipo === 'sorteo' ? `${p.reclamos} participan` : '—'}</td></tr>`).join('');
+    document.getElementById('a-body').innerHTML = d.puertas.map((p) => `<tr><td>${p.dia}</td><td>${esc(p.titulo)}</td><td>${TIPO[p.tipo] || p.tipo}</td><td>${p.aperturas}</td><td>${p.historias || 0}</td><td>${p.cupos ? `${p.reclamos} de ${p.cupos}${p.reclamos >= p.cupos ? ' · agotado' : ''}` : p.tipo === 'sorteo' ? `${p.reclamos} participan` : '—'}</td></tr>`).join('');
     document.getElementById('a-reclamos-body').innerHTML = d.reclamos.length
       ? d.reclamos.map((r) => `<tr><td>${new Date(r.created_at).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${esc(r.nombre)}</td><td>${esc(r.contacto)}</td><td>${esc(r.notas)}</td><td>${esc(r.etapa)}</td></tr>`).join('')
       : '<tr><td colspan="5" class="empty">Todavía no hay reclamos.</td></tr>';

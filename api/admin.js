@@ -190,17 +190,18 @@ export default async function handler(req, res) {
       return res.status(200).json(await db(`clics?select=created_at,pagina,boton,destino&created_at=gte.${desde}&order=created_at.desc&limit=10000`))
     }
 
-    // Calendario de Adviento: aperturas por puerta (clics /adviento/NN) y reclamos de cupos y sorteos (seguimientos adv..).
+    // Calendario de Adviento: aperturas por puerta (clics /adviento/NN; boton 'historia' = la subieron a su historia) y reclamos de cupos y sorteos (seguimientos adv..).
     if (req.method === 'GET' && accion === 'adviento') {
       const [aperturas, reclamos] = await Promise.all([
-        db('clics?select=pagina,created_at&pagina=like./adviento/*&limit=50000'),
+        db('clics?select=pagina,boton,created_at&pagina=like./adviento/*&limit=50000'),
         db('seguimientos?select=ref_id,nombre,contacto,notas,etapa,created_at&origen=eq.contacto&ref_id=like.adv*&order=created_at.desc'),
       ])
       const puertas = PUERTAS.map((p) => {
         const nn = String(p.dia).padStart(2, '0')
         return {
           dia: p.dia, titulo: p.titulo, tipo: p.tipo, cupos: p.cupos || null,
-          aperturas: aperturas.filter((a) => a.pagina === `/adviento/${nn}`).length,
+          aperturas: aperturas.filter((a) => a.pagina === `/adviento/${nn}` && a.boton !== 'historia').length,
+          historias: aperturas.filter((a) => a.pagina === `/adviento/${nn}` && a.boton === 'historia').length,
           reclamos: reclamos.filter((r) => String(r.ref_id).slice(3, 5) === nn).length,
         }
       })

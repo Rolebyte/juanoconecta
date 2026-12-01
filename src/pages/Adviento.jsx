@@ -7,6 +7,7 @@ import Footer from '../components/Footer'
 import WhatsAppButton from '../components/WhatsAppButton'
 import { Eyebrow } from '../components/home/ui'
 import { pixel } from '../pixel'
+import { crearHistoria } from '../lib/historiaAdviento'
 import { ADVIENTO, PUERTAS, TIPOS, conCupo, seReclama, diaArgentina, limiteReclamo } from '../data/adviento'
 
 // Calendario de Adviento 2026 (juanoconecta.ar/adviento). Una puerta por día del 1 al 24 de diciembre,
@@ -216,6 +217,57 @@ function Reclamo({ p, quedan, onReclamado }) {
   )
 }
 
+// Botón para subir la puerta a la historia de Instagram: arma la imagen 9:16 en el navegador y la comparte
+// (celular) o la descarga (compu). Cada uso se cuenta en /admin → Adviento como "historias".
+function CompartirHistoria({ p }) {
+  const [estado, setEstado] = useState('')
+  const tipo = TIPOS[p.tipo]
+  const compartir = async () => {
+    setEstado('armando')
+    try {
+      const blob = await crearHistoria(p, tipo.etiqueta, tipo.color)
+      const nombre = `adviento-puerta-${dd(p.dia)}-juanoconecta.png`
+      const archivo = new File([blob], nombre, { type: 'image/png' })
+      let como = 'descarga'
+      if (navigator.canShare?.({ files: [archivo] })) {
+        try {
+          await navigator.share({ files: [archivo], title: `Puerta ${dd(p.dia)} del calendario de Adviento` })
+          como = 'compartir'
+        } catch (e) {
+          if (e?.name === 'AbortError') { setEstado(''); return }
+          como = 'descarga'
+        }
+      }
+      if (como === 'descarga') {
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove()
+        setTimeout(() => URL.revokeObjectURL(url), 4000)
+      }
+      const datos = JSON.stringify({ pagina: `/adviento/${dd(p.dia)}`, destino: 'adviento', boton: 'historia' })
+      try { navigator.sendBeacon?.('/api/clic', new Blob([datos], { type: 'application/json' })) } catch { /* el conteo no frena nada */ }
+      window.gtag?.('event', 'adviento_historia', { dia: p.dia, como })
+      setEstado('listo')
+    } catch {
+      setEstado('error')
+    }
+  }
+  return (
+    <div className="rounded-2xl border p-4 flex flex-col gap-3" style={{ borderColor: 'rgba(226,194,122,0.35)', background: 'rgba(226,194,122,0.06)' }}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p className="text-sm text-crema/80 leading-relaxed">¿Te sirvió? Subí tu puerta a tu historia y contale a otros que el calendario está abierto.</p>
+        <button type="button" onClick={compartir} disabled={estado === 'armando'}
+          className="shrink-0 inline-flex items-center justify-center gap-2 font-semibold text-sm px-5 py-3 rounded-full transition-opacity disabled:opacity-60"
+          style={{ background: ORO, color: '#0B1020' }}>
+          <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3" /><path d="M12 7v7M9 11l3 3 3-3" /></svg>
+          {estado === 'armando' ? 'Armando tu historia…' : 'Subir a mi historia'}
+        </button>
+      </div>
+      {estado === 'listo' && <p className="text-xs text-crema/60 leading-relaxed">¡Gracias! Al subirla, sumá el sticker de enlace con juanoconecta.ar/adviento y mencioná a @juanoconecta.</p>}
+      {estado === 'error' && <p className="text-xs text-rose-300">No se pudo armar la imagen. Probá de nuevo en un rato.</p>}
+    </div>
+  )
+}
+
 function Contenido({ p, tomados, recargar }) {
   const tipo = TIPOS[p.tipo]
   const quedan = conCupo(p) && tomados ? Math.max(0, p.cupos - (tomados[p.dia] || 0)) : null
@@ -233,6 +285,8 @@ function Contenido({ p, tomados, recargar }) {
         <h2 className="text-2xl sm:text-3xl font-bold text-crema mt-3 leading-tight tracking-tight" style={{ textWrap: 'balance' }}>{p.titulo}</h2>
         <p className="text-crema/70 mt-3 leading-relaxed">{p.bajada}</p>
       </div>
+
+      <CompartirHistoria p={p} />
 
       {conCupo(p) && (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
