@@ -75,3 +75,8 @@ body::before {
   pointer-events: none;
   z-index: 9999;
 }
+
+/* ── Calendario de Adviento: nieve dorada sutil ── */
+.adv-nieve span { position: absolute; top: -10px; border-radius: 9999px; opacity: .35; animation-name: adv-caer; animation-timing-function: linear; animation-iteration-count: infinite; }
+@keyframes adv-caer { 0% { transform: translate3d(0,-10px,0); opacity: 0 } 10% { opacity: .4 } 100% { transform: translate3d(24px,40rem,0); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .adv-nieve { display: none } }

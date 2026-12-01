@@ -25,6 +25,7 @@ const RUTAS = [
   '/webs-y-redes-region-rafaela',
   '/mx',
   '/privacidad',
+  '/adviento',
 ]
 
 const plantilla = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')

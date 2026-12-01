@@ -40,6 +40,8 @@ export default function Navbar() {
     { label: 'Tienda', href: '/tienda', id: 'tienda' },
     { label: 'Contacto', href: '/#contacto', id: 'contacto' },
   ]
+  // Calendario de Adviento en el menú hasta el 24/12 (hora de Argentina).
+  if (new Date() <= new Date('2026-12-24T23:59:59-03:00')) links.splice(1, 0, { label: 'Adviento', href: '/adviento', id: 'adviento' })
 
   return (
     <motion.nav

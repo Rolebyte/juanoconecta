@@ -139,7 +139,7 @@ tr:hover td{background:#0E1528}
       <span style="font-size:13px;color:#6B769A">Panel</span>
     </div>
     <div style="display:flex;gap:7px">
-      <button class="btn btn-sm" onclick="loadLeads();loadExtras();loadSeg();loadClics();loadOpiniones()">↻ Actualizar</button>
+      <button class="btn btn-sm" onclick="loadLeads();loadExtras();loadSeg();loadClics();loadOpiniones();loadAdviento()">↻ Actualizar</button>
       <button class="btn btn-sm btn-green" onclick="copyEmails()" title="Copiar todos los emails visibles">⎘ Copiar emails</button>
       <button class="btn btn-sm" onclick="exportCSV()">↓ CSV</button>
       <button class="btn btn-sm btn-coral" onclick="triggerSequence()" title="Ejecutar secuencia manualmente">▶ Secuencia</button>
@@ -155,6 +155,25 @@ tr:hover td{background:#0E1528}
     <button class="tab" data-tab="ventas" onclick="showTab('ventas')">Ventas<span class="n" id="n-ventas"></span></button>
     <button class="tab" data-tab="clics" onclick="showTab('clics')">Clics en WhatsApp<span class="n" id="n-clics"></span></button>
     <button class="tab" data-tab="opiniones" onclick="showTab('opiniones')">Opiniones<span class="n" id="n-opiniones"></span></button>
+    <button class="tab" data-tab="adviento" onclick="showTab('adviento')">Adviento<span class="n" id="n-adviento"></span></button>
+  </div>
+
+  <div class="panel" id="tab-adviento">
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Puertas abiertas (total)</div><div class="metric-val blue" id="a-aperturas">—</div><div class="metric-sub">cada vez que alguien abre una puerta</div></div>
+      <div class="metric"><div class="metric-label">Reclamos y participaciones</div><div class="metric-val green" id="a-reclamos">—</div><div class="metric-sub">también están en Seguimientos</div></div>
+      <div class="metric"><div class="metric-label">Puerta con más aperturas</div><div class="metric-sub" id="a-top" style="font-size:13px;color:#EAF0FF;margin-top:6px">—</div></div>
+      <div class="metric"><div class="metric-label">Vista previa de todas las puertas</div><div class="metric-sub" style="font-size:12px;color:#8A94B8;margin-top:6px"><a href="/adviento?prever=juano" target="_blank" style="color:#22D3EE">juanoconecta.ar/adviento?prever=juano</a></div></div>
+      <div class="metric"><div class="metric-label">Visitas, UTM e Instagram</div><div class="metric-sub" style="font-size:12px;color:#8A94B8;margin-top:6px">en Google Analytics (eventos adviento_*)</div></div>
+    </div>
+    <div class="table-wrap" style="margin-top:16px">
+      <table><thead><tr><th>Puerta</th><th>Contenido</th><th>Tipo</th><th>Aperturas</th><th>Cupos tomados</th></tr></thead>
+      <tbody id="a-body"><tr><td colspan="5" class="empty">Cargando...</td></tr></tbody></table>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Fecha</th><th>Nombre</th><th>Contacto</th><th>Detalle</th><th>Etapa</th></tr></thead>
+      <tbody id="a-reclamos-body"><tr><td colspan="5" class="empty">Cargando...</td></tr></tbody></table>
+    </div>
   </div>
 
   <div class="panel" id="tab-opiniones">
@@ -338,7 +357,7 @@ let adminSecret = localStorage.getItem('admin_secret') || '';
 if (adminSecret) {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app').style.display = 'block';
-  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones();
+  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones(); loadAdviento();
 }
 
 function doLogin() {
@@ -348,7 +367,7 @@ function doLogin() {
   localStorage.setItem('admin_secret', pwd);
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app').style.display = 'block';
-  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones();
+  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones(); loadAdviento();
 }
 function doLogout() { localStorage.removeItem('admin_secret'); location.reload(); }
 
@@ -816,6 +835,25 @@ async function borrarManual(i) {
 let allOpiniones = [];
 const SERVICIOS_OP = { redes: 'Gestión de redes', 'meta-ads': 'Meta Ads', web: 'Página web', 'web-app': 'Web app con IA', diseno: 'Diseño y branding', capacitacion: 'Capacitación de IA', auditoria: 'Auditoría', kit: 'Kit / plantillas', otro: 'Otro' };
 
+async function loadAdviento() {
+  try {
+    const d = await cargar('/api/admin?accion=adviento');
+    if (!d) return;
+    const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const tot = d.puertas.reduce((a, p) => a + p.aperturas, 0);
+    document.getElementById('a-aperturas').textContent = tot;
+    document.getElementById('a-reclamos').textContent = d.reclamos.length;
+    document.getElementById('n-adviento').textContent = d.reclamos.length || '';
+    const top = [...d.puertas].sort((a, b) => b.aperturas - a.aperturas)[0];
+    document.getElementById('a-top').textContent = top && top.aperturas ? `Puerta ${top.dia} (${top.aperturas})` : '—';
+    const TIPO = { gratis: 'Gratis', cupos: 'Cupos', beneficio: 'Beneficio', sorteo: 'Sorteo', repaso: 'Repaso', regalo: 'Regalo' };
+    document.getElementById('a-body').innerHTML = d.puertas.map((p) => `<tr><td>${p.dia}</td><td>${esc(p.titulo)}</td><td>${TIPO[p.tipo] || p.tipo}</td><td>${p.aperturas}</td><td>${p.cupos ? `${p.reclamos} de ${p.cupos}${p.reclamos >= p.cupos ? ' · agotado' : ''}` : p.tipo === 'sorteo' ? `${p.reclamos} participan` : '—'}</td></tr>`).join('');
+    document.getElementById('a-reclamos-body').innerHTML = d.reclamos.length
+      ? d.reclamos.map((r) => `<tr><td>${new Date(r.created_at).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${esc(r.nombre)}</td><td>${esc(r.contacto)}</td><td>${esc(r.notas)}</td><td>${esc(r.etapa)}</td></tr>`).join('')
+      : '<tr><td colspan="5" class="empty">Todavía no hay reclamos.</td></tr>';
+  } catch (e) { showToast('Error al cargar Adviento', true); }
+}
+
 async function loadOpiniones() {
   try { const d = await cargar('/api/admin?accion=opiniones'); if (d) { allOpiniones = d; renderOpiniones(); } }
   catch (e) { showToast('Error al cargar opiniones', true); }
@@ -864,7 +902,7 @@ async function loadClics() {
 function renderClics() {
   const ahora = Date.now(), dia = 86400000;
   const esDescarga = (c) => c.destino === 'descarga' || /\.pdf$/.test(c.pagina || '');
-  const clicsWa = allClics.filter((c) => (!c.destino || c.destino === 'whatsapp') && !esDescarga(c));
+  const clicsWa = allClics.filter((c) => (!c.destino || c.destino === 'whatsapp') && !esDescarga(c) && !/^\/adviento\/\d/.test(c.pagina || ''));
   const desc30 = allClics.filter((c) => esDescarga(c) && ahora - new Date(c.created_at) < 30 * dia);
   const porPdf = {}; desc30.forEach((c) => { porPdf[c.pagina] = (porPdf[c.pagina] || 0) + 1; });
   document.getElementById('c-desc').textContent = desc30.length;
