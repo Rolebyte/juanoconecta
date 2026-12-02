@@ -148,7 +148,7 @@ async function armarSeguimientos(db) {
       detalle: String(g.ref_id).startsWith('adv') ? `Calendario de Adviento, puerta ${String(g.ref_id).slice(3, 5)}` : 'Formulario de contacto de la web',
     })),
     ...guardados.filter((g) => g.origen === 'manual' && !esInterno(g)).map((g) => armar('manual', g.ref_id, {
-      nombre: g.nombre || '', contacto: g.contacto || '', created_at: g.created_at, detalle: 'Cargado a mano', etapa: g.etapa,
+      nombre: g.nombre || '', contacto: g.contacto || '', created_at: g.created_at, detalle: String(g.ref_id).startsWith('adv') ? `Calendario de Adviento, puerta ${String(g.ref_id).slice(3, 5)}` : String(g.ref_id).startsWith('web-') ? 'Formulario de contacto de la web' : 'Cargado a mano', etapa: g.etapa,
     })),
   ]
   return lista
@@ -194,7 +194,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET' && accion === 'adviento') {
       const [aperturas, reclamos] = await Promise.all([
         db('clics?select=pagina,boton,created_at&pagina=like./adviento/*&limit=50000'),
-        db('seguimientos?select=ref_id,nombre,contacto,notas,etapa,created_at&origen=eq.contacto&ref_id=like.adv*&order=created_at.desc'),
+        db('seguimientos?select=ref_id,nombre,contacto,notas,etapa,created_at&origen=in.(contacto,manual)&ref_id=like.adv*&order=created_at.desc'),
       ])
       const puertas = PUERTAS.map((p) => {
         const nn = String(p.dia).padStart(2, '0')

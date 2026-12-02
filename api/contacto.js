@@ -1,5 +1,5 @@
 // Formulario de contacto del inicio (#contacto). Guarda la consulta en `seguimientos`
-// (origen 'contacto'), así aparece en el panel /admin → Seguimientos y en Hoy, y le avisa a Juan por mail.
+// (origen 'manual' con ref_id 'web-...': la base solo acepta ciertos orígenes y 'contacto' no está), así aparece en el panel /admin → Seguimientos y en Hoy, y le avisa a Juan por mail.
 // Con ?tipo=adviento atiende los cupos del calendario de Adviento (ver adviento() más abajo).
 import { limite, origenAjeno, cuerpo } from './_seguridad.js'
 import { PUERTAS, conCupo, seReclama, reclamoAbierto } from '../src/data/adviento.js'
@@ -15,10 +15,11 @@ const db = (ruta, opciones = {}) => {
   })
 }
 
-// Reclamos del calendario: se guardan en `seguimientos` con ref_id "adv02-..." (origen 'contacto', así no hace falta
+// Reclamos del calendario: se guardan en `seguimientos` con ref_id "adv02-..." (origen 'manual': la restricción
+// seguimientos_origen_check de la base no acepta 'contacto' y rechazaba todos los reclamos. Así no hace falta
 // tabla nueva y aparecen solos en el panel). Los cupos se cuentan acá, del lado del servidor.
 async function reclamos() {
-  const r = await db('seguimientos?select=ref_id,contacto&origen=eq.contacto&ref_id=like.adv*')
+  const r = await db('seguimientos?select=ref_id,contacto&origen=in.(contacto,manual)&ref_id=like.adv*')
   if (!r.ok) throw new Error(`reclamos ${r.status}`)
   return r.json()
 }
@@ -62,7 +63,7 @@ async function adviento(req, res) {
 
   const dd = String(puerta.dia).padStart(2, '0')
   const fila = {
-    origen: 'contacto',
+    origen: 'manual',
     ref_id: `adv${dd}-${Date.now()}${Math.random().toString(36).slice(2, 6)}`,
     nombre,
     contacto: [whatsapp, email].filter(Boolean).join(' · '),
@@ -126,8 +127,8 @@ export default async function handler(req, res) {
 
   const { SUPABASE_URL, SUPABASE_SERVICE_KEY, RESEND_API_KEY } = process.env
   const fila = {
-    origen: 'contacto',
-    ref_id: `f${Date.now()}${Math.random().toString(36).slice(2, 6)}`,
+    origen: 'manual',
+    ref_id: `web-${Date.now()}${Math.random().toString(36).slice(2, 6)}`,
     nombre,
     contacto: [whatsapp, email].filter(Boolean).join(' · '),
     etapa: 'nuevo',
