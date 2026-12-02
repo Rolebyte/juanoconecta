@@ -188,7 +188,7 @@ function Reclamo({ p, quedan, onReclamado }) {
     if (estado === 'enviando') return
     const fd = new FormData(e.currentTarget)
     const v = (k) => String(fd.get(k) ?? f[k] ?? '').trim() || String(f[k] ?? '').trim()
-    const datos = { nombre: v('nombre'), whatsapp: v('whatsapp'), negocio: v('negocio'), email: v('email'), sitio: String(fd.get('hp_web') ?? ''), dia: p.dia }
+    const datos = { nombre: v('nombre'), whatsapp: v('whatsapp'), negocio: v('negocio'), email: v('email'), sitio: String(fd.get('zx_trampa') ?? ''), dia: p.dia }
     if (!datos.nombre) return setEstado('Falta tu nombre.')
     if (datos.whatsapp.replace(/\D/g, '').length < 8) return setEstado('Revisá el número de WhatsApp (con característica, por ejemplo 11 2345 6789).')
     if (datos.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email)) return setEstado('El correo no es válido. Podés dejarlo vacío.')
@@ -219,7 +219,7 @@ function Reclamo({ p, quedan, onReclamado }) {
       <input id="adv-negocio" name="negocio" className={campo} placeholder="Tu negocio o tu cuenta de Instagram" value={f.negocio} onChange={(e) => set('negocio', e.target.value)} onBlur={(e) => set('negocio', e.target.value)} maxLength={160} autoComplete="organization" enterKeyHint="next" />
       <input id="adv-email" name="email" className={campo} placeholder="Tu correo (opcional)" type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" value={f.email} onChange={(e) => set('email', e.target.value)} onBlur={(e) => set('email', e.target.value)} maxLength={160} autoComplete="email" enterKeyHint="send" />
       <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
-        <input name="hp_web" tabIndex={-1} autoComplete="new-password" defaultValue="" />
+        <input name="zx_trampa" type="text" tabIndex={-1} autoComplete="off" data-lpignore="true" data-form-type="other" defaultValue="" />
       </div>
       <button type="submit" disabled={estado === 'enviando'} className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-acento hover:bg-acento-dark text-white font-semibold text-sm px-7 py-3.5 rounded-full transition-colors disabled:opacity-60">
         {estado === 'enviando' ? 'Enviando...' : p.tipo === 'sorteo' ? 'Quiero participar' : 'Reservar mi cupo'}
