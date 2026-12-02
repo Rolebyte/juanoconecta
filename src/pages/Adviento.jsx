@@ -166,7 +166,7 @@ function Reclamo({ p, quedan, onReclamado }) {
   const [f, setF] = useState({ nombre: '', whatsapp: '', negocio: '', email: '', sitio: '' })
   const [estado, setEstado] = useState('')
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }))
-  const campo = 'w-full bg-fondo border border-white/15 rounded-xl px-4 py-3 text-crema placeholder:text-crema/30 focus:outline-none focus:border-acento'
+  const campo = 'w-full bg-fondo border border-white/15 rounded-xl px-4 py-3 text-base text-crema placeholder:text-crema/30 focus:outline-none focus:border-acento'
   const agotado = conCupo(p) && quedan === 0
   if (estado === 'listo') {
     return (
@@ -181,12 +181,21 @@ function Reclamo({ p, quedan, onReclamado }) {
   if (agotado) {
     return <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-crema/70 text-sm">Los cupos de esta puerta ya se tomaron. Seguí atento: mañana se abre otra.</p>
   }
+  // Los datos se leen del formulario al enviar, no solo del estado: el navegador de Instagram (y el autocompletar
+  // del iPhone) llena los campos sin avisarle a React, y el estado quedaba vacío aunque se vieran completos.
   async function enviar(e) {
     e.preventDefault()
     if (estado === 'enviando') return
+    const fd = new FormData(e.currentTarget)
+    const v = (k) => String(fd.get(k) ?? f[k] ?? '').trim() || String(f[k] ?? '').trim()
+    const datos = { nombre: v('nombre'), whatsapp: v('whatsapp'), negocio: v('negocio'), email: v('email'), sitio: String(fd.get('hp_web') ?? ''), dia: p.dia }
+    if (!datos.nombre) return setEstado('Falta tu nombre.')
+    if (datos.whatsapp.replace(/\D/g, '').length < 8) return setEstado('Revisá el número de WhatsApp (con característica, por ejemplo 11 2345 6789).')
+    if (datos.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email)) return setEstado('El correo no es válido. Podés dejarlo vacío.')
+    setF((x) => ({ ...x, ...datos }))
     setEstado('enviando')
     try {
-      const r = await fetch('/api/contacto?tipo=adviento', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, dia: p.dia }) })
+      const r = await fetch('/api/contacto?tipo=adviento', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
       const d = await r.json().catch(() => ({}))
       if (r.ok && d.ok) {
         window.gtag?.('event', 'adviento_reclamo', { dia: p.dia, tipo: p.tipo })
@@ -199,19 +208,28 @@ function Reclamo({ p, quedan, onReclamado }) {
       setEstado('No se pudo enviar. Revisá tu conexión y probá de nuevo.')
     }
   }
+  const error = estado && estado !== 'enviando'
+  const waReclamo = waLink(`Hola Juan! Quiero reclamar el cupo de la puerta ${dd(p.dia)} del calendario de Adviento (${p.titulo}). Soy ${f.nombre || '...'}${f.negocio ? ` (${f.negocio})` : ''}.`)
   return (
-    <form onSubmit={enviar} className="space-y-3">
+    <form onSubmit={enviar} noValidate className="space-y-3">
       <div className="grid sm:grid-cols-2 gap-3">
-        <input id="adv-nombre" className={campo} placeholder="Tu nombre" value={f.nombre} onChange={(e) => set('nombre', e.target.value)} required maxLength={120} autoComplete="name" />
-        <input id="adv-wa" className={campo} placeholder="Tu WhatsApp" value={f.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} required maxLength={40} inputMode="tel" autoComplete="tel" />
+        <input id="adv-nombre" name="nombre" className={campo} placeholder="Tu nombre" value={f.nombre} onChange={(e) => set('nombre', e.target.value)} onBlur={(e) => set('nombre', e.target.value)} maxLength={120} autoComplete="name" enterKeyHint="next" />
+        <input id="adv-wa" name="whatsapp" type="tel" className={campo} placeholder="Tu WhatsApp" value={f.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} onBlur={(e) => set('whatsapp', e.target.value)} maxLength={40} inputMode="tel" autoComplete="tel" enterKeyHint="next" />
       </div>
-      <input id="adv-negocio" className={campo} placeholder="Tu negocio o tu cuenta de Instagram" value={f.negocio} onChange={(e) => set('negocio', e.target.value)} maxLength={160} />
-      <input id="adv-email" className={campo} placeholder="Tu correo (opcional)" type="email" value={f.email} onChange={(e) => set('email', e.target.value)} maxLength={160} autoComplete="email" />
-      <input tabIndex={-1} autoComplete="off" className="hidden" value={f.sitio} onChange={(e) => set('sitio', e.target.value)} aria-hidden="true" />
+      <input id="adv-negocio" name="negocio" className={campo} placeholder="Tu negocio o tu cuenta de Instagram" value={f.negocio} onChange={(e) => set('negocio', e.target.value)} onBlur={(e) => set('negocio', e.target.value)} maxLength={160} autoComplete="organization" enterKeyHint="next" />
+      <input id="adv-email" name="email" className={campo} placeholder="Tu correo (opcional)" type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" value={f.email} onChange={(e) => set('email', e.target.value)} onBlur={(e) => set('email', e.target.value)} maxLength={160} autoComplete="email" enterKeyHint="send" />
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
+        <input name="hp_web" tabIndex={-1} autoComplete="new-password" defaultValue="" />
+      </div>
       <button type="submit" disabled={estado === 'enviando'} className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-acento hover:bg-acento-dark text-white font-semibold text-sm px-7 py-3.5 rounded-full transition-colors disabled:opacity-60">
         {estado === 'enviando' ? 'Enviando...' : p.tipo === 'sorteo' ? 'Quiero participar' : 'Reservar mi cupo'}
       </button>
-      {estado && estado !== 'enviando' && <p className="text-sm text-rose-300">{estado}</p>}
+      {error && (
+        <div className="text-sm text-rose-300 space-y-1" role="alert">
+          <p>{estado}</p>
+          <p className="text-crema/70">¿Sigue sin andar? <a href={waReclamo} target="_blank" rel="noopener noreferrer" className="underline text-teal">Reservalo por WhatsApp</a> y te lo guardo igual.</p>
+        </div>
+      )}
       <p className="text-xs text-crema/40">Uso tus datos solo para contactarte por esta puerta. <a href="/privacidad" className="underline hover:text-crema/70">Privacidad</a></p>
     </form>
   )
