@@ -26,6 +26,7 @@ const RUTAS = [
   '/mx',
   '/privacidad',
   '/adviento',
+  '/prensa',
 ]
 
 const plantilla = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')

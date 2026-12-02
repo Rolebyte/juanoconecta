@@ -36,6 +36,8 @@ import Mexico from './pages/Mexico'
 import OpinionesNx from './components/home/OpinionesNx'
 import Privacidad from './pages/Privacidad'
 import Adviento from './pages/Adviento'
+import Prensa from './pages/Prensa'
+import EnLosMedios from './components/prensa/EnLosMedios'
 
 // Al llegar a cualquier página con /ruta#seccion, el navegador intenta saltar antes de que
 // React dibuje el contenido. Saltamos nosotros y repetimos mientras cargan imágenes y animaciones.
@@ -104,7 +106,7 @@ const HOME_SCHEMA = {
       '@type': 'Person',
       '@id': 'https://juanoconecta.ar/#juan',
       name: 'Juan Gallino',
-      jobTitle: 'Comunicador digital y capacitador en inteligencia artificial',
+      jobTitle: 'Fundador de JuanoConecta',
       worksFor: { '@id': 'https://juanoconecta.ar/#negocio' },
       image: 'https://juanoconecta.ar/img/juan/juan-og.jpg',
       address: { '@type': 'PostalAddress', addressLocality: 'Rafaela', addressRegion: 'Santa Fe', addressCountry: 'AR' },
@@ -144,6 +146,7 @@ function Home() {
         <KeywordBand />
         <CasosNx />
         <OpinionesNx />
+        <EnLosMedios limite={2} conLinkPrensa />
         <Portfolio />
         <SobreNx />
         <FaqNx />
@@ -182,6 +185,7 @@ export function AppRoutes() {
         <Route path="/opinion" element={<Opinion />} />
         <Route path="/privacidad" element={<Privacidad />} />
         <Route path="/adviento" element={<Adviento />} />
+        <Route path="/prensa" element={<Prensa />} />
       </Routes>
     </>
   )
