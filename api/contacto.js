@@ -76,7 +76,7 @@ async function adviento(req, res) {
     const detalle = await r.text()
     console.error('adviento supabase', r.status, detalle)
     // El código de Supabase ayuda a diagnosticar desde el navegador sin acceso a los logs (no incluye datos de nadie).
-    return res.status(500).json({ error: 'No se pudo guardar', codigo: `${r.status} ${detalle.slice(0, 300)}` })
+    return res.status(500).json({ error: 'No se pudo guardar', codigo: `${r.status} ${(() => { try { return JSON.parse(detalle).message } catch { return detalle.slice(0, 200) } })()}` })
   }
   await avisar(`Adviento puerta ${dd}: ${nombre}`, `<p><b>${html(puerta.titulo)}</b></p>
     <p><b>Nombre:</b> ${html(nombre)}<br><b>WhatsApp:</b> ${html(whatsapp)}<br><b>Correo:</b> ${html(email || '-')}<br><b>Negocio o cuenta:</b> ${html(negocio || '-')}</p>
