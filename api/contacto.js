@@ -37,7 +37,9 @@ async function adviento(req, res) {
   if (origenAjeno(req)) return res.status(403).json({ error: 'Origen no permitido' })
   if (limite(req, 'adviento', 6, 10 * 60 * 1000)) return res.status(429).json({ error: 'Demasiados envíos. Probá en unos minutos.' })
   const b = cuerpo(req)
-  if (b.sitio) return res.status(200).json({ ok: true })
+  // Campo trampa: antes se descartaba en silencio, pero el autocompletar del navegador de Instagram puede llenarlo
+  // y se perdían reclamos reales. Ahora se guarda igual, marcado para revisar.
+  const sospechoso = Boolean(b.sitio)
 
   const puerta = PUERTAS.find((p) => p.dia === Number(b.dia))
   if (!puerta || !seReclama(puerta)) return res.status(400).json({ error: 'Esta puerta no tiene cupos.' })
@@ -66,9 +68,10 @@ async function adviento(req, res) {
     contacto: [whatsapp, email].filter(Boolean).join(' · '),
     etapa: 'nuevo',
     proximo: new Date().toISOString().slice(0, 10),
-    notas: `Adviento, puerta ${dd}: ${puerta.titulo}.${negocio ? ` Negocio o cuenta: ${negocio}.` : ''}`,
+    notas: `${sospechoso ? '[Revisar: posible bot] ' : ''}Adviento, puerta ${dd}: ${puerta.titulo}.${negocio ? ` Negocio o cuenta: ${negocio}.` : ''}`,
   }
   const r = await db('seguimientos', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(fila) })
+  console.log('adviento reclamo', dd, sospechoso ? 'sospechoso' : 'ok', r.status)
   if (!r.ok) {
     console.error('adviento supabase', r.status, await r.text())
     return res.status(500).json({ error: 'No se pudo guardar' })
