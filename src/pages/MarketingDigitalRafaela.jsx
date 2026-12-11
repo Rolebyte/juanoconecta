@@ -140,8 +140,8 @@ export default function MarketingDigitalRafaela() {
   return (
     <div className="bg-fondo text-crema min-h-screen">
       <Helmet>
-        <title>Marketing Digital en Rafaela | JuanoConecta</title>
-        <meta name="description" content="Agencia de marketing digital en Rafaela, Santa Fe. Community Management, Meta Ads, diseño web y branding con IA. Resultados reales para negocios locales." />
+        <title>Marketing digital en Rafaela con precios | JuanoConecta</title>
+        <meta name="description" content="Web desde $450.000, perfil de Google $34.900 y redes desde $146.000 por mes para comercios de Rafaela. Precio cerrado antes de arrancar y consulta por WhatsApp." />
         <link rel="canonical" href="https://juanoconecta.ar/marketing-digital-rafaela" />
         <meta property="og:title" content="Marketing Digital en Rafaela | JuanoConecta" />
         <meta property="og:description" content="Estrategia digital integral con IA para negocios en Rafaela. Community Management, Meta Ads, web y branding." />

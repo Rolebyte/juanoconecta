@@ -10,7 +10,7 @@ const servicios = [
     desc: 'Tu web lista en 10 días y tu perfil de Google completo, para aparecer cuando te buscan.',
     items: ['Web todo incluido: dominio, hosting, diseño y textos', 'Perfil de Empresa de Google completo', 'Botón de WhatsApp con clics contados', 'Tiendas online con Mercado Pago', 'Web apps a medida'],
     wa: 'que%20me%20encuentren%20en%20Google',
-    planes: { texto: 'Perfil de Google $34.900 · Web desde $450.000 · Ver planes', href: '/tienda#planes' },
+    planes: { texto: 'Web desde $450.000 · Perfil de Google $34.900 · Ver la web', href: '/pagina-web-para-comercios' },
   },
   {
     n: '02',
@@ -18,6 +18,7 @@ const servicios = [
     desc: 'Un asistente de IA en tu WhatsApp que responde al momento, anota cada consulta y te avisa a quién volver a escribirle.',
     items: ['Respuesta en minutos, también fuera de horario', 'Planilla que se llena sola con cada consulta', 'Aviso para mandar el segundo mensaje', 'Armado con tus precios y tu forma de hablar'],
     wa: 'un%20asistente%20de%20IA%20para%20WhatsApp',
+    planes: { texto: 'Cómo funciona el asistente', href: '/asistente-ia-whatsapp' },
   },
   {
     n: '03',

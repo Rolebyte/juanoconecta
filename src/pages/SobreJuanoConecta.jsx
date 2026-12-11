@@ -90,8 +90,8 @@ export default function SobreJuanoConecta() {
   return (
     <div className="bg-fondo text-crema min-h-screen">
       <Helmet>
-        <title>Sobre JuanoConecta | Agencia de Marketing Digital en Rafaela</title>
-        <meta name="description" content="JuanoConecta es la agencia de marketing digital con IA de Juan Gallino en Rafaela, Santa Fe. Community Management, Meta Ads, branding y web para negocios locales." />
+        <title>Juan Gallino y JuanoConecta: IA para comercios</title>
+        <meta name="description" content="Juan Gallino creó JuanoConecta para comercios que hacen todo solos: webs, perfil de Google, redes y asistentes de IA. Desde Rafaela para varios países." />
         <link rel="canonical" href="https://juanoconecta.ar/sobre-juanoconecta" />
         <meta property="og:title" content="Sobre JuanoConecta | Agencia de Marketing Digital en Rafaela" />
         <meta property="og:description" content="Agencia de marketing digital y diseño de marcas con IA en Rafaela, Santa Fe. Más de 20 marcas en Argentina, Brasil e Italia, resultados verificables." />

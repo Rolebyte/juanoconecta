@@ -41,8 +41,8 @@ export default function Recursos() {
   return (
     <div className="bg-fondo text-crema min-h-screen">
       <Helmet>
-        <title>Recursos de IA para crear contenido | JuanoConecta</title>
-        <meta name="description" content="Prompts, kits y auditorías con IA para crear contenido que vende. Recursos digitales de JuanoConecta, Rafaela." />
+        <title>Prompts y auditoría de Instagram con IA | JuanoConecta</title>
+        <meta name="description" content="5 prompts gratis, Kit Contenido IA a $8.000 y auditoría de tu Instagram con IA desde $120.000. Recursos para crear el contenido de tu negocio sin perder horas." />
         <link rel="canonical" href="https://juanoconecta.ar/tienda" />
         <script type="application/ld+json">{JSON.stringify(PRODUCTOS_SCHEMA)}</script>
         <script type="application/ld+json">{JSON.stringify(FAQ_SCHEMA)}</script>

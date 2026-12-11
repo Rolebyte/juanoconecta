@@ -139,7 +139,7 @@ const SCHEMA = {
 
 export default function RegionRafaela() {
   const titulo = 'Webs y redes para comercios cerca de Rafaela | JuanoConecta'
-  const descripcion = 'Webs, redes, Meta Ads y capacitaciones en IA para comercios de Esperanza, San Jorge, El Trébol, Frontera y todo el centro-oeste santafesino.'
+  const descripcion = 'Webs desde $450.000, perfil de Google, redes y Meta Ads para comercios de Esperanza, San Jorge, El Trébol, Frontera y todo el centro-oeste santafesino.'
 
   return (
     <div className="bg-fondo text-crema min-h-screen">

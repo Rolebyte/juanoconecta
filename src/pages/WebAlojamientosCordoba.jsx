@@ -187,8 +187,8 @@ function Plan({ p, conDescuento }) {
 export default function WebAlojamientosCordoba() {
   const conDescuento = new Date() <= new Date(`${DESCUENTO_HASTA}T23:59:59-03:00`)
   const desde = conDescuento ? PLANES[0].promo : PLANES[0].precio
-  const titulo = 'Web para cabañas y alojamientos en Córdoba | JuanoConecta'
-  const descripcion = 'Web propia para tu cabaña, hostería o alquiler en Punilla, Carlos Paz, Calamuchita o Traslasierra: dominio a tu nombre, hosting y consultas a tu WhatsApp.'
+  const titulo = 'Web para cabañas en Córdoba, desde $450.000 | JuanoConecta'
+  const descripcion = 'Web propia para tu cabaña u hostería en Punilla, Carlos Paz, Calamuchita o Traslasierra: dominio a tu nombre, consultas a tu WhatsApp y lista en 10 días.'
 
   return (
     <div className="bg-fondo text-crema min-h-screen">
