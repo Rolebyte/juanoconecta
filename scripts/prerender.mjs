@@ -27,6 +27,9 @@ const RUTAS = [
   '/privacidad',
   '/adviento',
   '/prensa',
+  '/pagina-web-para-comercios',
+  '/asistente-ia-whatsapp',
+  '/perfil-de-google-para-negocios',
 ]
 
 const plantilla = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')

@@ -664,8 +664,8 @@ export default function Adviento() {
   return (
     <div className="bg-fondo text-crema min-h-screen">
       <Helmet>
-        <title>Calendario de Adviento · 24 días para conectar tu negocio | JuanoConecta</title>
-        <meta name="description" content="Del 1 al 24 de diciembre, una puerta por día con prompts, plantillas, herramientas de IA y cupos gratis de auditorías y consultorías para tu negocio. Sin registro." />
+        <title>Calendario de Adviento con IA para tu negocio | JuanoConecta</title>
+        <meta name="description" content="Del 1 al 24 de diciembre, una puerta por día con prompts, plantillas, herramientas de IA y cupos gratis de auditorías para tu negocio. Sin registro." />
         <link rel="canonical" href={URL_PAGINA} />
         <meta property="og:title" content="24 días para conectar tu negocio" />
         <meta property="og:description" content="Un calendario de Adviento con herramientas, prompts y cupos gratis para negocios y emprendedores. Cada día se abre una puerta." />

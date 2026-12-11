@@ -37,6 +37,7 @@ import OpinionesNx from './components/home/OpinionesNx'
 import Privacidad from './pages/Privacidad'
 import Adviento from './pages/Adviento'
 import Prensa from './pages/Prensa'
+import Servicio from './pages/Servicio'
 import EnLosMedios from './components/prensa/EnLosMedios'
 
 // Al llegar a cualquier página con /ruta#seccion, el navegador intenta saltar antes de que
@@ -186,6 +187,9 @@ export function AppRoutes() {
         <Route path="/privacidad" element={<Privacidad />} />
         <Route path="/adviento" element={<Adviento />} />
         <Route path="/prensa" element={<Prensa />} />
+        <Route path="/pagina-web-para-comercios" element={<Servicio slug="pagina-web-para-comercios" />} />
+        <Route path="/asistente-ia-whatsapp" element={<Servicio slug="asistente-ia-whatsapp" />} />
+        <Route path="/perfil-de-google-para-negocios" element={<Servicio slug="perfil-de-google-para-negocios" />} />
       </Routes>
     </>
   )
