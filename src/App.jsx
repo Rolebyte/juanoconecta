@@ -21,7 +21,6 @@ import SobreNx from './components/home/SobreNx'
 import ServiciosNx from './components/home/ServiciosNx'
 import CasosNx from './components/home/CasosNx'
 import FaqNx, { faqs } from './components/home/FaqNx'
-import KeywordBand from './components/home/KeywordBand'
 import ProcesoNx from './components/home/ProcesoNx'
 import ProximaCapacitacion from './components/home/ProximaCapacitacion'
 import CommunityManagerRafaela from './pages/CommunityManagerRafaela'
@@ -139,15 +138,14 @@ function Home() {
       <main>
         <HeroNx />
         <MarqueeClientes />
-        <section className="px-6 pt-10"><PromoBanda className="max-w-6xl mx-auto" /></section>
-        <ProximaCapacitacion />
+        <section className="px-4 pt-10"><PromoBanda className="max-w-6xl mx-auto" /></section>
         <ServiciosNx />
+        <EnLosMedios limite={2} conLinkPrensa />
+        <ProximaCapacitacion />
         <CursoIA />
         <ProcesoNx />
-        <KeywordBand />
         <CasosNx />
         <OpinionesNx />
-        <EnLosMedios limite={2} conLinkPrensa />
         <Portfolio />
         <SobreNx />
         <FaqNx />

@@ -17,7 +17,7 @@ function lineas(ctx, texto, ancho) {
 }
 
 function texto(ctx, t, x, y, { size, peso = 800, color = CREMA, align = 'center', tracking = 0 }) {
-  ctx.font = `${peso} ${size}px "DM Sans", sans-serif`
+  ctx.font = `${peso} ${size}px "Montserrat", sans-serif`
   ctx.fillStyle = color
   ctx.textAlign = align
   if ('letterSpacing' in ctx) ctx.letterSpacing = `${tracking}px`
@@ -38,7 +38,7 @@ function arco(ctx, x, y, w, h, r) {
 }
 
 export async function crearHistoria(p, etiqueta, colorEtiqueta) {
-  await Promise.all(['800', '700', '500'].map((w) => document.fonts?.load(`${w} 60px "DM Sans"`).catch(() => {})))
+  await Promise.all(['800', '700', '500'].map((w) => document.fonts?.load(`${w} 60px "Montserrat"`).catch(() => {})))
   const [logo, iso] = await Promise.all([cargarImg('/logo/juanoconecta-logo.png'), cargarImg('/logo/isologo.svg')])
   const c = document.createElement('canvas'); c.width = W; c.height = H
   const ctx = c.getContext('2d')
@@ -74,7 +74,7 @@ export async function crearHistoria(p, etiqueta, colorEtiqueta) {
   brillo.addColorStop(0, 'rgba(255,243,209,0.55)'); brillo.addColorStop(1, 'rgba(255,243,209,0)')
   ctx.fillStyle = brillo; ctx.fillRect(px, py, pw, ph); ctx.restore()
   ctx.lineWidth = 6; ctx.strokeStyle = ORO; arco(ctx, px, py, pw, ph, { b: 26 }); ctx.stroke()
-  ctx.font = '800 230px "DM Sans", sans-serif'; ctx.textAlign = 'center'
+  ctx.font = '800 230px "Montserrat", sans-serif'; ctx.textAlign = 'center'
   const num = ctx.createLinearGradient(0, py + 180, 0, py + 400); num.addColorStop(0, '#FFF3D1'); num.addColorStop(0.6, ORO); num.addColorStop(1, '#B8913F')
   ctx.fillStyle = num; ctx.fillText(nn, W / 2, py + 330)
 
@@ -85,7 +85,7 @@ export async function crearHistoria(p, etiqueta, colorEtiqueta) {
   texto(ctx, 'y me trajo esto:', W / 2, y, { size: 50, peso: 500, color: GRIS })
   y += 50
   // Tarjeta con el regalo
-  ctx.font = '800 62px "DM Sans", sans-serif'
+  ctx.font = '800 62px "Montserrat", sans-serif'
   const ls = lineas(ctx, p.titulo, 760).slice(0, 3)
   const alto = 110 + ls.length * 74
   ctx.save(); ctx.fillStyle = 'rgba(13,19,38,0.92)'; ctx.strokeStyle = ORO; ctx.lineWidth = 4

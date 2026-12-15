@@ -1,19 +1,20 @@
 const clientes = [
   'Tatitos Pañalera', 'Alarcón Ecografías', 'Pura Vida Tatuajes', 'Brisa Latina Festa',
   'Legales Rafaela', 'Honky Donky', 'Biagosch', 'Martinez Training', 'Estudio Libertad', 'Konexa Marketing',
+  'Doménico Pastas', 'Un ratito más', 'Feria Ruta 70', 'Lácteos Pianura',
 ]
 
+// Lista fija de marcas (antes era una cinta en movimiento).
 export default function MarqueeClientes() {
-  const fila = [...clientes, ...clientes]
   return (
-    <section className="pt-24 pb-6" aria-label="Marcas que confían en JuanoConecta">
-      <p className="text-center text-crema/45 text-sm mb-8">Marcas de Rafaela, Argentina, Latinoamérica y Europa que ya crecen con nosotros</p>
-      <div className="relative overflow-hidden" style={{ maskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)', WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)' }}>
-        <div className="flex w-max animate-marquee gap-16 motion-reduce:animate-none">
-          {fila.map((c, i) => (
-            <span key={i} className="text-crema/40 hover:text-crema text-xl md:text-2xl font-bold tracking-tight whitespace-nowrap transition-colors">{c}</span>
+    <section className="px-4 pt-10 pb-4" aria-label="Marcas que trabajan con JuanoConecta">
+      <div className="max-w-6xl mx-auto border-t border-white/10 pt-10">
+        <p className="text-crema/50 text-sm mb-6">Marcas de Argentina, Latinoamérica y Europa que trabajan con nosotros</p>
+        <ul className="flex flex-wrap gap-x-10 gap-y-3">
+          {clientes.map((c) => (
+            <li key={c} className="text-crema/45 text-lg md:text-xl font-bold tracking-tight">{c}</li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   )

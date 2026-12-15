@@ -105,7 +105,7 @@ export default function PopupLeadMagnet({ forceOpen = 0 }) {
                       className="w-[84px] shrink-0 rounded-lg shadow-2xl shadow-acento/30 border border-white/10"
                     />
                     <div className="min-w-0 pt-1">
-                      <span className="inline-block text-[10px] font-bold tracking-[0.18em] text-[#22D3EE] border border-[#22D3EE]/40 rounded-full px-2.5 py-1 mb-3">GUÍA GRATIS</span>
+                      <p className="text-[#22D3EE] text-sm font-semibold mb-2">Guía gratis</p>
                       <h3 className="text-xl font-bold text-crema leading-tight">
                         5 prompts para crear contenido <span className="text-acento">con IA</span>
                       </h3>
@@ -132,7 +132,7 @@ export default function PopupLeadMagnet({ forceOpen = 0 }) {
                       whileTap={{ scale: 0.98 }}
                       className="w-full py-3.5 bg-acento hover:bg-acento-dark disabled:opacity-60 text-white font-semibold rounded-xl transition-colors"
                     >
-                      {loading ? 'Enviando…' : 'Quiero la guía gratis →'}
+                      {loading ? 'Enviando…' : 'Quiero la guía gratis'}
                     </motion.button>
                     {error && <p className="text-red-300 text-xs text-center">{error}</p>}
                   </form>
