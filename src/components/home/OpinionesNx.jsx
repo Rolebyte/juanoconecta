@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { SectionTitle, Reveal, GlowCard } from './ui'
+import { SectionTitle } from './ui'
 import { nombreServicio } from '../../data/opiniones'
 
 // Opiniones que dejan los clientes en /opinion. Se cargan al abrir la página (api/encuesta.js?tipo=opinion)
@@ -21,7 +21,7 @@ function Estrellas({ n, className = 'w-4 h-4' }) {
 
 export default function OpinionesNx({
   solo, excepto, className = 'pt-28 pb-8 px-6',
-  eyebrow = 'Opiniones', title = 'No lo decimos nosotros, lo dicen ellos',
+  eyebrow = '', title = 'No lo decimos nosotros, lo dicen ellos',
   sub = 'Opiniones de negocios que trabajaron con JuanoConecta, escritas por ellos mismos.',
 }) {
   const [lista, setLista] = useState([])
@@ -42,26 +42,21 @@ export default function OpinionesNx({
     <section id="opiniones" className={`${className} scroll-mt-24`}>
       <div className="max-w-7xl mx-auto">
         <SectionTitle eyebrow={eyebrow} title={title} sub={sub} />
-        <Reveal className="flex flex-wrap items-center gap-4 -mt-6 mb-10">
+        <div className="flex flex-wrap items-center gap-4 -mt-6 mb-10">
           <Estrellas n={Math.round(promedio)} className="w-6 h-6" />
           <span className="text-crema font-bold text-xl">{promedio.toFixed(1).replace('.', ',')}</span>
           <span className="text-crema/50">{lista.length === 1 ? '1 opinión' : `${lista.length} opiniones`}</span>
-        </Reveal>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {visibles.map((o, i) => (
-            <Reveal key={o.id} delay={(i % 3) * 0.1} className="h-full">
-              <GlowCard className="h-full" inner="p-7 flex flex-col">
-                <div className="flex items-center justify-between gap-3">
-                  <Estrellas n={o.estrellas} />
-                  <span className="text-[11px] font-semibold tracking-[0.14em] uppercase text-teal border border-teal/40 rounded-full px-3 py-1 text-right">{nombreServicio(o.servicio)}</span>
-                </div>
-                <p className="text-crema/85 mt-5 leading-relaxed flex-1">“{o.texto}”</p>
-                <div className="mt-6 pt-5 border-t border-white/10">
-                  <div className="font-semibold text-crema">{o.nombre}</div>
-                  <div className="text-sm text-crema/50">{[o.negocio, mes(o.created_at)].filter(Boolean).join(' · ')}</div>
-                </div>
-              </GlowCard>
-            </Reveal>
+        </div>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-10 border-t border-white/10">
+          {visibles.map((o) => (
+            <figure key={o.id} className="py-8 border-b border-white/10 flex flex-col">
+              <Estrellas n={o.estrellas} />
+              <blockquote className="text-crema/85 text-[17px] mt-4 leading-relaxed flex-1">“{o.texto}”</blockquote>
+              <figcaption className="mt-5">
+                <div className="font-semibold text-crema">{o.nombre}</div>
+                <div className="text-sm text-crema/50">{[o.negocio, nombreServicio(o.servicio), mes(o.created_at)].filter(Boolean).join(', ')}</div>
+              </figcaption>
+            </figure>
           ))}
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
@@ -70,7 +65,7 @@ export default function OpinionesNx({
               {todas ? 'Ver menos' : `Ver las ${lista.length} opiniones`}
             </button>
           )}
-          <a href="/opinion" className="text-sm font-semibold text-crema/60 hover:text-crema transition-colors">¿Trabajaste con nosotros? Dejá tu opinión →</a>
+          <a href="/opinion" className="text-sm font-semibold text-crema/70 underline underline-offset-4 decoration-white/30 hover:decoration-crema">¿Trabajaste con nosotros? Dejá tu opinión</a>
         </div>
       </div>
     </section>

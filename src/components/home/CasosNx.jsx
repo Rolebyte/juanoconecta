@@ -1,54 +1,52 @@
-import { SectionTitle, Reveal, Check, GlowCard } from './ui'
+import { LinkTexto } from './ui'
 
 const casos = [
   {
     rubro: 'Tienda online',
-    titulo: 'Tatitos Pañalera: tienda online y SEO local',
+    nombre: 'Tatitos Pañalera',
+    titulo: 'Tienda online y SEO local',
     problema: 'Necesitaba vender online y hacerse conocida fuera del local.',
-    solucion: ['Tienda online con catálogo, carrito y Mercado Pago', 'SEO local para búsquedas como "pañalera online Rafaela"', 'Contenido diario y Meta Ads segmentados por zona'],
+    solucion: 'Tienda online con catálogo, carrito y Mercado Pago, SEO local para búsquedas como "pañalera online Rafaela", contenido diario y Meta Ads segmentados por zona.',
     link: 'https://tatitos.com.ar',
   },
   {
     rubro: 'Salud',
-    titulo: 'Alarcón Ecografías: imagen profesional desde cero',
+    nombre: 'Alarcón Ecografías',
+    titulo: 'Imagen profesional desde cero',
     problema: 'No tenía ninguna presencia digital.',
-    solucion: ['Identidad visual y perfiles en redes', 'Estrategia y contenido profesional', 'Consultas orgánicas semanales desde el tercer mes'],
+    solucion: 'Identidad visual y perfiles en redes, estrategia y contenido profesional. Consultas orgánicas semanales desde el tercer mes.',
   },
   {
     rubro: 'Estudio de tatuajes',
-    titulo: 'Pura Vida Tatuajes: turnos por Instagram desde el primer mes',
+    nombre: 'Pura Vida Tatuajes',
+    titulo: 'Turnos por Instagram desde el primer mes',
     problema: 'Las redes no se convertían en clientes.',
-    solucion: ['Estrategia de contenido orientada a consultas', 'Respuesta y seguimiento por Instagram', 'Alcance orgánico en crecimiento sostenido'],
+    solucion: 'Estrategia de contenido orientada a consultas, respuesta y seguimiento por Instagram, alcance orgánico en crecimiento sostenido.',
   },
 ]
 
+// Estilo premium: cada caso es una fila con el nombre grande, sin tarjetas ni números.
 export default function CasosNx() {
   return (
-    <section id="resultados" className="pt-28 pb-8 px-6">
-      <div className="max-w-7xl mx-auto">
-        <SectionTitle eyebrow="Casos de éxito" title="Clientes reales, trabajo real" sub="Algunos de los proyectos que hicimos con estrategia, diseño e IA." />
-        <div className="grid lg:grid-cols-3 gap-6">
-          {casos.map((c, i) => (
-            <Reveal key={c.titulo} delay={i * 0.1} className="h-full">
-              <GlowCard className="h-full" inner="p-8 flex flex-col">
-                <span className="absolute right-7 top-5 text-7xl font-bold text-transparent [-webkit-text-stroke:1px_rgba(234,240,255,0.12)] group-hover:[-webkit-text-stroke:1px_rgba(61,123,255,0.6)] transition-all duration-500 tabular-nums" aria-hidden="true">0{i + 1}</span>
-                <span className="self-start text-[11px] font-semibold tracking-[0.18em] uppercase text-teal border border-teal/40 rounded-full px-3 py-1">{c.rubro}</span>
-                <h3 className="text-xl font-bold text-crema mt-6 leading-snug">{c.titulo}</h3>
-                <div className="mt-6">
-                  <div className="text-xs font-semibold tracking-widest uppercase text-crema/40">Desafío</div>
-                  <p className="text-crema/70 mt-2">{c.problema}</p>
-                </div>
-                <div className="mt-6 flex-1">
-                  <div className="text-xs font-semibold tracking-widest uppercase text-crema/40">Qué hicimos</div>
-                  <ul className="mt-3 space-y-3">
-                    {c.solucion.map((s) => <li key={s} className="flex gap-3 text-sm text-crema/80"><Check />{s}</li>)}
-                  </ul>
-                </div>
-                {c.link && (
-                  <a href={c.link} target="_blank" rel="noopener noreferrer" className="mt-8 text-sm font-semibold text-acento hover:text-crema transition-colors">Ver el sitio →</a>
-                )}
-              </GlowCard>
-            </Reveal>
+    <section id="resultados" className="py-24 md:py-32 px-4 scroll-mt-24">
+      <div className="max-w-6xl mx-auto">
+        <h2 className="text-[2rem] md:text-5xl font-extrabold text-crema leading-[1.05] tracking-[-0.03em] max-w-3xl" style={{ textWrap: 'balance' }}>
+          Clientes reales, trabajo real
+        </h2>
+        <div className="mt-12 border-t border-white/10">
+          {casos.map((c) => (
+            <article key={c.nombre} className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-4 md:gap-12 py-9 border-b border-white/10">
+              <div>
+                <p className="text-crema/50 text-sm">{c.rubro}</p>
+                <h3 className="text-3xl md:text-[2.6rem] font-extrabold text-crema tracking-[-0.03em] leading-[1.05] mt-1">{c.nombre}</h3>
+                <p className="text-acento font-semibold text-lg mt-2">{c.titulo}</p>
+              </div>
+              <div className="text-crema/70 leading-relaxed">
+                <p><span className="text-crema font-semibold">El desafío: </span>{c.problema}</p>
+                <p className="mt-3"><span className="text-crema font-semibold">Qué hicimos: </span>{c.solucion}</p>
+                {c.link && <LinkTexto href={c.link} external className="inline-block mt-5">Ver el sitio</LinkTexto>}
+              </div>
+            </article>
           ))}
         </div>
       </div>
