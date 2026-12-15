@@ -39,7 +39,7 @@ export default function HeroNx() {
       <Dato d={esquinas[2]} className="hidden lg:block absolute left-[4vw] bottom-14" />
       <Dato d={esquinas[3]} className="hidden lg:block absolute right-[4vw] bottom-14 text-right" />
 
-      <div className="relative mx-auto w-[min(400px,64vw)] md:w-[430px] mt-8 md:mt-16">
+      <div className="relative mx-auto w-[min(400px,64vw)] md:w-[min(430px,46svh)] mt-8 md:mt-16">
         <img
           src="/img/juan/juan-estudio.webp"
           alt="Juan Gallino, fundador de JuanoConecta"
