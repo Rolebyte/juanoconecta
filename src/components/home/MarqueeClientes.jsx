@@ -1,6 +1,7 @@
 const clientes = [
   'Tatitos Pañalera', 'Alarcón Ecografías', 'Pura Vida Tatuajes', 'Brisa Latina Festa',
   'Legales Rafaela', 'Honky Donky', 'Biagosch', 'Martinez Training', 'Estudio Libertad', 'Konexa Marketing',
+  'Doménico Pastas', 'Un ratito más', 'Feria Ruta 70', 'Lácteos Pianura',
 ]
 
 // Lista fija de marcas (antes era una cinta en movimiento).
