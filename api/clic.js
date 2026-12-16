@@ -1,9 +1,9 @@
 // Registra un clic en un botón de WhatsApp o de pago de la tienda (lo manda src/main.jsx con sendBeacon).
 // Público a propósito: solo guarda la página y el texto corto del botón, sin datos personales.
-// También cuenta descargas: GET /prompts-navidad, /pedidos-ia o /guia-widgets (vercel.json) registra la descarga y redirige al PDF.
+// También cuenta descargas: GET /prompts-navidad, /pedidos-ia, /guia-widgets o /libreta-del-puntero (vercel.json) registra la descarga y redirige al archivo.
 import { limite, origenAjeno, cuerpo } from './_seguridad.js'
 
-const DESCARGAS = { 'prompts-navidad': '/prompts-navidad.pdf', 'pedidos-ia': '/pedidos-ia.pdf', 'guia-widgets': '/guia-widgets.pdf' }
+const DESCARGAS = { 'prompts-navidad': '/prompts-navidad.pdf', 'pedidos-ia': '/pedidos-ia.pdf', 'guia-widgets': '/guia-widgets.pdf', 'libreta-del-puntero': '/libreta-del-puntero.xlsx' }
 const BOTS = /bot|crawl|spider|facebookexternalhit|meta-externalagent|preview|whatsapp|telegram|slack|discord/i
 
 async function guardar(fila) {
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
     if (!BOTS.test(req.headers['user-agent'] || '')) {
       try {
         const r = await guardar({ pagina: archivo, destino: 'descarga', boton: String(req.query.origen || '').slice(0, 60) || null })
-        // Si la tabla no acepta el destino 'descarga', la guarda igual sin destino (el panel la reconoce por el .pdf).
+        // Si la tabla no acepta el destino 'descarga', la guarda igual sin destino (el panel la reconoce por la extensión).
         if (!r.ok) await guardar({ pagina: archivo, boton: 'descarga' })
       } catch (e) {
         console.error('descarga', e?.message)

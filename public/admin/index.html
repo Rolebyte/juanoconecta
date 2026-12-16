@@ -1394,7 +1394,7 @@ async function loadClics() {
 
 function renderClics() {
   const ahora = Date.now(), dia = 86400000;
-  const esDescarga = (c) => c.destino === 'descarga' || /\.pdf$/.test(c.pagina || '');
+  const esDescarga = (c) => c.destino === 'descarga' || /\.(pdf|xlsx)$/.test(c.pagina || '');
   const clicsWa = allClics.filter((c) => (!c.destino || c.destino === 'whatsapp') && !esDescarga(c) && !/^\/adviento\/\d/.test(c.pagina || ''));
   const desc30 = allClics.filter((c) => esDescarga(c) && ahora - new Date(c.created_at) < 30 * dia);
   const porPdf = {}; desc30.forEach((c) => { porPdf[c.pagina] = (porPdf[c.pagina] || 0) + 1; });
