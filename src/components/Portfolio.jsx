@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
-import { motion, AnimatePresence, useInView } from 'framer-motion'
+import { useState, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { projects } from '../data/portfolio'
 
 function Modal({ project, onClose }) {
@@ -47,7 +47,7 @@ function Modal({ project, onClose }) {
                   rel="noopener noreferrer"
                   className="text-crema/40 hover:text-acento text-xs font-medium transition-colors"
                 >
-                  Abrir en nueva pestaña ↗
+                  Abrir en otra pestaña
                 </a>
               )}
               <button
@@ -66,8 +66,7 @@ function Modal({ project, onClose }) {
             {showFallback ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-8 text-center"
                 style={{ background: `radial-gradient(ellipse at 50% 0%, ${project.color}18 0%, transparent 60%)` }}>
-                <div className="text-5xl">🚧</div>
-                <div>
+                                <div>
                   <p className="text-crema font-bold text-xl mb-2">{project.name}</p>
                   <p className="text-crema/40 text-sm max-w-sm">
                     {project.live
@@ -83,7 +82,7 @@ function Modal({ project, onClose }) {
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm text-white transition-all hover:scale-105"
                     style={{ background: `linear-gradient(135deg, ${project.color}, ${project.color}bb)` }}
                   >
-                    Abrir {project.name} ↗
+                    Abrir {project.name}
                   </a>
                 )}
               </div>
@@ -102,110 +101,41 @@ function Modal({ project, onClose }) {
   )
 }
 
-function ProjectCard({ project, index, onClick }) {
-  const ref = useRef(null)
-  const inView = useInView(ref, { once: true, margin: '-60px' })
-
+function ProjectCard({ project, onClick }) {
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 40 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
+    <button
+      type="button"
       onClick={onClick}
-      className="group relative rounded-xl p-7 cursor-pointer flex flex-col gap-5 transition-all duration-300"
-      style={{
-        background: 'rgba(255,255,255,0.025)',
-        border: '1px solid rgba(255,255,255,0.07)',
-      }}
-      whileHover={{ y: -3, borderColor: 'rgba(61,123,255,0.4)' }}
+      className="group text-left w-full py-8 border-b border-white/10 grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-3 md:gap-12"
     >
-      {/* Glow on hover */}
-      <div
-        className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-        style={{ background: `radial-gradient(ellipse at 0% 0%, ${project.color}12 0%, transparent 60%)` }}
-      />
-
-      {/* Top row */}
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <span className="text-xs font-semibold tracking-widest uppercase" style={{ color: project.color + 'bb' }}>
-            {project.category}
-          </span>
-          <h3 className="text-xl font-bold text-crema mt-1 group-hover:text-acento transition-colors duration-300">
-            {project.name}
-          </h3>
-        </div>
-        <span className={`flex-shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full tracking-wider ${
-          project.live
-            ? 'bg-acento/20 text-acento border border-acento/30'
-            : 'bg-white/5 text-crema/30 border border-white/10'
-        }`}>
-          {project.live ? 'LIVE' : 'EN DESARROLLO'}
+      <div>
+        <p className="text-crema/50 text-sm">{project.category}{project.live ? '' : ', en desarrollo'}</p>
+        <h3 className="text-2xl md:text-3xl font-extrabold text-crema tracking-tight mt-1 group-hover:text-teal transition-colors">{project.name}</h3>
+      </div>
+      <div>
+        <p className="text-crema/60 leading-relaxed">{project.desc}</p>
+        <p className="text-crema/40 text-sm mt-3">{project.tags.join(', ')}</p>
+        <span className="inline-block mt-4 text-sm font-semibold text-crema underline underline-offset-4 decoration-white/30 group-hover:decoration-crema">
+          {project.live ? 'Ver el sitio' : 'Ver el proyecto'}
         </span>
       </div>
-
-      {/* Description */}
-      <p className="text-crema/45 text-sm leading-relaxed flex-1">{project.desc}</p>
-
-      {/* Highlights */}
-      <div className="flex flex-wrap gap-2">
-        {project.highlights.map((h) => (
-          <span key={h} className="text-xs px-3 py-1 rounded-full font-medium"
-            style={{ background: `${project.color}18`, color: project.color, border: `1px solid ${project.color}30` }}>
-            ✦ {h}
-          </span>
-        ))}
-      </div>
-
-      {/* Tags */}
-      <div className="flex flex-wrap gap-2 pt-1 border-t border-white/5">
-        {project.tags.map((tag) => (
-          <span key={tag} className="text-[11px] text-crema/25 font-mono">{tag}</span>
-        ))}
-      </div>
-
-      {/* Click hint */}
-      <div className="absolute bottom-5 right-5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-crema/30 text-xs flex items-center gap-1">
-        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-        </svg>
-        Ver sitio
-      </div>
-    </motion.div>
+    </button>
   )
 }
 
 export default function Portfolio() {
   const [selected, setSelected] = useState(null)
-  const titleRef = useRef(null)
-  const titleInView = useInView(titleRef, { once: true })
 
   return (
-    <section id="portfolio" className="pt-12 pb-28 px-6 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[#0B1020]" />
-      <div className="absolute inset-0 pointer-events-none" style={{
-        background: 'radial-gradient(ellipse 60% 40% at 50% 100%, rgba(61,123,255,0.05) 0%, transparent 60%)',
-      }} />
-      <div className="absolute top-0 left-0 right-0 h-24 pointer-events-none" style={{ background: 'linear-gradient(to bottom, #0B1020, transparent)' }} />
-      <div className="absolute bottom-0 left-0 right-0 h-24 pointer-events-none" style={{ background: 'linear-gradient(to top, #0B1020, transparent)' }} />
-
-      <div className="relative max-w-7xl mx-auto">
-        <motion.div
-          ref={titleRef}
-          initial={{ opacity: 0, y: 30 }}
-          animate={titleInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-10 border-t border-white/10 pt-12"
-        >
-          <h3 className="text-2xl md:text-3xl font-bold text-crema">Más proyectos</h3>
-          <p className="text-crema/45">Hacé clic para navegar el sitio real.</p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {projects.map((p, i) => (
-            <ProjectCard key={p.id} project={p} index={i} onClick={() => setSelected(p)} />
+    <section id="portfolio" className="py-24 md:py-32 px-4">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-10">
+          <h2 className="text-[2rem] md:text-5xl font-extrabold text-crema leading-[1.05] tracking-[-0.03em]">Más proyectos</h2>
+          <p className="text-crema/50">Tocá uno para ver el sitio real.</p>
+        </div>
+        <div className="border-t border-white/10">
+          {projects.map((p) => (
+            <ProjectCard key={p.id} project={p} onClick={() => setSelected(p)} />
           ))}
         </div>
       </div>

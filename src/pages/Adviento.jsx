@@ -309,8 +309,8 @@ function Contenido({ p, tomados, recargar }) {
       {conCupo(p) && (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="text-sm text-crema/70">Cupos disponibles</span>
-            <span className="text-crema font-bold tabular-nums">{quedan === null ? '…' : `${quedan} de ${p.cupos}`}</span>
+            <span className="text-sm text-crema/70">Cupos</span>
+            <span className="text-crema font-bold tabular-nums">{quedan === null ? '…' : `${quedan === 1 ? 'Queda' : 'Quedan'} ${quedan} de ${p.cupos}`}</span>
           </div>
           <div className="mt-3 flex gap-1.5" aria-hidden="true">
             {Array.from({ length: p.cupos }, (_, i) => (

@@ -26,6 +26,10 @@
       "destination": "/api/clic?descarga=pedidos-ia"
     },
     {
+      "source": "/guia-widgets",
+      "destination": "/api/clic?descarga=guia-widgets"
+    },
+    {
       "source": "/libreta-del-puntero",
       "destination": "/api/clic?descarga=libreta-del-puntero"
     },

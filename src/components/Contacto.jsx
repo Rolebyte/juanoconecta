@@ -1,6 +1,5 @@
-import { useRef, useState } from 'react'
-import { motion, useInView } from 'framer-motion'
-import { Eyebrow, GridGlow } from './home/ui'
+import { useState } from 'react'
+import { motion } from 'framer-motion'
 import { pixel } from '../pixel'
 
 const WA_LINK = 'https://wa.me/5493492383024?text=Hola%20Juan%2C%20quiero%20contactarte'
@@ -18,9 +17,7 @@ const serviciosOpciones = [
 const FORMSPREE = 'https://formspree.io/f/mgojewnq'
 
 export default function Contacto() {
-  const titleRef = useRef(null)
-  const titleInView = useInView(titleRef, { once: true })
-  const [enviado, setEnviado] = useState(false)
+    const [enviado, setEnviado] = useState(false)
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState(false)
 
@@ -56,35 +53,25 @@ export default function Contacto() {
   }
 
   return (
-    <section id="contacto" className="py-24 px-6">
-      <div className="relative max-w-7xl mx-auto overflow-hidden rounded-[2.5rem] border border-acento/30 bg-gradient-to-br from-[#16245A] via-[#121A30] to-[#0B1020] px-6 py-16 md:px-16 md:py-20">
-        <GridGlow />
-        <div className="relative">
-
-        <motion.div
-          ref={titleRef}
-          initial={{ opacity: 0, y: 30 }}
-          animate={titleInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <Eyebrow>Hablemos</Eyebrow>
-          <h2 className="text-3xl md:text-5xl font-bold text-crema mt-4 tracking-tight max-w-3xl mx-auto" style={{ textWrap: 'balance' }}>
+    <section id="contacto" className="pt-24 md:pt-32 pb-24 px-4 overflow-hidden">
+      <p aria-hidden="true" className="text-center font-black text-acento leading-[0.85] tracking-[-0.055em] select-none" style={{ fontSize: 'clamp(52px, 16.4vw, 340px)' }}>
+        HABLEMOS
+      </p>
+      <div className="max-w-6xl mx-auto">
+        <div className="text-center mt-10 mb-16">
+          <h2 className="text-[2rem] md:text-5xl font-extrabold text-crema tracking-[-0.03em] leading-[1.05] max-w-3xl mx-auto" style={{ textWrap: 'balance' }}>
             Contame qué necesita tu negocio
           </h2>
-          <p className="text-crema/60 text-lg mt-5 max-w-xl mx-auto">
+          <p className="text-crema/60 text-[17px] mt-5 max-w-xl mx-auto">
             Te respondo en menos de 24 horas con una propuesta a medida y sin compromiso. Si preferís, escribime directo por WhatsApp.
           </p>
-        </motion.div>
+        </div>
+        <div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
 
           {/* Formulario */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
           >
             {enviado ? (
               <div className="bg-acento/10 border border-acento/30 rounded-2xl p-10 text-center">
@@ -197,10 +184,6 @@ export default function Contacto() {
 
           {/* Info derecha */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
             className="flex flex-col gap-6"
           >
             {[
@@ -255,10 +238,7 @@ export default function Contacto() {
 
             {/* Respuesta rápida */}
             <div className="mt-2 p-5 bg-acento/10 border border-acento/20 rounded-xl">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                <span className="text-green-400 text-xs font-semibold">Disponible ahora</span>
-              </div>
+              <p className="text-crema font-semibold mb-1">Respuesta rápida</p>
               <p className="text-crema/60 text-sm">Te respondo en menos de 24 horas en días hábiles.</p>
             </div>
           </motion.div>
