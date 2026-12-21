@@ -280,8 +280,8 @@ export const PUERTAS = [
   },
   {
     dia: 24, tipo: 'regalo', titulo: 'Plan 2027 para tu negocio',
-    bajada: 'Una plantilla para ordenar el año que viene: objetivos, qué publicar, qué medir y qué delegar.',
-    pendiente: true,
+    bajada: 'Una plantilla de una hoja para ordenar el año que viene: qué querés lograr, qué mostrar, fechas que te sirven, qué medir y qué soltar.',
+    recurso: { texto: 'Descargar la plantilla (PDF)', href: '/plan-2027?origen=adviento' },
     cta: { texto: 'Gracias por acompañar estos 24 días. Si querés arrancar 2027 con todo esto en marcha, escribime.', mensaje: 'Hola Juan, vengo del calendario de Adviento y quiero arrancar 2027 con mi negocio en orden' },
     pista: 'el regalo de Navidad',
   },
