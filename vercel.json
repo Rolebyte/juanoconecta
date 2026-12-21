@@ -30,6 +30,10 @@
       "destination": "/api/clic?descarga=guia-widgets"
     },
     {
+      "source": "/plan-2027",
+      "destination": "/api/clic?descarga=plan-2027"
+    },
+    {
       "source": "/(.*)",
       "destination": "/spa.html"
     }

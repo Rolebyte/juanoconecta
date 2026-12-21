@@ -1,9 +1,9 @@
 // Registra un clic en un botón de WhatsApp o de pago de la tienda (lo manda src/main.jsx con sendBeacon).
 // Público a propósito: solo guarda la página y el texto corto del botón, sin datos personales.
-// También cuenta descargas: GET /prompts-navidad, /pedidos-ia o /guia-widgets (vercel.json) registra la descarga y redirige al PDF.
+// También cuenta descargas: GET /prompts-navidad, /pedidos-ia, /guia-widgets o /plan-2027 (vercel.json) registra la descarga y redirige al PDF.
 import { limite, origenAjeno, cuerpo } from './_seguridad.js'
 
-const DESCARGAS = { 'prompts-navidad': '/prompts-navidad.pdf', 'pedidos-ia': '/pedidos-ia.pdf', 'guia-widgets': '/guia-widgets.pdf' }
+const DESCARGAS = { 'prompts-navidad': '/prompts-navidad.pdf', 'pedidos-ia': '/pedidos-ia.pdf', 'guia-widgets': '/guia-widgets.pdf', 'plan-2027': '/plan-2027.pdf' }
 const BOTS = /bot|crawl|spider|facebookexternalhit|meta-externalagent|preview|whatsapp|telegram|slack|discord/i
 
 async function guardar(fila) {
