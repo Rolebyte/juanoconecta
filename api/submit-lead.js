@@ -25,7 +25,8 @@ export default async function handler(req, res) {
     );
     const existing = await checkRes.json();
     if (existing.length > 0) {
-      return res.status(200).json({ ok: true, duplicate: true });
+      // Misma respuesta que un alta nueva: así nadie puede averiguar qué correos están en la base.
+      return res.status(200).json({ ok: true });
     }
 
     // 2. Guardar en Supabase
@@ -88,7 +89,7 @@ export default async function handler(req, res) {
       }),
     }).catch(() => {});
 
-    return res.status(200).json({ ok: true, status: newStatus, duplicate: false });
+    return res.status(200).json({ ok: true });
 
   } catch (err) {
     console.error('Error:', err);
