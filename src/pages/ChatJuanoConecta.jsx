@@ -104,6 +104,10 @@ function Hoja({ onCerrar, children, etiqueta }) {
 }
 
 function Detalle({ s, onCerrar, onConsultar }) {
+  const planes = DESGLOSES.filter((d) => d.servicio === 'redes')
+  const [plan, setPlan] = useState(null)
+  const caja = useRef(null)
+  useEffect(() => { if (plan) caja.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, [plan])
   return (
     <Hoja onCerrar={onCerrar} etiqueta={s.nombre}>
       <div className="px-6 pb-6 pt-2 text-[#EAF0FF]">
@@ -116,9 +120,26 @@ function Detalle({ s, onCerrar, onConsultar }) {
           <button type="button" onClick={onCerrar} aria-label="Cerrar" className="w-9 h-9 shrink-0 rounded-full bg-white/10 hover:bg-white/15 text-lg">×</button>
         </div>
         <p className="mt-4 text-[15px] text-[#EAF0FF]/85">{s.resumen}</p>
-        <ul className="mt-4 space-y-2 text-sm text-[#EAF0FF]/75">
-          {s.detalles.map((d) => <li key={d} className="flex gap-2.5"><span className="mt-0.5" style={{ color: s.color }}>✓</span><span>{d}</span></li>)}
-        </ul>
+        {s.id === 'redes' ? (
+          <>
+            <p className="text-[11px] uppercase tracking-wider text-[#EAF0FF]/40 font-semibold mt-5 mb-2">¿En qué etapa estás? Tocá un plan</p>
+            <div className="grid grid-cols-2 gap-2">
+              {planes.map((d) => (
+                <button key={d.id} type="button" onClick={() => setPlan(plan?.id === d.id ? null : d)} aria-pressed={plan?.id === d.id}
+                  className="text-left rounded-2xl border px-3 py-2.5 transition" style={{ borderColor: plan?.id === d.id ? d.color : '#1E2945', background: plan?.id === d.id ? `${d.color}1F` : '#121A30' }}>
+                  <span className="block font-bold text-[14px] text-[#EAF0FF]">{d.nombre.replace('Plan ', '')}</span>
+                  <span className="block text-[12px] font-semibold" style={{ color: d.color }}>{d.objetivo}</span>
+                  <span className="block text-[12px] text-[#EAF0FF]/60 mt-0.5">{d.precio}</span>
+                </button>
+              ))}
+            </div>
+            {plan && <div ref={caja} className="mt-3 scroll-mt-10"><Desglose d={plan} onElegir={(d) => onConsultar({ nombre: d.nombre })} /></div>}
+          </>
+        ) : (
+          <ul className="mt-4 space-y-2 text-sm text-[#EAF0FF]/75">
+            {s.detalles.map((d) => <li key={d} className="flex gap-2.5"><span className="mt-0.5" style={{ color: s.color }}>✓</span><span>{d}</span></li>)}
+          </ul>
+        )}
         <div className="mt-6 grid gap-2">
           <button type="button" onClick={() => onConsultar(s)} className="rounded-full bg-[#3D7BFF] hover:bg-[#2F63D9] text-white font-semibold py-3.5">Preguntar por este servicio</button>
           {s.pagina && <a href={s.pagina} target="_blank" rel="noopener" className="rounded-full border border-white/15 hover:border-white/30 font-semibold py-3 text-center text-[#EAF0FF]/80">Ver la página completa</a>}
@@ -213,7 +234,7 @@ export default function ChatJuanoConecta() {
     try {
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'mensaje', id: chatId, texto: limpio }) })
       const d = await r.json().catch(() => ({}))
-      if (r.ok && d.respuesta) setMsgs((m) => [...m, { de: 'ia', texto: d.respuesta, servicios: d.servicios, desglose: d.desglose, whatsapp: d.whatsapp }])
+      if (r.ok && d.respuesta) setMsgs((m) => [...m, { de: 'ia', texto: d.respuesta, servicios: d.servicios, desglose: d.desglose, opciones: d.opciones, whatsapp: d.whatsapp }])
       else {
         if (r.status === 404) { try { sessionStorage.removeItem(STORAGE) } catch {} setId(null) }
         setMsgs((m) => [...m, { de: 'error', texto: d.error || 'Se cortó la conexión. Probá de nuevo.', reintentar: r.status >= 500 ? limpio : null }])
@@ -282,6 +303,13 @@ export default function ChatJuanoConecta() {
                       <div className="mt-2 flex flex-wrap gap-1.5 max-w-[94%]">
                         {SUGERENCIAS.map((t) => (
                           <button key={t} type="button" onClick={() => mandar(t)} className="rounded-full border border-[#3D7BFF]/45 hover:border-[#3D7BFF] hover:bg-[#3D7BFF]/10 text-[#8FB3FF] bg-[#0F1629] text-[13px] px-3 py-1.5 transition">{t}</button>
+                        ))}
+                      </div>
+                    )}
+                    {m.opciones?.length > 0 && i === msgs.length - 1 && !pensando && (
+                      <div className="mt-2 flex flex-wrap gap-1.5 max-w-[94%]">
+                        {m.opciones.map((t) => (
+                          <button key={t} type="button" onClick={() => mandar(t)} className="rounded-full bg-[#3D7BFF]/15 border border-[#3D7BFF]/60 hover:bg-[#3D7BFF]/25 text-[#EAF0FF] text-[13.5px] font-medium px-3.5 py-2 transition">{t}</button>
                         ))}
                       </div>
                     )}
