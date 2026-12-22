@@ -14,35 +14,35 @@ const google = plan('perfil-de-google-para-negocios', 'perfil')
 const asistente = plan('asistente-ia-whatsapp', 'asistente')
 const auditoria = productos.find((p) => p.tarifas)
 
-// Tarjetas del chat. `color` y `icono` son solo de la tarjeta.
+// Botonera del chat. `color` e `icono` son solo del botón; `pagina` es la página de la web con el detalle.
 export const SERVICIOS = [
   {
-    id: 'web', nombre: 'Página web todo incluido', precio: web.precio, icono: 'web', color: '#3D7BFF',
+    id: 'web', pagina: '/pagina-web-para-comercios', nombre: 'Página web todo incluido', precio: web.precio, icono: 'web', color: '#3D7BFF',
     resumen: 'Tu web propia lista en 10 días, con dominio a tu nombre y botón de WhatsApp.',
     detalles: [...web.incluye, `${web.detalle} ${web.nota}`, `Mantenimiento opcional: ${webAlDia.precio} por mes`],
   },
   {
-    id: 'google', nombre: 'Perfil de Google', precio: google.precio, icono: 'google', color: '#22D3EE',
+    id: 'google', pagina: '/perfil-de-google-para-negocios', nombre: 'Perfil de Google', precio: google.precio, icono: 'google', color: '#22D3EE',
     resumen: 'Tu ficha de Google Maps completa para que te encuentren cuando te buscan cerca.',
     detalles: [...google.incluye, google.nota],
   },
   {
-    id: 'asistente', nombre: 'Asistente de IA para WhatsApp', precio: 'Precio cerrado tras una charla', icono: 'chat', color: '#7CE0A3',
+    id: 'asistente', pagina: '/asistente-ia-whatsapp', nombre: 'Asistente de IA para WhatsApp', precio: 'Precio cerrado tras una charla', icono: 'chat', color: '#7CE0A3',
     resumen: 'Responde lo que se repite en minutos, anota cada consulta y te avisa a quién volver a escribirle.',
     detalles: [...asistente.incluye, asistente.detalle, asistente.nota],
   },
   {
-    id: 'redes', nombre: 'Gestión de redes', precio: `Desde ${PLANES_REDES[0].precio}/mes`, icono: 'redes', color: '#8FB3FF',
+    id: 'redes', pagina: '/redes-sociales-para-negocios-rafaela#precios-redes', nombre: 'Gestión de redes', precio: `Desde ${PLANES_REDES[0].precio}/mes`, icono: 'redes', color: '#8FB3FF',
     resumen: 'Planes con una meta clara cada mes: que te vean, que te escriban o que respondas y cobres.',
     detalles: PLANES_REDES.map((p) => `${p.nombre} (${p.objetivo}): ${p.precio} por mes. ${p.descripcion}`),
   },
   {
-    id: 'auditoria', nombre: 'Auditoría IA de tu perfil', precio: `Desde ${auditoria.tarifas[0].ars}`, icono: 'lupa', color: '#EAB308',
+    id: 'auditoria', pagina: '/tienda', nombre: 'Auditoría IA de tu perfil', precio: `Desde ${auditoria.tarifas[0].ars}`, icono: 'lupa', color: '#EAB308',
     resumen: 'Diagnóstico de tu Instagram con IA, sesión 1 a 1 con Juan y plan de 30 días.',
     detalles: [...auditoria.includes, ...auditoria.tarifas.map((t) => `${t.nombre} (${t.para}): ${t.ars}`)],
   },
   {
-    id: 'ia', nombre: 'Aprender a usar IA', precio: 'A consultar', icono: 'ia', color: '#C9A3FF',
+    id: 'ia', pagina: '/capacitaciones', nombre: 'Aprender a usar IA', precio: 'A consultar', icono: 'ia', color: '#C9A3FF',
     resumen: 'Capacitaciones para emprendedores y comercios con municipios, comunas y cámaras, y curso de IA aplicada.',
     detalles: ['Capacitaciones de IA para emprendedores y comercios, organizadas con municipios, comunas y cámaras', 'Curso de IA aplicada: próxima edición con lista de espera (juanoconecta.ar/curso-ia)', 'Automatizaciones de tareas del negocio'],
   },
