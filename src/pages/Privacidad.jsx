@@ -19,6 +19,7 @@ const secciones = [
     lista: [
       ['Material gratis', 'tu correo, para mandarte el material y algunos mails de seguimiento. Podés darte de baja cuando quieras.'],
       ['Formulario de contacto, lista de espera del curso y encuestas', 'tu nombre, tu WhatsApp o correo y lo que nos cuentes, para responderte.'],
+      ['Chat de la web', 'tu celular y lo que escribís en la charla, para responderte y que Juan pueda seguirla por WhatsApp. Las respuestas las arma un asistente de inteligencia artificial (Claude, de Anthropic), que recibe el texto de la charla para contestar.'],
       ['Opiniones', 'tu nombre, tu negocio y tu comentario se publican en la web. El contacto que dejes no se publica.'],
       ['Compras', 'los datos que cargás en Mercado Pago o Gumroad (nombre, correo y monto), para registrar la venta y coordinar el trabajo. Los datos de tu tarjeta nunca pasan por esta web.'],
       ['Medición', 'qué páginas se visitan y en qué botones se hace clic, sin datos personales, para saber qué funciona. Usamos Google Analytics y el píxel de Meta, que ponen cookies propias.'],
@@ -27,7 +28,7 @@ const secciones = [
   {
     titulo: 'Dónde se guardan',
     texto: [
-      'En servicios que cumplen normas internacionales de seguridad (SOC 2 o ISO 27001): Vercel (la web), Supabase (la base de datos, con acceso cerrado y cifrado), Resend (envío de mails) y Formspree (formulario de contacto). Algunos de estos servidores están fuera de Argentina.',
+      'En servicios que cumplen normas internacionales de seguridad (SOC 2 o ISO 27001): Vercel (la web), Supabase (la base de datos, con acceso cerrado y cifrado), Resend (envío de mails), Formspree (formulario de contacto) y Anthropic (el asistente del chat). Algunos de estos servidores están fuera de Argentina.',
       'Solo Juan accede al panel donde se ven los datos, con contraseña. No vendemos ni compartimos tus datos con nadie para publicidad.',
     ],
   },
