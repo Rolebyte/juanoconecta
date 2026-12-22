@@ -34,6 +34,10 @@
       "destination": "/api/clic?descarga=plan-2027"
     },
     {
+      "source": "/practica-live-coding",
+      "destination": "/practica-live-coding.html"
+    },
+    {
       "source": "/libreta-del-puntero",
       "destination": "/api/clic?descarga=libreta-del-puntero"
     },
@@ -62,6 +66,10 @@
     "api/update-lead.js": {
       "memory": 256,
       "maxDuration": 10
+    },
+    "api/contacto.js": {
+      "memory": 256,
+      "maxDuration": 30
     },
     "api/admin.js": {
       "memory": 512,
