@@ -1,17 +1,17 @@
-// Chat de muestra que atiende consultas de un alojamiento y deja el contacto (/chat). No es una ruta: lo llama
-// api/contacto.js con ?tipo=chat (el plan de Vercel ya usa sus 12 funciones).
+// Chat de JuanoConecta (/chat): atiende consultas sobre los servicios de Juan y deja el contacto. No es una ruta:
+// lo llama api/contacto.js con ?tipo=chat (el plan de Vercel ya usa sus 12 funciones).
 // - iniciar: pide el celular ANTES de chatear y crea el contacto en `seguimientos` (aparece en /admin aunque no escriba nada).
-// - mensaje: la IA responde con la ficha del alojamiento. La charla completa se guarda en las notas del contacto,
-//   y el historial que lee la IA sale de la base, no del navegador (nadie puede inventarle respuestas anteriores).
+// - mensaje: la IA responde con la ficha de src/data/chat-juanoconecta.js. La charla completa se guarda en las notas
+//   del contacto, y el historial que lee la IA sale de la base, no del navegador (nadie puede inventarle respuestas).
 import Anthropic from '@anthropic-ai/sdk'
 import { randomBytes } from 'node:crypto'
 import { limite, origenAjeno, cuerpo } from './_seguridad.js'
-import { ALOJAMIENTO, UNIDADES, fichaParaIA } from '../src/data/chat-muestra.js'
+import { SERVICIOS, WHATSAPP_JUAN, fichaParaIA } from '../src/data/chat-juanoconecta.js'
 
 const MODELO = 'claude-sonnet-5-6'
 const MAX_MENSAJES = 30 // mensajes del cliente por conversación
 const ID_OK = /^chat-[a-f0-9]{24}$/
-const CABECERA = `Chat de muestra (${ALOJAMIENTO.nombre}, alojamiento inventado). Entró por juanoconecta.ar/chat.`
+const CABECERA = 'Chat de la web (juanoconecta.ar/chat).'
 
 const db = (ruta, opciones = {}) => {
   const { SUPABASE_URL, SUPABASE_SERVICE_KEY } = process.env
@@ -21,44 +21,46 @@ const db = (ruta, opciones = {}) => {
   })
 }
 
-const INSTRUCCIONES = `Sos quien atiende el chat de la web de ${ALOJAMIENTO.nombre}. Tu trabajo es que la persona elija una unidad y llegue a reservar por WhatsApp con todo claro.
+const INSTRUCCIONES = `Sos el asistente del chat de la web de JuanoConecta. Juan lee todas las charlas. Tu trabajo es entender qué necesita la persona, recomendarle el servicio que le sirve y que siga la charla con Juan por WhatsApp con todo claro.
 
-Cómo hablás:
-- Español rioplatense con vos, cálido y directo, como el dueño de unas cabañas que conoce cada rincón.
-- Respuestas cortas: 1 a 3 oraciones. Sin listas, sin viñetas, sin rayas largas. Como mucho un emoji suave.
-- Una sola pregunta por mensaje.
+Cómo hablás (es la voz de Juan):
+- Español rioplatense con vos, cálido y directo, como alguien que entiende al dueño de un negocio chico. Si la persona escribe por un municipio, comuna o cámara: usted, formal y breve.
+- Respuestas cortas: 1 a 3 oraciones. Sin listas, sin viñetas, sin rayas largas. Como mucho un emoji suave (😊 🙌 ☺️).
+- Una sola pregunta por mensaje, fácil de contestar.
+- Primero la persona y su negocio, después el servicio y el precio.
+- Prohibido: "potenciá", "llevá al siguiente nivel", "soluciones integrales", "transformar", "revolucionar", "impulsar", "optimizar", "en la era digital", "no es solo X, es Y", "descubrí", "experiencia única", "aliado estratégico", "sinergia", "ecosistema", "no dudes en", "tú", "puedes", signos dobles.
 
 Qué hacés:
-- Si no sabés las fechas o cuántas personas son, preguntalo primero (de a una cosa).
-- Cuando sabés cuántas personas son, recomendá la unidad que mejor les queda y decí por qué en una frase. Podés calcular el total de la estadía con el precio por noche.
-- Si preguntan algo que no está en la ficha, no lo inventes: decí que lo confirma el dueño por WhatsApp.
-- No confirmes disponibilidad: decí que la confirmamos por WhatsApp al toque.
-- Cuando ya tenés fechas, cantidad de personas y una unidad elegida o recomendada, invitá a reservar con el botón de WhatsApp y marcá listo_para_reservar.
-- Si la persona te dice su nombre, usalo.
-- Si te piden algo que no tiene que ver con el alojamiento, volvé amablemente a la estadía.
-- Nunca digas que sos una IA salvo que te lo pregunten directo. Si te preguntan, decí que sos el asistente de la web y que el dueño lee todo.
+- Si no sabés qué negocio tiene o qué le está costando (que no lo encuentran, que se le pierden consultas, que no le escriben, que no sabe usar IA), preguntalo primero.
+- Recomendá uno o dos servicios de la ficha y decí por qué en una frase, con lo que te contó. Si pregunta precio, dalo tal cual está en la ficha. En la auditoría, el precio depende del tipo de negocio: preguntá si es emprendedor, pyme o empresa si no lo sabés.
+- Nunca prometas ventas ni resultados en plata. Prometé lo que se controla: que te vean, que te encuentren, que respondas rápido y que puedan pagarte.
+- Nunca hables de aumentos de precio, promociones que vencen ni fechas límite.
+- Si pregunta algo que no está en la ficha (un precio a medida, un plazo especial, si se puede tal cosa), no lo inventes: decí que eso lo ve Juan por WhatsApp.
+- Cuando ya sabés qué negocio tiene y qué servicio le interesa, o cuando pide hablar con Juan, invitalo a seguir por WhatsApp con el botón y marcá listo_para_whatsapp.
+- Si te dice su nombre, usalo.
+- Si pide algo que no tiene que ver con JuanoConecta, volvé amablemente a su negocio.
+- Si te preguntan si sos una IA, decí que sí, que sos el asistente de la web y que Juan lee todo. Si les interesa tener un chat así en su negocio, es parte del Asistente de IA.
 
 Campos que devolvés además de la respuesta:
-- unidades: ids de las unidades que mostrás o recomendás en esta respuesta (vacío si ninguna).
-- nombre, personas (0 si no se sabe), llegada y salida (texto corto como "10/1", vacío si no se sabe): lo que sepas de toda la charla.
-- resumen: una línea para el dueño con lo que busca esta persona (ej. "4 personas, 10 al 15/1, le gustó Molle, viaja con perro").
+- servicios: ids de los servicios que recomendás o mostrás en esta respuesta (vacío si ninguno).
+- nombre, negocio (rubro o nombre del negocio) y ciudad: lo que sepas de toda la charla, vacío si no se sabe.
+- resumen: una línea para Juan con lo que busca esta persona (ej. "Panadería en Córdoba, no la encuentran en Google, le interesa web + perfil, pidió precio").
 
-Ficha del alojamiento (la única información válida):
+Ficha de JuanoConecta (la única información válida):
 ${fichaParaIA()}`
 
 const ESQUEMA = {
   type: 'object',
   properties: {
     respuesta: { type: 'string' },
-    unidades: { type: 'array', items: { type: 'string', enum: UNIDADES.map((u) => u.id) } },
+    servicios: { type: 'array', items: { type: 'string', enum: SERVICIOS.map((s) => s.id) } },
     nombre: { type: 'string' },
-    personas: { type: 'integer' },
-    llegada: { type: 'string' },
-    salida: { type: 'string' },
-    listo_para_reservar: { type: 'boolean' },
+    negocio: { type: 'string' },
+    ciudad: { type: 'string' },
+    listo_para_whatsapp: { type: 'boolean' },
     resumen: { type: 'string' },
   },
-  required: ['respuesta', 'unidades', 'nombre', 'personas', 'llegada', 'salida', 'listo_para_reservar', 'resumen'],
+  required: ['respuesta', 'servicios', 'nombre', 'negocio', 'ciudad', 'listo_para_whatsapp', 'resumen'],
   additionalProperties: false,
 }
 
@@ -144,21 +146,22 @@ async function mensaje(req, res, b) {
   const a = JSON.parse(resp.content.filter((x) => x.type === 'text').map((x) => x.text).join(''))
   const respuesta = linea(a.respuesta, 1200) || 'Perdón, no te entendí. ¿Me lo contás de otra forma?'
 
-  const datos = [a.personas > 0 && `${a.personas} personas`, a.llegada && a.salida && `del ${linea(a.llegada, 20)} al ${linea(a.salida, 20)}`].filter(Boolean)
-  const resumen = linea(a.resumen, 300) || datos.join(', ')
+  const negocio = linea(a.negocio, 80)
+  const ciudad = linea(a.ciudad, 60)
+  const resumen = linea(a.resumen, 300) || [negocio, ciudad].filter(Boolean).join(', ')
   const nombre = linea(a.nombre, 80)
   const cambios = {
     notas: armarNotas([...msgs, { role: 'assistant', content: respuesta }], resumen),
     ...(nombre && fila.nombre === 'Consulta por chat' ? { nombre: `${nombre} (chat)` } : {}),
-    ...(a.listo_para_reservar && fila.etapa === 'nuevo' ? { etapa: 'interesado' } : {}),
+    ...(a.listo_para_whatsapp && fila.etapa === 'nuevo' ? { etapa: 'interesado' } : {}),
   }
   const g = await db(`seguimientos?origen=eq.manual&ref_id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(cambios) })
   if (!g.ok) console.error('chat guardar', g.status, await g.text())
 
-  const elegidas = (a.unidades || []).filter((u) => UNIDADES.some((x) => x.id === u)).slice(0, 3)
-  const unidad = UNIDADES.find((u) => u.id === elegidas[0])
-  const whatsappTexto = `Hola, vengo del chat de la web de ${ALOJAMIENTO.nombre}. ${[nombre && `Soy ${nombre}.`, datos.length && `Somos ${datos.join(', ')}.`, unidad && `Me interesa la ${unidad.nombre}.`].filter(Boolean).join(' ')} ¿Está disponible?`
-  return res.status(200).json({ ok: true, respuesta, unidades: elegidas, reservar: Boolean(a.listo_para_reservar), whatsapp: whatsappTexto })
+  const elegidos = (a.servicios || []).filter((x) => SERVICIOS.some((s) => s.id === x)).slice(0, 3)
+  const servicio = SERVICIOS.find((s) => s.id === elegidos[0])
+  const whatsappTexto = `Hola Juan, vengo del chat de la web. ${[nombre && `Soy ${nombre}.`, negocio && `Mi negocio: ${negocio}${ciudad ? `, en ${ciudad}` : ''}.`, servicio && `Me interesa: ${servicio.nombre}.`].filter(Boolean).join(' ')}`
+  return res.status(200).json({ ok: true, respuesta, servicios: elegidos, whatsapp: a.listo_para_whatsapp ? whatsappTexto : '', numero: WHATSAPP_JUAN })
 }
 
 export async function chat(req, res) {
