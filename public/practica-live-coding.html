@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica de live coding</title>
+<meta name="claude:search" content="Simulador para practicar entrevistas técnicas de live coding en JavaScript. Elegís un ejercicio, arrancás el reloj, seguís los pasos de la entrevista, abrís pistas de a una y al final te autoevaluás. Incluye un pedido listo para que Claude haga de entrevistador. Parecido a una sesión de LeetCode con un coach al lado.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef0f3);--soft:light-dark(#f2f3f5,#1a1e26);--mut:light-dark(#555,#a4abb6);--line:light-dark(#d9dce1,#2b313c);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;margin:0 0 8px}
+h2{font-size:24px;line-height:1.15;font-weight:800;margin:0 0 12px}
+h3{font-size:18px;margin:0 0 6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:32px 0 20px}
+header p{max-width:62ch;color:var(--mut);margin:0}
+button{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+select{font:16px Figtree,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.board{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;padding-bottom:28px}
+@media(max-width:860px){.board{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--soft);border-radius:18px;padding:22px}
+.prob .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--bg)}
+.tag.f{color:#fff;background:var(--green)}.tag.m{color:#111;background:var(--amber)}.tag.d{color:#fff;background:var(--red)}
+.prob pre{background:var(--bg);padding:12px;border-radius:10px;margin:10px 0}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.pick select{flex:1 1 220px}
+.clock{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.time{font:800 clamp(56px,9vw,88px)/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.time.late{color:var(--red)}
+.bar{height:10px;border-radius:99px;background:var(--line);margin:14px 0 18px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .5s}
+.metro{list-style:none;margin:0;padding:0;position:relative}
+.metro:before{content:"";position:absolute;left:15px;top:12px;bottom:12px;width:8px;border-radius:8px;background:var(--blue)}
+.metro li{position:relative;padding:8px 0 12px 48px;cursor:pointer}
+.metro li:before{content:"";position:absolute;left:7px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:6px solid var(--blue)}
+.metro li.ok:before{background:var(--green);border-color:var(--green)}
+.metro li.now:before{border-color:var(--amber)}
+.metro b{display:block}.metro span{color:var(--mut);font-size:15px}
+.hints button{margin:4px 8px 4px 0}
+.hint{background:var(--bg);border-left:6px solid var(--amber);padding:10px 14px;border-radius:8px;margin:10px 0}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:180px;font:15px/1.5 "JetBrains Mono",monospace;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+section.band{padding:36px 0;border-top:1px solid var(--line)}
+.rub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.rub label{display:flex;gap:10px;align-items:flex-start;background:var(--soft);padding:14px;border-radius:12px;cursor:pointer}
+.rub input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--green)}
+.score{font:800 40px Figtree;color:var(--green)}
+.prompt{background:var(--blue);color:#fff;border-radius:18px;padding:22px}
+.prompt pre{background:rgba(0,0,0,.25);color:#fff;padding:14px;border-radius:10px;white-space:pre-wrap;margin:12px 0}
+.prompt button{border-color:#fff;background:#fff;color:var(--blue)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.tips div{border-top:8px solid var(--c);padding-top:10px}
+footer{padding:24px 0 40px;color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Práctica de live coding</h1>
+<p>Elegí un ejercicio, largá el reloj y resolvelo en tu editor como si te estuvieran mirando: hablando en voz alta y siguiendo la línea de pasos. Las pistas se abren de a una. Al final, autoevaluate.</p>
+</header>
+
+<div class="board">
+<div class="card prob">
+<div class="pick">
+<select id="sel" aria-label="Elegir ejercicio"></select>
+<button id="rnd">Uno al azar</button>
+</div>
+<div id="pbody"></div>
+<div class="hints" id="hints"></div>
+<details id="sol"><summary>Ver una solución (cuando termines)</summary><pre id="solcode"></pre><p id="solnote"></p></details>
+<details><summary>Borrador (se guarda en este navegador)</summary><textarea id="draft" placeholder="// Pensá acá antes de codear: entradas, salidas, casos borde…"></textarea></details>
+</div>
+
+<div class="card">
+<div class="clock">
+<div class="time" id="time">30:00</div>
+<div>
+<select id="mins" aria-label="Duración">
+<option value="20">20 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option>
+</select>
+</div>
+</div>
+<div class="bar"><i id="prog"></i></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+<button class="pri" id="go">Empezar</button><button id="reset">Reiniciar</button>
+</div>
+<h3>La línea de la entrevista</h3>
+<p style="color:var(--mut);margin:0 0 10px;font-size:15px">Tocá cada parada cuando la cumplas.</p>
+<ul class="metro" id="metro"></ul>
+</div>
+</div>
+</div>
+
+<section class="band">
+<div class="wrap">
+<h2>¿Cómo te fue?</h2>
+<p style="color:var(--mut);margin-top:0">Lo que miran los entrevistadores, más allá de si llegaste al resultado.</p>
+<div class="rub" id="rub"></div>
+<p>Puntaje: <span class="score" id="score">0/8</span></p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<div class="prompt">
+<h2>Practicá con Claude de entrevistador</h2>
+<p style="margin:0">Pegá esto en <a href="https://claude.ai" style="color:#fff">claude.ai</a>. Te da un ejercicio, te repregunta como en una entrevista real y al final te dice qué mejorar.</p>
+<pre id="ptext">Quiero practicar una entrevista técnica de live coding en JavaScript para un puesto de desarrollador/a [junior / semi senior / senior] [frontend / backend / full stack].
+
+Hacé de entrevistador/a técnico/a:
+1. Dame UN ejercicio de dificultad [fácil / media] como en una entrevista real. No me des la solución.
+2. Esperá a que yo haga preguntas para aclarar el problema y respondelas como lo haría un entrevistador.
+3. Voy a ir escribiendo mi razonamiento y mi código. Interrumpime de vez en cuando con preguntas como: "¿por qué elegiste eso?", "¿qué pasa si el array está vacío?", "¿cuál es la complejidad?".
+4. Si me trabo más de dos mensajes, dame una pista chica, no la respuesta.
+5. Cuando diga "terminé", dame una devolución honesta con puntaje del 1 al 5 en: entender el problema, comunicación, calidad del código, casos borde y pruebas, complejidad. Decime las 3 cosas concretas que más me conviene mejorar.
+
+Hablame en español rioplatense y con buena onda, pero exigente.</pre>
+<button id="copy">Copiar pedido</button> <span id="copied" aria-live="polite"></span>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Lo que más suma el día de la entrevista</h2>
+<div class="tips" id="tips"></div>
+</div>
+</section>
+
+<footer class="wrap">Los ejercicios son clásicos de entrevistas. Resolvelos sin mirar la solución y con el reloj corriendo: la presión es parte de la práctica.<br>Hecho por <a href="https://juanoconecta.ar" style="color:inherit;font-weight:600">JuanoConecta</a>.</footer>
+
+<script>
+{
+const P=[
+{t:"Dos números que suman",d:"f",k:"Arrays, hash",x:"Dado un array de enteros <code>nums</code> y un número <code>target</code>, devolvé los índices de los dos números que suman <code>target</code>. Hay una sola solución y no podés usar el mismo elemento dos veces.",e:"twoSum([2, 7, 11, 15], 9) // [0, 1]\ntwoSum([3, 2, 4], 6)      // [1, 2]",h:["Probá primero la versión con dos bucles. ¿Qué complejidad tiene?","Para cada número, ¿qué número necesitarías encontrar?","Un Map de valor → índice te deja buscar ese complemento en O(1)."],s:"function twoSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(nums[i], i);\n  }\n  return null;\n}",n:"O(n) tiempo, O(n) memoria."},
+{t:"Palíndromo",d:"f",k:"Strings, dos punteros",x:"Escribí <code>isPalindrome(s)</code> que diga si un texto se lee igual al derecho y al revés, ignorando mayúsculas, espacios y signos.",e:"isPalindrome('Anita lava la tina') // true\nisPalindrome('Hola')               // false",h:["Preguntá: ¿cuentan los acentos? ¿y los números?","Primero limpiá el texto: minúsculas y solo letras y números.","Dos punteros, uno al principio y otro al final, que se acercan."],s:"function isPalindrome(s) {\n  const c = s.toLowerCase().normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .replace(/[^a-z0-9]/g, '');\n  let i = 0, j = c.length - 1;\n  while (i < j) if (c[i++] !== c[j--]) return false;\n  return true;\n}",n:"O(n). Mencionar normalize para acentos suma puntos."},
+{t:"FizzBuzz con vueltas",d:"f",k:"Bucles, condicionales",x:"Devolvé un array del 1 a <code>n</code>: los múltiplos de 3 son <code>'Fizz'</code>, de 5 <code>'Buzz'</code>, de ambos <code>'FizzBuzz'</code>. Después, el entrevistador pide que las reglas sean configurables (por ejemplo sumar 7 → 'Bazz').",e:"fizzBuzz(5) // [1, 2, 'Fizz', 4, 'Buzz']",h:["Resolvé la versión simple primero, en voz alta.","Para la segunda parte, pensá las reglas como datos: [[3,'Fizz'],[5,'Buzz']].","Concatená las palabras de todas las reglas que se cumplen; si no hay ninguna, va el número."],s:"function fizzBuzz(n, rules = [[3, 'Fizz'], [5, 'Buzz']]) {\n  const out = [];\n  for (let i = 1; i <= n; i++) {\n    const w = rules.filter(([d]) => i % d === 0).map(([, s]) => s).join('');\n    out.push(w || i);\n  }\n  return out;\n}",n:"Lo que miran acá es cómo adaptás el código cuando cambia el pedido."},
+{t:"Paréntesis balanceados",d:"f",k:"Pila",x:"Dado un string con <code>()[]{}</code>, decí si todos se abren y cierran en el orden correcto.",e:"isValid('([]{})') // true\nisValid('([)]')   // false",h:["¿Qué estructura recuerda el último que se abrió?","Una pila: apilás al abrir y, al cerrar, el tope tiene que coincidir.","Al final la pila tiene que quedar vacía."],s:"function isValid(s) {\n  const pair = { ')': '(', ']': '[', '}': '{' };\n  const st = [];\n  for (const ch of s) {\n    if ('([{'.includes(ch)) st.push(ch);\n    else if (pair[ch]) { if (st.pop() !== pair[ch]) return false; }\n  }\n  return st.length === 0;\n}",n:"O(n) tiempo y memoria."},
+{t:"Anagramas agrupados",d:"m",k:"Hash, strings",x:"Dado un array de palabras, agrupá las que son anagramas entre sí.",e:"groupAnagrams(['amor','roma','mora','sol','los'])\n// [['amor','roma','mora'], ['sol','los']]",h:["¿Qué tienen en común dos anagramas que puedas usar como clave?","Ordenar las letras da la misma clave para todos los anagramas.","Map de clave → lista de palabras. Para mejorar: contar letras en vez de ordenar."],s:"function groupAnagrams(words) {\n  const m = new Map();\n  for (const w of words) {\n    const key = [...w].sort().join('');\n    if (!m.has(key)) m.set(key, []);\n    m.get(key).push(w);\n  }\n  return [...m.values()];\n}",n:"O(n · k log k), con k el largo de la palabra."},
+{t:"Debounce",d:"m",k:"Closures, timers (frontend)",x:"Implementá <code>debounce(fn, ms)</code>: devuelve una función que solo ejecuta <code>fn</code> cuando pasaron <code>ms</code> milisegundos sin que la vuelvan a llamar. Muy pedido en entrevistas de frontend.",e:"const save = debounce(() => console.log('guardado'), 300);\nsave(); save(); save(); // un solo 'guardado' a los 300 ms",h:["Necesitás recordar un timer entre llamadas: ¿qué te da eso en JS?","Cada llamada cancela el timer anterior con clearTimeout y crea uno nuevo.","Pasá los argumentos y el this de la última llamada."],s:"function debounce(fn, ms) {\n  let t;\n  return function (...args) {\n    clearTimeout(t);\n    t = setTimeout(() => fn.apply(this, args), ms);\n  };\n}",n:"Repregunta típica: ¿cómo harías throttle? ¿y una opción para ejecutar al principio?"},
+{t:"Subcadena más larga sin repetir",d:"m",k:"Ventana deslizante",x:"Devolvé el largo de la subcadena más larga sin caracteres repetidos.",e:"longest('abcabcbb') // 3 ('abc')\nlongest('bbbbb')    // 1",h:["La fuerza bruta mira todas las subcadenas: O(n³). Decilo y seguí.","Ventana con dos punteros: avanzás la derecha y, si se repite, movés la izquierda.","Guardá la última posición de cada letra para saltar directo."],s:"function longest(s) {\n  const last = new Map();\n  let best = 0, start = 0;\n  for (let i = 0; i < s.length; i++) {\n    if (last.has(s[i]) && last.get(s[i]) >= start) start = last.get(s[i]) + 1;\n    last.set(s[i], i);\n    best = Math.max(best, i - start + 1);\n  }\n  return best;\n}",n:"O(n)."},
+{t:"Aplanar un array",d:"m",k:"Recursión",x:"Implementá <code>flatten(arr)</code> sin usar <code>.flat()</code>. Extra: con un parámetro de profundidad.",e:"flatten([1, [2, [3, [4]]], 5]) // [1, 2, 3, 4, 5]",h:["¿Cómo sabés si un elemento es un array?","Recursión: si es array, aplanalo y sumá sus elementos; si no, agregalo.","Para la profundidad, pasá depth - 1 en cada llamada y cortá en 0."],s:"function flatten(arr, depth = Infinity) {\n  const out = [];\n  for (const x of arr) {\n    if (Array.isArray(x) && depth > 0) out.push(...flatten(x, depth - 1));\n    else out.push(x);\n  }\n  return out;\n}",n:"Repregunta: ¿y sin recursión? Con una pila."},
+{t:"Promise.all casero",d:"d",k:"Promesas, async",x:"Implementá <code>promiseAll(list)</code> que se comporte como <code>Promise.all</code>: resuelve con todos los resultados en orden o rechaza con el primer error.",e:"promiseAll([Promise.resolve(1), 2, fetchAlgo()])\n  .then(r => console.log(r))",h:["Devolvé una new Promise y llevá un contador de cuántas terminaron.","Guardá cada resultado en su índice, no con push, para respetar el orden.","Ojo con valores que no son promesas y con la lista vacía: Promise.resolve los envuelve."],s:"function promiseAll(list) {\n  return new Promise((resolve, reject) => {\n    const out = []; let done = 0;\n    if (list.length === 0) return resolve(out);\n    list.forEach((p, i) => {\n      Promise.resolve(p).then(v => {\n        out[i] = v;\n        if (++done === list.length) resolve(out);\n      }, reject);\n    });\n  });\n}",n:"Lo que miran: orden, caso vacío y no rechazar dos veces."},
+{t:"Caché LRU",d:"d",k:"Diseño, Map",x:"Diseñá una clase <code>LRUCache(capacidad)</code> con <code>get(key)</code> y <code>put(key, value)</code> en O(1). Al pasarse de capacidad, se borra el usado hace más tiempo.",e:"const c = new LRUCache(2);\nc.put('a', 1); c.put('b', 2); c.get('a');\nc.put('c', 3); // se va 'b'\nc.get('b') // -1",h:["Preguntá qué devolver si la clave no está (acá -1).","En JS un Map recuerda el orden de inserción.","Al usar una clave, borrala y volvé a insertarla: queda al final. La más vieja es map.keys().next().value."],s:"class LRUCache {\n  constructor(cap) { this.cap = cap; this.m = new Map(); }\n  get(k) {\n    if (!this.m.has(k)) return -1;\n    const v = this.m.get(k);\n    this.m.delete(k); this.m.set(k, v);\n    return v;\n  }\n  put(k, v) {\n    this.m.delete(k); this.m.set(k, v);\n    if (this.m.size > this.cap) this.m.delete(this.m.keys().next().value);\n  }\n}",n:"Si piden hacerlo sin Map ordenado: lista doblemente enlazada + hash."}
+];
+const S=[["Leé y repetí el problema","Contalo con tus palabras para confirmar que entendiste."],["Hacé preguntas","Entradas, tamaños, casos raros: vacío, negativos, repetidos."],["Armá un ejemplo a mano","Caminá un caso chico antes de escribir código."],["Contá la idea simple","La fuerza bruta en voz alta, con su complejidad."],["Mejorala","¿Qué estructura de datos te ahorra trabajo?"],["Codeá hablando","Nombres claros, funciones chicas, contando qué hacés."],["Probalo","Recorré tus ejemplos y los casos borde a mano."],["Cerrá con la complejidad","Tiempo, memoria y qué mejorarías con más tiempo."]];
+const R=["Repetí el problema antes de codear","Hice al menos dos preguntas","Probé un ejemplo a mano","Hablé en voz alta casi todo el tiempo","Dije la solución simple antes de optimizar","El código se entiende sin explicarlo","Revisé casos borde al final","Dije la complejidad de tiempo y memoria"];
+const T=[["var(--red)","Hablá aunque te trabes","El silencio largo es lo que peor cae. Decí qué estás pensando, aunque sea \"estoy dudando entre esto y esto\"."],["var(--blue)","Lo simple primero","Una solución que anda vale más que una brillante a medias. Después la mejorás."],["var(--amber)","Preguntar no resta","Aclarar dudas al principio muestra criterio, no falta de conocimiento."],["var(--green)","Probá el entorno antes","Cámara, micrófono, editor compartido y una conexión estable, cinco minutos antes."]];
+const $=i=>document.getElementById(i);
+const dl={f:"Fácil",m:"Media",d:"Difícil"};
+const store={get(k,d){try{const v=localStorage.getItem('lc-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lc-'+k,JSON.stringify(v))}catch(e){}}};
+let cur=store.get('cur',0),shown=0,steps=new Set(),ticks=new Set(store.get('rub',[]));
+$('sel').innerHTML=P.map((p,i)=>`<option value="${i}">${i+1}. ${p.t} · ${dl[p.d]}</option>`).join('');
+function show(i){cur=i;shown=0;store.set('cur',i);$('sel').value=i;const p=P[i];
+$('pbody').innerHTML=`<div class="meta"><span class="tag ${p.d}">${dl[p.d]}</span><span class="tag">${p.k}</span></div><h2>${p.t}</h2><p>${p.x}</p><pre>${p.e.replace(/</g,'&lt;')}</pre>`;
+$('solcode').textContent=p.s;$('solnote').textContent=p.n;$('sol').open=false;
+$('draft').value=store.get('draft-'+i,'');hints();}
+function hints(){const p=P[cur];$('hints').innerHTML=p.h.slice(0,shown).map((h,k)=>`<div class="hint"><b>Pista ${k+1}.</b> ${h}</div>`).join('')+(shown<p.h.length?`<button id="hb">Pedir pista ${shown+1} de ${p.h.length}</button>`:'');const b=$('hb');if(b)b.onclick=()=>{shown++;hints()}}
+$('sel').onchange=e=>show(+e.target.value);
+$('rnd').onclick=()=>{let n;do n=Math.floor(Math.random()*P.length);while(n===cur&&P.length>1);show(n)};
+$('draft').oninput=e=>store.set('draft-'+cur,e.target.value);
+function metro(){$('metro').innerHTML=S.map((s,i)=>`<li class="${steps.has(i)?'ok':''}${!steps.has(i)&&i===[...Array(S.length).keys()].find(k=>!steps.has(k))?' now':''}" data-i="${i}" tabindex="0" role="checkbox" aria-checked="${steps.has(i)}"><b>${s[0]}</b><span>${s[1]}</span></li>`).join('')}
+$('metro').onclick=e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;steps.has(i)?steps.delete(i):steps.add(i);metro()};
+$('metro').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.target.click()}};
+let total=1800,left=1800,timer=null;
+const fmt=s=>{const a=Math.abs(s);return (s<0?'-':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0')};
+function paint(){$('time').textContent=fmt(left);$('time').classList.toggle('late',left<0);$('prog').style.width=Math.min(100,(1-left/total)*100)+'%'}
+$('go').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('go').textContent='Seguir'}else{timer=setInterval(()=>{left--;paint()},1000);$('go').textContent='Pausa'}};
+$('reset').onclick=()=>{clearInterval(timer);timer=null;total=left=$('mins').value*60;steps.clear();metro();paint();$('go').textContent='Empezar'};
+$('mins').onchange=()=>{if(!timer){total=left=$('mins').value*60;paint()}};
+function rub(){$('rub').innerHTML=R.map((r,i)=>`<label><input type="checkbox" id="r${i}" ${ticks.has(i)?'checked':''}><span>${r}</span></label>`).join('');score()}
+function score(){$('score').textContent=ticks.size+'/'+R.length}
+$('rub').onchange=e=>{const i=+e.target.id.slice(1);e.target.checked?ticks.add(i):ticks.delete(i);store.set('rub',[...ticks]);score()};
+$('tips').innerHTML=T.map(t=>`<div style="--c:${t[0]}"><h3>${t[1]}</h3><p style="margin:0">${t[2]}</p></div>`).join('');
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('ptext').textContent);$('copied').textContent='Copiado'}catch(e){$('copied').textContent='Seleccioná el texto y copialo a mano'}};
+show(Math.min(cur,P.length-1));metro();rub();paint();
+}
+</script>
+</body>
+</html>

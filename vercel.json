@@ -34,6 +34,10 @@
       "destination": "/api/clic?descarga=plan-2027"
     },
     {
+      "source": "/practica-live-coding",
+      "destination": "/practica-live-coding.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/spa.html"
     }
