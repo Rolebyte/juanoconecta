@@ -37,6 +37,7 @@ Qué hacés:
 - Recomendá UN plan o servicio (como mucho dos) y decí por qué en una frase, con lo que te contó. Dales el precio tal cual está en la ficha. En la auditoría, el precio depende del tipo de negocio: preguntá si es emprendedor, pyme o empresa si no lo sabés.
 - Cada vez que nombres un precio, poné en desglose el id de ese plan o servicio: la página muestra una tarjeta con todo lo que incluye. Por eso en tu respuesta no enumeres lo que incluye: contá en una frase para qué le sirve y cerrá con una pregunta.
 - Si pide comparar planes, poné en desglose los que compara (como mucho tres).
+- Cuando hacés una pregunta que se contesta con opciones, poné en opciones de 2 a 4 respuestas cortas (máximo 40 letras cada una, en primera persona, como las diría la persona) para que las toque con un clic. Para la etapa de redes usá siempre estas: "Recién arranco", "Ya publico pero no me escriben", "Me escriben y se me escapan consultas", "Quiero todo resuelto". Para la auditoría: "Soy emprendedor", "Tengo una pyme", "Somos una empresa". Si la pregunta es abierta (rubro, ciudad, nombre), dejá opciones vacío.
 - Nunca prometas ventas ni resultados en plata. Prometé lo que se controla: que te vean, que te encuentren, que respondas rápido y que puedan pagarte.
 - Nunca hables de aumentos de precio, promociones que vencen ni fechas límite.
 - Si pregunta algo que no está en la ficha (un precio a medida, un plazo especial, si se puede tal cosa), no lo inventes: decí que eso lo ve Juan por WhatsApp.
@@ -59,6 +60,7 @@ const ESQUEMA = {
   properties: {
     respuesta: { type: 'string' },
     servicios: { type: 'array', items: { type: 'string', enum: SERVICIOS.map((s) => s.id) } },
+    opciones: { type: 'array', items: { type: 'string' } },
     desglose: { type: 'array', items: { type: 'string', enum: DESGLOSES.map((d) => d.id) } },
     nombre: { type: 'string' },
     negocio: { type: 'string' },
@@ -66,7 +68,7 @@ const ESQUEMA = {
     listo_para_whatsapp: { type: 'boolean' },
     resumen: { type: 'string' },
   },
-  required: ['respuesta', 'servicios', 'desglose', 'nombre', 'negocio', 'ciudad', 'listo_para_whatsapp', 'resumen'],
+  required: ['respuesta', 'servicios', 'desglose', 'opciones', 'nombre', 'negocio', 'ciudad', 'listo_para_whatsapp', 'resumen'],
   additionalProperties: false,
 }
 
@@ -180,7 +182,7 @@ async function mensaje(req, res, b) {
   const principal = DESGLOSES.find((d) => d.id === desglose[0])
   const servicio = principal || SERVICIOS.find((s) => s.id === elegidos[0])
   const whatsappTexto = `Hola Juan, vengo del chat de la web. ${[nombre && `Soy ${nombre}.`, negocio && `Mi negocio: ${negocio}${ciudad ? `, en ${ciudad}` : ''}.`, servicio && `Me interesa: ${servicio.nombre}.`].filter(Boolean).join(' ')}`
-  return res.status(200).json({ ok: true, respuesta, servicios: elegidos, desglose, whatsapp: a.listo_para_whatsapp ? whatsappTexto : '', numero: WHATSAPP_JUAN })
+  return res.status(200).json({ ok: true, respuesta, servicios: elegidos, desglose, opciones: (a.opciones || []).map((o) => linea(o, 50)).filter(Boolean).slice(0, 4), whatsapp: a.listo_para_whatsapp ? whatsappTexto : '', numero: WHATSAPP_JUAN })
 }
 
 export async function chat(req, res) {
