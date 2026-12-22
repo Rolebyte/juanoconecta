@@ -1,8 +1,10 @@
 // Formulario de contacto del inicio (#contacto). Guarda la consulta en `seguimientos`
 // (origen 'manual' con ref_id 'web-...': la base solo acepta ciertos orígenes y 'contacto' no está), así aparece en el panel /admin → Seguimientos y en Hoy, y le avisa a Juan por mail.
+// Con ?tipo=chat atiende el chat de muestra (/chat, ver _chat.js).
 // Con ?tipo=adviento atiende los cupos del calendario de Adviento (ver adviento() más abajo).
 import { limite, origenAjeno, cuerpo } from './_seguridad.js'
 import { PUERTAS, conCupo, seReclama, reclamoAbierto } from '../src/data/adviento.js'
+import { chat } from './_chat.js'
 
 const texto = (v, max) => String(v ?? '').trim().slice(0, max)
 const html = (s) => String(s ?? '-').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
@@ -104,6 +106,7 @@ async function avisar(asunto, cuerpoHtml, replyTo) {
 }
 
 export default async function handler(req, res) {
+  if (req.query?.tipo === 'chat') return chat(req, res) // chat de muestra de /chat (ver _chat.js)
   if (req.query?.tipo === 'adviento') {
     try { return await adviento(req, res) } catch (e) {
       console.error('adviento', e?.message)
