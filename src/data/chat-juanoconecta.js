@@ -34,7 +34,7 @@ export const SERVICIOS = [
   {
     id: 'redes', pagina: '/redes-sociales-para-negocios-rafaela#precios-redes', nombre: 'Gestión de redes', precio: `Desde ${PLANES_REDES[0].precio}/mes`, icono: 'redes', color: '#8FB3FF',
     resumen: 'Planes con una meta clara cada mes: que te vean, que te escriban o que respondas y cobres.',
-    detalles: PLANES_REDES.map((p) => `${p.nombre} (${p.objetivo}): ${p.precio} por mes. ${p.descripcion}`),
+    detalles: PLANES_REDES.map((p) => `${p.nombre} (${p.objetivo}): ${p.precio} por mes. ${p.descripcion} Incluye: ${p.features.join(', ')}`),
   },
   {
     id: 'auditoria', pagina: '/tienda', nombre: 'Auditoría IA de tu perfil', precio: `Desde ${auditoria.tarifas[0].ars}`, icono: 'lupa', color: '#EAB308',
@@ -48,6 +48,22 @@ export const SERVICIOS = [
   },
 ]
 
+const slug = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-')
+
+// Desgloses: lo que incluye cada precio. La IA elige cuáles mostrar y la página los dibuja con estos datos
+// (la IA no escribe la lista, así no inventa nada). Cada plan de redes es un desglose propio.
+export const DESGLOSES = [
+  ...PLANES_REDES.map((p) => ({
+    id: `redes-${slug(p.nombre)}`, servicio: 'redes', color: p.color,
+    nombre: `Plan ${p.nombre}`, objetivo: p.objetivo, precio: `${p.precio} por mes`, para: p.descripcion,
+    incluye: p.features, metas: p.metas.map(([k, v]) => `${k}: ${v}`),
+    nota: 'La pauta de Meta Ads se paga aparte.',
+  })),
+  ...SERVICIOS.filter((s) => s.id !== 'redes').map((s) => ({
+    id: s.id, servicio: s.id, color: s.color, nombre: s.nombre, precio: s.precio, para: s.resumen, incluye: s.detalles,
+  })),
+]
+
 // Ficha que lee la IA. Lo que no esté acá, la IA no lo inventa: lo pasa a WhatsApp con Juan.
 export function fichaParaIA() {
   const servicios = SERVICIOS.map((s) => `- ${s.nombre} (id "${s.id}"), ${s.precio}. ${s.resumen}\n  ${s.detalles.map((d) => d.replace(/\.+$/, '')).join('. ')}.`).join('\n')
@@ -55,6 +71,8 @@ export function fichaParaIA() {
 
 Servicios:
 ${servicios}
+
+Desgloses que podés mostrar (ids): ${DESGLOSES.map((d) => `"${d.id}" = ${d.nombre}`).join(', ')}.
 
 Además:
 - Diseño y marca (logo, manual de marca, piezas para redes, presentaciones): se cotiza a medida.

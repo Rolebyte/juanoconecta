@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { SERVICIOS, WHATSAPP_JUAN } from '../data/chat-juanoconecta'
+import { SERVICIOS, DESGLOSES, WHATSAPP_JUAN } from '../data/chat-juanoconecta'
 import { pixel } from '../pixel'
 
 // Chat de JuanoConecta (juanoconecta.ar/chat): responde sobre los servicios de Juan con IA y lo pasa a WhatsApp.
@@ -46,6 +46,42 @@ function Boton({ s, onAbrir }) {
       </span>
       <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0 text-[#EAF0FF]/35" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
     </button>
+  )
+}
+
+// Desglose de un precio: lo que incluye, dibujado con los datos de la web (la IA solo elige cuál mostrar).
+function Desglose({ d, onElegir }) {
+  return (
+    <div className="rounded-2xl bg-[#121A30] border overflow-hidden" style={{ borderColor: `${d.color}55` }}>
+      <div className="px-4 pt-3.5 pb-3" style={{ background: `linear-gradient(135deg, ${d.color}1F, transparent 70%)` }}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="font-bold text-[#EAF0FF] text-[15.5px] leading-tight">{d.nombre}</p>
+            {d.objetivo && <p className="text-[12px] font-semibold mt-0.5" style={{ color: d.color }}>Objetivo: {d.objetivo}</p>}
+          </div>
+          <p className="text-right font-bold text-[#EAF0FF] text-[15px] leading-tight shrink-0">{d.precio}</p>
+        </div>
+        {d.para && <p className="text-[13px] text-[#EAF0FF]/65 mt-1.5 leading-snug">{d.para}</p>}
+      </div>
+      <div className="px-4 pb-3.5">
+        <p className="text-[11px] uppercase tracking-wider text-[#EAF0FF]/40 font-semibold mt-1 mb-1.5">Incluye</p>
+        <ul className="space-y-1.5 text-[13.5px] text-[#EAF0FF]/85">
+          {d.incluye.map((x) => <li key={x} className="flex gap-2 leading-snug"><span style={{ color: d.color }}>✓</span><span>{x}</span></li>)}
+        </ul>
+        {d.metas?.length > 0 && (
+          <>
+            <p className="text-[11px] uppercase tracking-wider text-[#EAF0FF]/40 font-semibold mt-3 mb-1.5">Meta del mes</p>
+            <div className="flex flex-wrap gap-1.5">
+              {d.metas.map((x) => <span key={x} className="text-[12px] rounded-full bg-white/5 border border-white/10 px-2.5 py-1 text-[#EAF0FF]/80">{x}</span>)}
+            </div>
+          </>
+        )}
+        {d.nota && <p className="text-[12px] text-[#EAF0FF]/45 mt-2.5">{d.nota}</p>}
+        <button type="button" onClick={() => onElegir(d)} className="mt-3 w-full rounded-full border font-semibold text-[13.5px] py-2.5 hover:bg-white/5 transition" style={{ borderColor: `${d.color}88`, color: d.color }}>
+          Me interesa este
+        </button>
+      </div>
+    </div>
   )
 }
 
@@ -155,7 +191,13 @@ export default function ChatJuanoConecta() {
 
   useEffect(() => { try { const g = sessionStorage.getItem(STORAGE); if (g) setId(g) } catch {} }, [])
   // Al abrir no baja: así se lee el saludo y la botonera desde arriba.
-  useEffect(() => { if (msgs.length > 1 || pensando) fin.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [msgs, pensando])
+  // Si llega una respuesta, la deja arriba para leerla desde el principio (las tarjetas pueden ser largas).
+  useEffect(() => {
+    if (msgs.length < 2 && !pensando) return
+    const ult = msgs[msgs.length - 1]
+    const el = !pensando && ult.de === 'ia' ? document.getElementById(`msg-${msgs.length - 1}`) : fin.current
+    el?.scrollIntoView({ behavior: 'smooth', block: el === fin.current ? 'end' : 'start' })
+  }, [msgs, pensando])
 
   function mandar(t) {
     const limpio = String(t || '').trim()
@@ -171,7 +213,7 @@ export default function ChatJuanoConecta() {
     try {
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'mensaje', id: chatId, texto: limpio }) })
       const d = await r.json().catch(() => ({}))
-      if (r.ok && d.respuesta) setMsgs((m) => [...m, { de: 'ia', texto: d.respuesta, servicios: d.servicios, whatsapp: d.whatsapp }])
+      if (r.ok && d.respuesta) setMsgs((m) => [...m, { de: 'ia', texto: d.respuesta, servicios: d.servicios, desglose: d.desglose, whatsapp: d.whatsapp }])
       else {
         if (r.status === 404) { try { sessionStorage.removeItem(STORAGE) } catch {} setId(null) }
         setMsgs((m) => [...m, { de: 'error', texto: d.error || 'Se cortó la conexión. Probá de nuevo.', reintentar: r.status >= 500 ? limpio : null }])
@@ -219,7 +261,7 @@ export default function ChatJuanoConecta() {
 
         <main className="relative flex-1 overflow-y-auto overscroll-contain px-3 py-4 space-y-4" aria-live="polite">
           {msgs.map((m, i) => (
-            <div key={i} className="animate-[entrar_.25s_ease-out]">
+            <div key={i} id={`msg-${i}`} className="animate-[entrar_.25s_ease-out] scroll-mt-3">
               {m.de === 'error' ? (
                 <div className="flex justify-center">
                   <p className="text-xs bg-[#3A1D24] text-[#FFB4AB] rounded-full px-3 py-1.5">
@@ -241,6 +283,11 @@ export default function ChatJuanoConecta() {
                         {SUGERENCIAS.map((t) => (
                           <button key={t} type="button" onClick={() => mandar(t)} className="rounded-full border border-[#3D7BFF]/45 hover:border-[#3D7BFF] hover:bg-[#3D7BFF]/10 text-[#8FB3FF] bg-[#0F1629] text-[13px] px-3 py-1.5 transition">{t}</button>
                         ))}
+                      </div>
+                    )}
+                    {m.desglose?.length > 0 && (
+                      <div className="mt-2 grid gap-2 max-w-[94%]">
+                        {m.desglose.map((x) => DESGLOSES.find((d) => d.id === x)).filter(Boolean).map((d) => <Desglose key={d.id} d={d} onElegir={(d) => mandar(`Me interesa: ${d.nombre}`)} />)}
                       </div>
                     )}
                     {m.servicios?.length > 0 && (

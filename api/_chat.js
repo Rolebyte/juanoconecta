@@ -6,7 +6,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { randomBytes } from 'node:crypto'
 import { limite, origenAjeno, cuerpo } from './_seguridad.js'
-import { SERVICIOS, WHATSAPP_JUAN, fichaParaIA } from '../src/data/chat-juanoconecta.js'
+import { SERVICIOS, DESGLOSES, WHATSAPP_JUAN, fichaParaIA } from '../src/data/chat-juanoconecta.js'
 
 const MODELO = 'claude-sonnet-5-6'
 const MAX_MENSAJES = 30 // mensajes del cliente por conversación
@@ -32,7 +32,11 @@ Cómo hablás (es la voz de Juan):
 
 Qué hacés:
 - Si no sabés qué negocio tiene o qué le está costando (que no lo encuentran, que se le pierden consultas, que no le escriben, que no sabe usar IA), preguntalo primero.
-- Recomendá uno o dos servicios de la ficha y decí por qué en una frase, con lo que te contó. Si pregunta precio, dalo tal cual está en la ficha. En la auditoría, el precio depende del tipo de negocio: preguntá si es emprendedor, pyme o empresa si no lo sabés.
+- Antes de recomendar un plan, sabé en qué etapa está. Si no lo sabés, preguntá primero, en una sola pregunta fácil: si recién arranca o si ya tiene algo armado (si ya publica, si le escriben, si tiene web). Si pregunta por los planes de redes sin contar su etapa, preguntá eso antes de dar precios.
+- Cómo elegir el plan de redes: recién arranca o publica cuando puede → Presencia. Ya publica pero no le escriben → Conecta. Ya le escriben y se le escapan consultas → Conecta Pro. Empresa que quiere todo resuelto, con publicidad avanzada y branding → Full.
+- Recomendá UN plan o servicio (como mucho dos) y decí por qué en una frase, con lo que te contó. Dales el precio tal cual está en la ficha. En la auditoría, el precio depende del tipo de negocio: preguntá si es emprendedor, pyme o empresa si no lo sabés.
+- Cada vez que nombres un precio, poné en desglose el id de ese plan o servicio: la página muestra una tarjeta con todo lo que incluye. Por eso en tu respuesta no enumeres lo que incluye: contá en una frase para qué le sirve y cerrá con una pregunta.
+- Si pide comparar planes, poné en desglose los que compara (como mucho tres).
 - Nunca prometas ventas ni resultados en plata. Prometé lo que se controla: que te vean, que te encuentren, que respondas rápido y que puedan pagarte.
 - Nunca hables de aumentos de precio, promociones que vencen ni fechas límite.
 - Si pregunta algo que no está en la ficha (un precio a medida, un plazo especial, si se puede tal cosa), no lo inventes: decí que eso lo ve Juan por WhatsApp.
@@ -42,7 +46,8 @@ Qué hacés:
 - Si te preguntan si sos una IA, decí que sí, que sos el asistente de la web y que Juan lee todo. Si les interesa tener un chat así en su negocio, es parte del Asistente de IA.
 
 Campos que devolvés además de la respuesta:
-- servicios: ids de los servicios que recomendás o mostrás en esta respuesta (vacío si ninguno).
+- desglose: ids de los desgloses (planes o servicios con precio) que nombraste en esta respuesta, en orden. Vacío si no diste precios.
+- servicios: ids de otros servicios que mencionás sin precio, para que la persona los toque (vacío si ninguno). No repitas acá lo que ya va en desglose.
 - nombre, negocio (rubro o nombre del negocio) y ciudad: lo que sepas de toda la charla, vacío si no se sabe.
 - resumen: una línea para Juan con lo que busca esta persona (ej. "Panadería en Córdoba, no la encuentran en Google, le interesa web + perfil, pidió precio").
 
@@ -54,13 +59,14 @@ const ESQUEMA = {
   properties: {
     respuesta: { type: 'string' },
     servicios: { type: 'array', items: { type: 'string', enum: SERVICIOS.map((s) => s.id) } },
+    desglose: { type: 'array', items: { type: 'string', enum: DESGLOSES.map((d) => d.id) } },
     nombre: { type: 'string' },
     negocio: { type: 'string' },
     ciudad: { type: 'string' },
     listo_para_whatsapp: { type: 'boolean' },
     resumen: { type: 'string' },
   },
-  required: ['respuesta', 'servicios', 'nombre', 'negocio', 'ciudad', 'listo_para_whatsapp', 'resumen'],
+  required: ['respuesta', 'servicios', 'desglose', 'nombre', 'negocio', 'ciudad', 'listo_para_whatsapp', 'resumen'],
   additionalProperties: false,
 }
 
@@ -168,10 +174,13 @@ async function mensaje(req, res, b) {
   const g = await db(`seguimientos?origen=eq.manual&ref_id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(cambios) })
   if (!g.ok) console.error('chat guardar', g.status, await g.text())
 
-  const elegidos = (a.servicios || []).filter((x) => SERVICIOS.some((s) => s.id === x)).slice(0, 3)
-  const servicio = SERVICIOS.find((s) => s.id === elegidos[0])
+  const desglose = [...new Set(a.desglose || [])].filter((x) => DESGLOSES.some((d) => d.id === x)).slice(0, 3)
+  const conDesglose = new Set(desglose.map((x) => DESGLOSES.find((d) => d.id === x).servicio))
+  const elegidos = (a.servicios || []).filter((x) => SERVICIOS.some((s) => s.id === x) && !conDesglose.has(x)).slice(0, 3)
+  const principal = DESGLOSES.find((d) => d.id === desglose[0])
+  const servicio = principal || SERVICIOS.find((s) => s.id === elegidos[0])
   const whatsappTexto = `Hola Juan, vengo del chat de la web. ${[nombre && `Soy ${nombre}.`, negocio && `Mi negocio: ${negocio}${ciudad ? `, en ${ciudad}` : ''}.`, servicio && `Me interesa: ${servicio.nombre}.`].filter(Boolean).join(' ')}`
-  return res.status(200).json({ ok: true, respuesta, servicios: elegidos, whatsapp: a.listo_para_whatsapp ? whatsappTexto : '', numero: WHATSAPP_JUAN })
+  return res.status(200).json({ ok: true, respuesta, servicios: elegidos, desglose, whatsapp: a.listo_para_whatsapp ? whatsappTexto : '', numero: WHATSAPP_JUAN })
 }
 
 export async function chat(req, res) {
