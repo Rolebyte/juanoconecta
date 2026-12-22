@@ -133,17 +133,27 @@ async function mensaje(req, res, b) {
 
   const hoy = new Date().toLocaleDateString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   const client = new Anthropic()
-  const resp = await client.beta.messages.create({
-    model: MODELO,
-    max_tokens: 2000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    output_config: { effort: 'low', format: { type: 'json_schema', schema: ESQUEMA } },
-    system: [{ type: 'text', text: INSTRUCCIONES, cache_control: { type: 'ephemeral' } }, { type: 'text', text: `Hoy es ${hoy}.` }],
-    messages: msgs.map((m) => ({ role: m.role, content: m.content })),
-  })
-  if (resp.stop_reason === 'refusal' || resp.stop_reason === 'max_tokens') throw new Error(`chat stop ${resp.stop_reason}`)
-  const a = JSON.parse(resp.content.filter((x) => x.type === 'text').map((x) => x.text).join(''))
+  // Un reintento si la IA falla o devuelve algo que no se puede leer (cortes sueltos de red o del modelo).
+  let a
+  for (let intento = 1; ; intento++) {
+    try {
+      const resp = await client.beta.messages.create({
+        model: MODELO,
+        max_tokens: 2000,
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: ESQUEMA } },
+        system: [{ type: 'text', text: INSTRUCCIONES, cache_control: { type: 'ephemeral' } }, { type: 'text', text: `Hoy es ${hoy}.` }],
+        messages: msgs.map((m) => ({ role: m.role, content: m.content })),
+      })
+      if (resp.stop_reason === 'refusal' || resp.stop_reason === 'max_tokens') throw new Error(`chat stop ${resp.stop_reason}`)
+      a = JSON.parse(resp.content.filter((x) => x.type === 'text').map((x) => x.text).join(''))
+      break
+    } catch (e) {
+      console.error('chat ia intento', intento, e?.message)
+      if (intento >= 2) throw e
+    }
+  }
   const respuesta = linea(a.respuesta, 1200) || 'Perdón, no te entendí. ¿Me lo contás de otra forma?'
 
   const negocio = linea(a.negocio, 80)
