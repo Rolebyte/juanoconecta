@@ -155,11 +155,14 @@ async function mensaje(req, res, b) {
         messages: msgs.map((m) => ({ role: m.role, content: m.content })),
       })
       if (resp.stop_reason === 'refusal' || resp.stop_reason === 'max_tokens') throw new Error(`chat stop ${resp.stop_reason}`)
-      a = JSON.parse(resp.content.filter((x) => x.type === 'text').map((x) => x.text).join(''))
+      const crudo = resp.content.filter((x) => x.type === 'text').map((x) => x.text).join('')
+      // Por si el texto llega con algo alrededor del JSON: se toma desde la primera { hasta la última }.
+      a = JSON.parse(crudo.slice(crudo.indexOf('{'), crudo.lastIndexOf('}') + 1))
       break
     } catch (e) {
       console.error('chat ia intento', intento, e?.message)
-      if (intento >= 2) throw e
+      if (intento >= 3) { e.codigo = e.status || e.name || 'ia'; throw e }
+      await new Promise((r) => setTimeout(r, 400 * intento))
     }
   }
   const respuesta = linea(a.respuesta, 1200) || 'Perdón, no te entendí. ¿Me lo contás de otra forma?'
@@ -196,6 +199,7 @@ export async function chat(req, res) {
     return res.status(400).json({ error: 'Acción no válida' })
   } catch (e) {
     console.error('chat', e?.message)
-    return res.status(500).json({ error: 'Se cortó la conexión. Probá de nuevo en un momento.' })
+    // `ref` es solo un código corto (ej. 529 o SyntaxError) para diagnosticar sin mostrar detalles internos.
+    return res.status(500).json({ error: 'Se cortó la conexión. Probá de nuevo en un momento.', ref: String(e?.codigo || 'srv').slice(0, 20) })
   }
 }
