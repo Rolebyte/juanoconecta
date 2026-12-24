@@ -36,6 +36,7 @@ import OpinionesNx from './components/home/OpinionesNx'
 import Privacidad from './pages/Privacidad'
 import Adviento from './pages/Adviento'
 import Prensa from './pages/Prensa'
+import Noel from './pages/Noel'
 import Servicio from './pages/Servicio'
 import ChatJuanoConecta from './pages/ChatJuanoConecta'
 import EnLosMedios from './components/prensa/EnLosMedios'
@@ -186,6 +187,7 @@ export function AppRoutes() {
         <Route path="/privacidad" element={<Privacidad />} />
         <Route path="/adviento" element={<Adviento />} />
         <Route path="/prensa" element={<Prensa />} />
+        <Route path="/noel" element={<Noel />} />
         <Route path="/chat" element={<ChatJuanoConecta />} />
         <Route path="/pagina-web-para-comercios" element={<Servicio slug="pagina-web-para-comercios" />} />
         <Route path="/asistente-ia-whatsapp" element={<Servicio slug="asistente-ia-whatsapp" />} />
