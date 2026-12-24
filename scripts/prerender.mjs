@@ -27,6 +27,7 @@ const RUTAS = [
   '/privacidad',
   '/adviento',
   '/prensa',
+  '/noel',
   '/pagina-web-para-comercios',
   '/asistente-ia-whatsapp',
   '/perfil-de-google-para-negocios',
