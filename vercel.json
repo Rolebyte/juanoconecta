@@ -38,6 +38,10 @@
       "destination": "/practica-live-coding.html"
     },
     {
+      "source": "/libreta-del-puntero",
+      "destination": "/api/clic?descarga=libreta-del-puntero"
+    },
+    {
       "source": "/(.*)",
       "destination": "/spa.html"
     }
