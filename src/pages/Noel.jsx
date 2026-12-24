@@ -7,7 +7,7 @@ import { Eyebrow, GridGlow, Reveal, BtnPrimary } from '../components/home/ui'
 
 // Página de regalo de Navidad (24/12/2026): textos para pegar en ChatGPT, Gemini u otra IA
 // junto con una foto del living, el árbol o el patio, para sumar a Papá Noel de forma realista.
-// Se pide la foto del lugar sin personas, para que nadie tenga que subir fotos de sus hijos.
+// Escenas del lugar vacío y una con la foto del hijo durmiendo (pedido de Juan, 24/12).
 
 const BASE =
   'Usá la foto que te adjunto como base y mantenela exactamente igual: el mismo lugar, los mismos muebles, la misma luz, los mismos colores y el mismo encuadre. No cambies nada de lo que ya está. Tiene que parecer una foto real sacada con el celular, con el mismo grano y la misma nitidez del original, sin estilo de dibujo ni de película. Papá Noel tiene que ser de tamaño real, apoyado bien en el piso, con la sombra y el reflejo de la luz del lugar.'
@@ -18,6 +18,18 @@ const PROMPTS = [
     titulo: 'Dejando los regalos en el árbol',
     foto: 'Sacale una foto al arbolito con el living de fondo.',
     texto: `${BASE}\n\nAgregá a Papá Noel agachado al lado del arbolito, dejando un regalo envuelto debajo, de perfil o de tres cuartos de espalda, como si lo hubieran sorprendido sin que se dé cuenta. Traje rojo de terciopelo gastado, barba blanca real y tupida, botas negras, una bolsa de tela con regalos apoyada en el piso. La luz de las lucecitas del árbol tiene que iluminarle la cara y la barba. Es de noche y el resto del living está en penumbra.`,
+  },
+  {
+    id: 'durmiendo',
+    titulo: 'Mientras tu hijo duerme',
+    foto: 'Sacale una foto a tu hijo o tu hija dormido en su cama, con la pieza a oscuras o con una luz chiquita.',
+    texto: `${BASE}\n\nLa persona que duerme en la foto no se toca: su cara, su cuerpo, su ropa, sus sábanas y su posición quedan exactamente iguales. Agregá a Papá Noel al fondo de la pieza, en puntas de pie, dejando un regalo envuelto al pie de la cama y llevándose un dedo a la boca como pidiendo silencio. Traje rojo de terciopelo, barba blanca real y tupida, gorro con pompón. Lo ilumina apenas la luz que ya hay en la pieza, con la penumbra de la noche.`,
+  },
+  {
+    id: 'pieza',
+    titulo: 'En la pieza de los chicos',
+    foto: 'Sacale una foto a la pieza vacía: la cama, la ventana o el placard.',
+    texto: `${BASE}\n\nAgregá a Papá Noel parado al lado de la cama, acomodando un regalo envuelto arriba de la almohada, de tres cuartos de espalda, como si lo hubieran pescado sin que se dé cuenta. Traje rojo de terciopelo, barba blanca real y tupida, bolsa de tela con regalos en el piso. Es de noche, entra la luz de la calle por la ventana y una lucecita le ilumina la barba.`,
   },
   {
     id: 'galletitas',
@@ -58,7 +70,7 @@ const SCHEMA = {
   url: 'https://juanoconecta.ar/noel',
   inLanguage: 'es-AR',
   step: [
-    { '@type': 'HowToStep', name: 'Sacá la foto', text: 'Sacale una foto al lugar de tu casa donde querés que aparezca Papá Noel, sin personas en cuadro.' },
+    { '@type': 'HowToStep', name: 'Sacá la foto', text: 'Sacale una foto al lugar de tu casa donde querés que aparezca Papá Noel: el árbol, el patio, la pieza o tu hijo durmiendo.' },
     { '@type': 'HowToStep', name: 'Copiá el texto', text: 'Elegí una escena y tocá Copiar.' },
     { '@type': 'HowToStep', name: 'Pegalo en la IA', text: 'Abrí ChatGPT, Gemini o Meta AI, adjuntá la foto y pegá el texto.' },
   ],
@@ -125,7 +137,7 @@ export default function Noel() {
     <div className="bg-fondo text-crema min-h-screen">
       <Helmet>
         <title>Papá Noel en tu casa, con IA · JuanoConecta</title>
-        <meta name="description" content="Textos listos para copiar y pegar en ChatGPT o Gemini: subís una foto de tu living, tu árbol o tu patio y la IA suma a Papá Noel de forma realista. Gratis, de regalo de JuanoConecta." />
+        <meta name="description" content="Textos listos para copiar y pegar en ChatGPT o Gemini: subís una foto de tu living, tu patio, la pieza o tu hijo durmiendo y la IA suma a Papá Noel de forma realista. Gratis, de regalo de JuanoConecta." />
         <link rel="canonical" href="https://juanoconecta.ar/noel" />
         <meta property="og:title" content="Papá Noel pasó por tu casa (y hay foto)" />
         <meta property="og:description" content="Copiá el texto, pegalo en ChatGPT o Gemini con una foto de tu casa y listo. Regalo de JuanoConecta." />
@@ -143,7 +155,7 @@ export default function Noel() {
                 Papá Noel pasó por tu casa. Y hay foto.
               </h1>
               <p className="text-crema/70 text-lg leading-relaxed mt-6">
-                Elegí una escena, copiá el texto y pegalo en ChatGPT, Gemini o Meta AI junto con una foto de tu casa. En un minuto tenés a Papá Noel dejando los regalos en tu living, para mostrarles a los chicos a la mañana.
+                Elegí una escena, copiá el texto y pegalo en ChatGPT, Gemini o Meta AI junto con una foto de tu casa. En un minuto tenés a Papá Noel dejando los regalos en tu living, en el patio o al lado de la cama de tu hijo mientras duerme, para mostrarles a los chicos a la mañana.
               </p>
             </Reveal>
           </div>
@@ -153,7 +165,7 @@ export default function Noel() {
           <Reveal className="max-w-3xl mx-auto rounded-3xl border border-teal/30 bg-teal/5 p-6 md:p-8">
             <h2 className="text-xl md:text-2xl font-bold">Cómo se hace</h2>
             <ol className="mt-5 space-y-4 text-crema/80 text-lg leading-relaxed">
-              <li><span className="font-bold text-teal">1.</span> Sacale una foto al lugar, <strong className="text-crema">sin nadie en cuadro</strong>. No hace falta subir fotos de los chicos.</li>
+              <li><span className="font-bold text-teal">1.</span> Sacale una foto al lugar: el árbol, el patio, la pieza o tu hijo durmiendo. Cada escena te dice qué foto sacar.</li>
               <li><span className="font-bold text-teal">2.</span> Elegí una escena de abajo y tocá <strong className="text-crema">Copiar el texto</strong>.</li>
               <li><span className="font-bold text-teal">3.</span> Abrí la IA que uses, adjuntá la foto con el clip o el +, pegá el texto y mandalo.</li>
             </ol>
