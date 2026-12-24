@@ -41,7 +41,7 @@ const PROMPTS = [
     id: 'camara',
     titulo: 'Pescado por la cámara de seguridad',
     foto: 'Sacale una foto a la entrada, el patio o el living desde arriba, como si fuera una cámara del techo.',
-    texto: `${BASE}\n\nConvertí la foto en una captura de cámara de seguridad de noche: en blanco y negro o con ese tono verdoso de visión nocturna, un poco de ruido y la fecha y hora arriba a la izquierda que digan "25-12-2026 00:47:13". Agregá a Papá Noel caminando con la bolsa de regalos al hombro, de costado, en plena acción, levemente movido como pasa en las cámaras de verdad.`,
+    texto: `${BASE}\n\nConvertí la foto en una captura de cámara de seguridad de noche: en blanco y negro o con ese tono verdoso de visión nocturna, un poco de ruido y la fecha y hora arriba a la izquierda que digan "24-12-2026 23:52:13". Agregá a Papá Noel caminando con la bolsa de regalos al hombro, de costado, en plena acción, levemente movido como pasa en las cámaras de verdad.`,
   },
   {
     id: 'patio',
@@ -155,7 +155,7 @@ export default function Noel() {
                 Papá Noel pasó por tu casa. Y hay foto.
               </h1>
               <p className="text-crema/70 text-lg leading-relaxed mt-6">
-                Elegí una escena, copiá el texto y pegalo en ChatGPT, Gemini o Meta AI junto con una foto de tu casa. En un minuto tenés a Papá Noel dejando los regalos en tu living, en el patio o al lado de la cama de tu hijo mientras duerme, para mostrarles a los chicos a la mañana.
+                Elegí una escena, copiá el texto y pegalo en ChatGPT, Gemini o Meta AI junto con una foto de tu casa. En un minuto tenés a Papá Noel dejando los regalos en tu living, en el patio o al lado de la cama de tu hijo mientras duerme, para mostrarles a los chicos a las 12, antes de abrir los regalos.
               </p>
             </Reveal>
           </div>
