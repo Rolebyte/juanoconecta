@@ -4,75 +4,244 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Práctica de live coding</title>
-<meta name="claude:search" content="Simulador para practicar entrevistas técnicas de live coding en JavaScript. Elegís un ejercicio, arrancás el reloj, seguís los pasos de la entrevista, abrís pistas de a una y al final te autoevaluás. Incluye un pedido listo para que Claude haga de entrevistador. Parecido a una sesión de LeetCode con un coach al lado.">
+<meta name="claude:search" content="Simulador para practicar entrevistas técnicas de live coding en JavaScript y TypeScript, con ejercicios de nivel senior backend. Elegís un ejercicio, arrancás un reloj circular, seguís los pasos de la entrevista, abrís pistas de a una y al final te autoevaluás. Fondo azul noche con detalles cian, estilo editor de código. Incluye un pedido listo para que Claude haga de entrevistador.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <!-- Intro: código que se escribe y se transforma en el logo. Solo la primera vez por visita, nunca para bots ni con "reducir movimiento" -->
+<script>
+(function(){try{
+var bot=/bot|crawl|spider|lighthouse|headless|preview|facebookexternalhit|whatsapp/i.test(navigator.userAgent)||navigator.webdriver;
+var calma=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(bot||calma||sessionStorage.getItem('jc_intro_lc3'))return;
+sessionStorage.setItem('jc_intro_lc3','1');document.documentElement.classList.add('jc-intro')}catch(e){}})();
+</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef0f3);--soft:light-dark(#f2f3f5,#1a1e26);--mut:light-dark(#555,#a4abb6);--line:light-dark(#d9dce1,#2b313c);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+#jc-intro{display:none}
+.jc-intro body{overflow:hidden}
+.jc-intro #jc-intro{display:grid;place-items:center;position:fixed;inset:0;z-index:9999;background:#0B1020;cursor:pointer;--r:0px;-webkit-mask:radial-gradient(circle at 50% 50%,transparent var(--r),#000 calc(var(--r) + 2px));mask:radial-gradient(circle at 50% 50%,transparent var(--r),#000 calc(var(--r) + 2px))}
+#jc-intro:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#26314f 1px,transparent 1px),linear-gradient(90deg,#26314f 1px,transparent 1px);background-size:48px 48px;opacity:.25;-webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%)}
+.jc-caja{position:relative;width:min(84vw,620px);aspect-ratio:1333/156}
+#jc-code{position:absolute;left:0;top:50%;transform:translateY(-50%);margin:0;font:clamp(12px,2.9vw,24px)/1 "JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;color:#EAF0FF;white-space:pre}
+#jc-code span{white-space:pre}
+#jc-code .k{color:#7aa2ff}#jc-code .s{color:#7ee0a1}#jc-code .f{color:#22D3EE}
+.jc-logo{position:absolute;inset:0;clip-path:inset(0 0 0 100%)}
+.jc-logo img{position:absolute;inset:0;width:100%;height:100%}
+#jc-cur{position:absolute;left:0;top:-30%;height:160%;width:3px;border-radius:3px;background:#22D3EE;box-shadow:0 0 14px 2px #22D3EE;animation:jcBlink 1s steps(1) infinite}
+#jc-cur.back{animation:none;width:3px;box-shadow:0 0 24px 6px rgba(34,211,238,.8),0 0 60px 12px rgba(61,123,255,.45)}
+@keyframes jcBlink{50%{opacity:0}}
+.jc-shine{position:absolute;inset:0;-webkit-mask:url(/logo/juanoconecta-logo.webp) center/100% 100% no-repeat;mask:url(/logo/juanoconecta-logo.webp) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 150% 0/250% 100% no-repeat;opacity:0}
+.jc-flash{position:absolute;width:90vmin;height:90vmin;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.55),rgba(61,123,255,.18) 40%,transparent 70%);opacity:0;pointer-events:none}
+.jc-skip{position:absolute;bottom:22px;font:13px "DM Sans",sans-serif;color:#5d6b8f}
+.jc-in .rv0{animation:jcUp .9s cubic-bezier(.2,.8,.2,1) both}
+.jc-in .rv0:nth-child(2){animation-delay:.08s}.jc-in .rv0:nth-child(3){animation-delay:.16s}
+@keyframes jcUp{from{opacity:0;transform:translateY(40px) scale(.98);filter:blur(6px)}}
+</style>
+
+
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B1020;--bg2:#121A30;--bg3:#18223d;--ink:#EAF0FF;--mut:#9aa7c7;--line:#26314f;--blue:#3D7BFF;--cyan:#22D3EE;--amber:#FFB547;--red:#FF5A6E;--green:#34D399;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-pre,.scroll{overflow-x:auto}code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;margin:0 0 8px}
-h2{font-size:24px;line-height:1.15;font-weight:800;margin:0 0 12px}
-h3{font-size:18px;margin:0 0 6px}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none}
+code{font-size:.9em;color:var(--cyan);background:rgba(34,211,238,.08);padding:1px 6px;border-radius:6px}
+pre{overflow-x:auto;font-size:14px;line-height:1.6}
+a{color:var(--ink);text-decoration:none;background:linear-gradient(var(--cyan),var(--cyan)) 0 100%/0 2px no-repeat;transition:background-size .35s var(--ease)}
+a:hover{background-size:100% 2px}
+h1,h2,h3{margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:800;margin-bottom:12px}
+h3{font-size:18px;margin-bottom:6px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-header{padding:32px 0 20px}
-header p{max-width:62ch;color:var(--mut);margin:0}
-button{font:600 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
-button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
-button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-select{font:16px Figtree,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
-.board{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;padding-bottom:28px}
-@media(max-width:860px){.board{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--soft);border-radius:18px;padding:22px}
-.prob .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--bg)}
-.tag.f{color:#fff;background:var(--green)}.tag.m{color:#111;background:var(--amber)}.tag.d{color:#fff;background:var(--red)}
-.prob pre{background:var(--bg);padding:12px;border-radius:10px;margin:10px 0}
-.pick{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
-.pick select{flex:1 1 220px}
-.clock{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.time{font:800 clamp(56px,9vw,88px)/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.time.late{color:var(--red)}
-.bar{height:10px;border-radius:99px;background:var(--line);margin:14px 0 18px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .5s}
-.metro{list-style:none;margin:0;padding:0;position:relative}
-.metro:before{content:"";position:absolute;left:15px;top:12px;bottom:12px;width:8px;border-radius:8px;background:var(--blue)}
-.metro li{position:relative;padding:8px 0 12px 48px;cursor:pointer}
-.metro li:before{content:"";position:absolute;left:7px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:6px solid var(--blue)}
-.metro li.ok:before{background:var(--green);border-color:var(--green)}
-.metro li.now:before{border-color:var(--amber)}
+button{font:600 16px "DM Sans",sans-serif;min-height:46px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg3);color:var(--ink);cursor:pointer;transition:transform .2s var(--ease),background .2s,border-color .2s}
+button:hover{border-color:var(--cyan)}
+button:active{transform:scale(.96)}
+button.pri{background:linear-gradient(135deg,var(--blue),var(--cyan));border:0;color:#06101f;font-weight:800;box-shadow:0 8px 30px -8px rgba(34,211,238,.6)}
+button:focus-visible,select:focus-visible,textarea:focus-visible,.metro li:focus-visible,.rub label:focus-within{outline:3px solid var(--cyan);outline-offset:3px}
+select{font:16px "DM Sans",sans-serif;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg3);color:var(--ink)}
+
+/* hero */
+.hero{position:relative;padding:28px 0 56px;overflow:hidden;isolation:isolate}
+.hero:before{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;opacity:.35;mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%)}
+.wm{position:absolute;z-index:-1;right:-6%;bottom:-18%;width:min(620px,70vw);opacity:.07;pointer-events:none}
+.glow{position:absolute;z-index:-1;width:520px;height:520px;border-radius:50%;filter:blur(90px);opacity:.45;animation:float 14s ease-in-out infinite}
+.glow.a{background:var(--blue);top:-200px;right:-120px}.glow.b{background:var(--cyan);bottom:-260px;left:-160px;opacity:.25;animation-delay:-7s}
+@keyframes float{50%{transform:translate(40px,30px) scale(1.08)}}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:44px}
+.top img{height:30px;width:auto;display:block}
+.pill{white-space:nowrap;font-size:13px;color:var(--mut);border:1px solid var(--line);padding:5px 12px;border-radius:999px;background:rgba(18,26,48,.6)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(38px,5.6vw,64px);line-height:1.02;font-weight:800;margin-bottom:18px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--blue),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);font-size:18px;max-width:52ch;margin:0 0 24px}
+.stats{display:flex;flex-wrap:wrap;gap:22px}
+.stats b{display:block;font-size:28px;line-height:1;color:var(--ink)}
+.stats span{font-size:14px;color:var(--mut)}
+.editor{background:#0a0f1d;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px -20px rgba(61,123,255,.45);overflow:hidden;transform:perspective(1200px) rotateY(-6deg) rotateX(3deg);transition:transform .6s var(--ease)}
+.editor:hover{transform:none}
+.bar3{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center}
+.bar3 i{width:11px;height:11px;border-radius:50%;background:#2a3557}.bar3 i:nth-child(1){background:#ff5f57}.bar3 i:nth-child(2){background:#febc2e}.bar3 i:nth-child(3){background:#28c840}
+.bar3 span{margin-left:10px;font:13px "JetBrains Mono";color:var(--mut)}
+.editor pre{margin:0;padding:18px 20px;min-height:270px;font-size:14px}
+.caret{display:inline-block;width:8px;height:1.1em;background:var(--cyan);vertical-align:text-bottom;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.k{color:#7aa2ff}.s{color:#7ee0a1}.c{color:#5d6b8f;font-style:italic}.n{color:#ffb86b}.f{color:var(--cyan)}
+
+/* board */
+.board{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;padding:8px 0 48px}
+@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,var(--bg2),#0f1629);border:1px solid var(--line);border-radius:22px;padding:24px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.pick select{flex:1 1 240px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tag{font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;background:var(--bg3);color:var(--mut)}
+.tag.s{background:rgba(61,123,255,.18);color:#9dbcff}.tag.f{background:rgba(52,211,153,.15);color:var(--green)}.tag.m{background:rgba(255,181,71,.15);color:var(--amber)}.tag.d{background:rgba(255,90,110,.15);color:var(--red)}
+#pbody h2{font-size:clamp(24px,3vw,30px)}
+#pbody>p{color:#cdd6ee}
+.ex{background:#0a0f1d;border:1px solid var(--line);padding:14px 16px;border-radius:12px;margin:14px 0}
+.swap{animation:swap .5s var(--ease)}
+@keyframes swap{from{opacity:0;transform:translateY(12px)}}
+.hint{background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.35);padding:12px 16px;border-radius:12px;margin:10px 0;animation:swap .45s var(--ease)}
+.hint b{color:var(--amber)}
+.hints button{margin-top:6px}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+summary{cursor:pointer;font-weight:600;min-height:46px;display:flex;align-items:center;gap:10px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"";width:9px;height:9px;border-right:2px solid var(--cyan);border-bottom:2px solid var(--cyan);transform:rotate(-45deg);transition:transform .25s var(--ease)}
+details[open] summary:before{transform:rotate(45deg)}
+details pre{background:#0a0f1d;border:1px solid var(--line);border-radius:12px;padding:16px;animation:swap .4s var(--ease)}
+#solnote{color:var(--mut)}
+textarea{width:100%;min-height:200px;font-size:14px;line-height:1.6;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0a0f1d;color:var(--ink);resize:vertical}
+
+/* timer */
+.clock{display:grid;place-items:center;position:relative;margin:4px auto 18px;width:min(100%,280px);aspect-ratio:1}
+.clock svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.clock circle{fill:none;stroke-width:10}
+.clock .bgc{stroke:var(--line)}
+.clock .fg{stroke:url(#gr);stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .4s}
+.clock.warn .fg{stroke:var(--amber)}.clock.late .fg{stroke:var(--red)}
+.clock.run{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{filter:drop-shadow(0 0 18px rgba(34,211,238,.35))}}
+.time{font:800 clamp(52px,8vw,68px)/1 "DM Sans";font-variant-numeric:tabular-nums;letter-spacing:-.03em;text-align:center}
+.clock.late .time{color:var(--red)}
+.tlabel{display:block;font:500 13px "DM Sans";color:var(--mut);letter-spacing:0;margin-top:6px}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:26px}
+.metro{list-style:none;margin:0;padding:0;position:relative;--p:0}
+.metro:before,.metro:after{content:"";position:absolute;left:15px;top:14px;width:6px;border-radius:6px}
+.metro:before{bottom:14px;background:var(--line)}
+.metro:after{height:calc((100% - 28px) * var(--p));background:linear-gradient(var(--blue),var(--cyan));transition:height .6s var(--ease)}
+.metro li{position:relative;padding:8px 0 12px 46px;cursor:pointer;border-radius:10px;z-index:1}
+.metro li:before{content:"";position:absolute;left:6px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--bg2);border:3px solid var(--line);transition:all .3s var(--ease)}
+.metro li.ok:before{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 0 6px rgba(34,211,238,.15);animation:pop .4s var(--ease)}
+.metro li.ok:after{content:"";position:absolute;left:14px;top:16px;width:5px;height:10px;border:solid #06101f;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.metro li.now:before{border-color:var(--cyan)}
+@keyframes pop{40%{transform:scale(1.35)}}
 .metro b{display:block}.metro span{color:var(--mut);font-size:15px}
-.hints button{margin:4px 8px 4px 0}
-.hint{background:var(--bg);border-left:6px solid var(--amber);padding:10px 14px;border-radius:8px;margin:10px 0}
-details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
-textarea{width:100%;min-height:180px;font:15px/1.5 "JetBrains Mono",monospace;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
-section.band{padding:36px 0;border-top:1px solid var(--line)}
-.rub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
-.rub label{display:flex;gap:10px;align-items:flex-start;background:var(--soft);padding:14px;border-radius:12px;cursor:pointer}
-.rub input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--green)}
-.score{font:800 40px Figtree;color:var(--green)}
-.prompt{background:var(--blue);color:#fff;border-radius:18px;padding:22px}
-.prompt pre{background:rgba(0,0,0,.25);color:#fff;padding:14px;border-radius:10px;white-space:pre-wrap;margin:12px 0}
-.prompt button{border-color:#fff;background:#fff;color:var(--blue)}
-.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
-.tips div{border-top:8px solid var(--c);padding-top:10px}
-footer{padding:24px 0 40px;color:var(--mut);font-size:14px}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.metro li.ok b{color:var(--cyan)}
+
+/* sections */
+section.band{padding:56px 0;border-top:1px solid var(--line)}
+.sub{color:var(--mut);margin:0 0 22px;max-width:60ch}
+.rub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.rub label{display:flex;gap:14px;align-items:center;background:var(--bg2);border:1px solid var(--line);padding:14px 16px;border-radius:14px;cursor:pointer;transition:border-color .25s,transform .25s var(--ease)}
+.rub label:hover{transform:translateY(-2px)}
+.rub input{position:absolute;opacity:0;width:1px;height:1px}
+.tg{flex:none;width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;transition:background .25s}
+.tg:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .3s var(--ease)}
+.rub input:checked+.tg{background:var(--green)}
+.rub input:checked+.tg:after{transform:translateX(18px)}
+.rub label:has(input:checked){border-color:rgba(52,211,153,.5)}
+.scorebox{display:flex;align-items:center;gap:20px;margin-top:26px;flex-wrap:wrap}
+.score{font:800 56px/1 "DM Sans";background:linear-gradient(90deg,var(--green),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.sbar{flex:1 1 220px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.sbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .6s var(--ease)}
+#verdict{color:var(--mut);width:100%;margin:0}
+.prompt{position:relative;overflow:hidden;background:linear-gradient(135deg,#1b3ea8,#0e6f8a);border-radius:26px;padding:clamp(22px,4vw,40px)}
+.prompt:after{content:"";position:absolute;right:-80px;top:-80px;width:300px;height:300px;border-radius:50%;background:var(--cyan);filter:blur(80px);opacity:.35;pointer-events:none}
+.prompt pre{position:relative;z-index:1;background:rgba(5,10,25,.45);border:1px solid rgba(255,255,255,.15);color:#f2f6ff;padding:18px;border-radius:14px;white-space:pre-wrap;margin:16px 0;max-height:340px;overflow:auto}
+.prompt p{position:relative;z-index:1;margin:0;max-width:60ch;color:#dbe6ff}
+.prompt button{position:relative;z-index:1;background:#fff;color:#0B1020;border:0;font-weight:800}
+#copied{position:relative;z-index:1;margin-left:10px;color:#fff;font-weight:600}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.tips div{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px;position:relative;overflow:hidden}
+.tips div:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--c)}
+.tips p{margin:0;color:var(--mut)}
+footer{padding:28px 20px 48px;color:var(--mut);font-size:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;max-width:1240px;margin:0 auto;border-top:1px solid var(--line)}
+footer img{height:24px;width:auto}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.rv.in{opacity:1;transform:none}
+@media(max-width:600px){.top{margin-bottom:28px;gap:12px}.top img{height:22px}.editor{transform:none}.editor pre{min-height:300px;font-size:12px;padding:14px}.card{padding:18px;border-radius:18px}.hero{padding-bottom:32px}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.editor{transform:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+    <div id="jc-intro" aria-hidden="true">
+<div class="jc-flash"></div>
+<div class="jc-caja">
+<pre id="jc-code"></pre>
+<div class="jc-logo"><img src="/logo/juanoconecta-logo.webp" alt="" width="800" height="94"><div class="jc-shine"></div></div>
+<i id="jc-cur"></i>
+</div>
+<span class="jc-skip">tocá para saltear</span>
+</div>
+<script>
+(function(){
+var root=document.documentElement,intro=document.getElementById('jc-intro');
+if(!root.classList.contains('jc-intro')){intro.remove();return}
+var caja=intro.querySelector('.jc-caja'),code=document.getElementById('jc-code'),logo=intro.querySelector('.jc-logo'),cur=document.getElementById('jc-cur'),shine=intro.querySelector('.jc-shine'),flash=intro.querySelector('.jc-flash');
+var toks=[['k','const '],['','juano'],['','.'],['f','conecta'],['','('],['s',"'vos'"],['',', '],['s',"'tu código'"],['',');']];
+var spans=[];toks.forEach(function(t){t[1].split('').forEach(function(ch){var s=document.createElement('span');s.textContent=ch;if(t[0])s.className=t[0];s.style.visibility='hidden';code.appendChild(s);spans.push(s)})});
+var done=false,timers=[],raf=0;function at(ms,fn){timers.push(setTimeout(fn,ms))}
+function curAt(x){cur.style.transform='translateX('+x+'px)'}
+var W=caja.clientWidth;function fit(){code.style.fontSize='20px';code.style.fontSize=(20*W/code.scrollWidth)+'px'}fit();if(document.fonts)document.fonts.ready.then(fit);curAt(0);
+var per=1300/spans.length;
+spans.forEach(function(s,i){at(200+i*per,function(){s.style.visibility='visible';curAt(s.offsetLeft+s.offsetWidth)})});
+var T=200+spans.length*per+250;
+at(T,function(){var t0=performance.now(),D=900,end=code.scrollWidth,start=Math.max(end,W);
+curAt(start);cur.classList.add('back');
+(function step(n){var k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3),x=start*(1-e),p=x/W*100;
+curAt(x);code.style.clipPath='inset(0 '+(100-p)+'% 0 0)';logo.style.clipPath='inset(0 0 0 '+p+'%)';
+if(k<1)raf=requestAnimationFrame(step);else{cur.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'});brillo()}})(t0)});
+function brillo(){shine.animate([{opacity:1,backgroundPosition:'150% 0'},{opacity:1,backgroundPosition:'-60% 0'}],{duration:750,easing:'ease-in-out',fill:'forwards'});
+flash.animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1)',offset:.35},{opacity:0,transform:'scale(1.4)'}],{duration:950,easing:'ease-out'});
+caja.animate([{transform:'scale(1)'},{transform:'scale(1.04)',offset:.4},{transform:'scale(1)'}],{duration:700,easing:'ease-out'});
+at(950,cerrar)}
+function cerrar(){if(done)return;done=true;timers.forEach(clearTimeout);cancelAnimationFrame(raf);code.style.clipPath='inset(0 100% 0 0)';logo.style.clipPath='inset(0)';cur.style.opacity=0;
+var t0=performance.now(),max=Math.hypot(innerWidth,innerHeight)/2+20;
+caja.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.3)',opacity:0}],{duration:600,easing:'ease-in',fill:'forwards'});
+root.classList.add('jc-in');
+(function step(n){var k=Math.min(1,(n-t0)/700),e=k*k*(3-2*k);intro.style.setProperty('--r',(e*max)+'px');if(k<1)requestAnimationFrame(step);else{intro.remove();root.classList.remove('jc-intro');window.dispatchEvent(new Event('jc-intro-fin'))}})(t0)}
+intro.addEventListener('click',cerrar);document.addEventListener('keydown',cerrar,{once:true});
+at(9000,cerrar);
+})();
+</script>
+
+
+<canvas id="fx"></canvas>
+<header class="hero">
+<img class="wm" src="/logo/isologo.svg" alt="" aria-hidden="true"><div class="glow a"></div><div class="glow b"></div>
 <div class="wrap">
-<header>
-<h1>Práctica de live coding</h1>
-<p>Elegí un ejercicio, largá el reloj y resolvelo en tu editor como si te estuvieran mirando: hablando en voz alta y siguiendo la línea de pasos. Las pistas se abren de a una. Al final, autoevaluate.</p>
+<div class="top rv0"><a href="https://juanoconecta.ar" aria-label="JuanoConecta" style="background:none"><img src="/logo/juanoconecta-logo.png" alt="JuanoConecta" width="180" height="30"></a><span class="pill">Práctica gratis</span></div>
+<div class="hgrid rv0">
+<div>
+<h1>Un problema, el reloj corriendo y <em>alguien mirando</em> cómo codeás.</h1>
+<p>Así es una entrevista de live coding. Ensayala acá con ejercicios de backend en TypeScript y Node: concurrencia, webhooks, APIs y algoritmos clásicos. Hablá en voz alta, pedí pistas de a una y autoevaluate al final.</p>
+<div class="stats"><div><b id="nEx">17</b><span>ejercicios</span></div><div><b id="nSr">7</b><span>senior backend</span></div><div><b>JS · TS</b><span>Node, async, APIs</span></div></div>
+</div>
+<div class="editor" aria-hidden="true"><div class="bar3"><i></i><i></i><i></i><span>entrevista.ts</span></div><pre id="typed"></pre></div>
+</div>
+</div>
 </header>
 
-<div class="board">
-<div class="card prob">
+<main class="wrap">
+<div class="board rv">
+<div class="card">
 <div class="pick">
 <select id="sel" aria-label="Elegir ejercicio"></select>
 <button id="rnd">Uno al azar</button>
@@ -84,66 +253,72 @@ footer{padding:24px 0 40px;color:var(--mut);font-size:14px}
 </div>
 
 <div class="card">
-<div class="clock">
-<div class="time" id="time">30:00</div>
-<div>
-<select id="mins" aria-label="Duración">
-<option value="20">20 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option>
-</select>
+<div class="clock" id="clock">
+<svg viewBox="0 0 120 120"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3D7BFF"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="ring" cx="60" cy="60" r="52"/></svg>
+<div class="time"><span id="time">30:00</span><span class="tlabel" id="tlabel">listo para empezar</span></div>
 </div>
-</div>
-<div class="bar"><i id="prog"></i></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+<div class="ctrl">
+<select id="mins" aria-label="Duración"><option value="20">20 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option></select>
 <button class="pri" id="go">Empezar</button><button id="reset">Reiniciar</button>
 </div>
 <h3>La línea de la entrevista</h3>
-<p style="color:var(--mut);margin:0 0 10px;font-size:15px">Tocá cada parada cuando la cumplas.</p>
+<p style="color:var(--mut);margin:0 0 12px;font-size:15px">Tocá cada parada cuando la cumplas.</p>
 <ul class="metro" id="metro"></ul>
 </div>
 </div>
-</div>
+</main>
 
 <section class="band">
-<div class="wrap">
+<div class="wrap rv">
 <h2>¿Cómo te fue?</h2>
-<p style="color:var(--mut);margin-top:0">Lo que miran los entrevistadores, más allá de si llegaste al resultado.</p>
+<p class="sub">Lo que miran los entrevistadores, más allá de si llegaste al resultado.</p>
 <div class="rub" id="rub"></div>
-<p>Puntaje: <span class="score" id="score">0/8</span></p>
+<div class="scorebox"><span class="score" id="score">0/8</span><div class="sbar"><i id="sbar"></i></div><p id="verdict"></p></div>
 </div>
 </section>
 
 <section class="band">
-<div class="wrap">
+<div class="wrap rv">
 <div class="prompt">
 <h2>Practicá con Claude de entrevistador</h2>
-<p style="margin:0">Pegá esto en <a href="https://claude.ai" style="color:#fff">claude.ai</a>. Te da un ejercicio, te repregunta como en una entrevista real y al final te dice qué mejorar.</p>
-<pre id="ptext">Quiero practicar una entrevista técnica de live coding en JavaScript para un puesto de desarrollador/a [junior / semi senior / senior] [frontend / backend / full stack].
+<p>Pegá esto en <a href="https://claude.ai">claude.ai</a>. Te da un ejercicio, te repregunta como en una entrevista real y al final te dice qué mejorar.</p>
+<pre id="ptext">Quiero practicar una entrevista técnica de live coding para un puesto de Senior Software Engineer backend / full stack. Mi stack: Node.js, TypeScript, NestJS, Express, Java con Spring, microservicios, AWS y GCP.
 
 Hacé de entrevistador/a técnico/a:
-1. Dame UN ejercicio de dificultad [fácil / media] como en una entrevista real. No me des la solución.
+1. Dame UN ejercicio de nivel senior como en una entrevista real (algoritmos, async en Node, diseño de una API o de un componente de backend). Lo resuelvo en TypeScript. No me des la solución.
 2. Esperá a que yo haga preguntas para aclarar el problema y respondelas como lo haría un entrevistador.
-3. Voy a ir escribiendo mi razonamiento y mi código. Interrumpime de vez en cuando con preguntas como: "¿por qué elegiste eso?", "¿qué pasa si el array está vacío?", "¿cuál es la complejidad?".
+3. Voy a ir escribiendo mi razonamiento y mi código. Interrumpime de vez en cuando con preguntas como: "¿por qué elegiste eso?", "¿qué pasa si el array está vacío?", "¿cuál es la complejidad?", "¿cómo escala con varias instancias?", "¿cómo lo testearías?".
 4. Si me trabo más de dos mensajes, dame una pista chica, no la respuesta.
-5. Cuando diga "terminé", dame una devolución honesta con puntaje del 1 al 5 en: entender el problema, comunicación, calidad del código, casos borde y pruebas, complejidad. Decime las 3 cosas concretas que más me conviene mejorar.
+5. Si sobra tiempo, sumá 10 minutos de diseño de sistemas sobre el mismo problema.
+6. Cuando diga "terminé", dame una devolución honesta con puntaje del 1 al 5 en: entender el problema, comunicación, calidad del código, casos borde y pruebas, complejidad, criterio de senior (trade-offs, escalabilidad, errores). Decime las 3 cosas concretas que más me conviene mejorar.
 
-Hablame en español rioplatense y con buena onda, pero exigente.</pre>
-<button id="copy">Copiar pedido</button> <span id="copied" aria-live="polite"></span>
+Hablame en español rioplatense y con buena onda, pero exigente.
+
+(Opcional, para entrevistas con empresas de afuera: "Hacé toda la entrevista en inglés y al final corregime también el inglés técnico").</pre>
+<button id="copy">Copiar pedido</button><span id="copied" aria-live="polite"></span>
 </div>
 </div>
 </section>
 
 <section class="band">
-<div class="wrap">
+<div class="wrap rv">
 <h2>Lo que más suma el día de la entrevista</h2>
 <div class="tips" id="tips"></div>
 </div>
 </section>
 
-<footer class="wrap">Los ejercicios son clásicos de entrevistas. Resolvelos sin mirar la solución y con el reloj corriendo: la presión es parte de la práctica.<br>Hecho por <a href="https://juanoconecta.ar" style="color:inherit;font-weight:600">JuanoConecta</a>.</footer>
+<footer><span>Los ejercicios son clásicos de entrevistas. Resolvelos sin mirar la solución y con el reloj corriendo: la presión es parte de la práctica.</span><a href="https://juanoconecta.ar" style="background:none" aria-label="Hecho por JuanoConecta"><img src="/logo/juanoconecta-logo.png" alt="JuanoConecta" width="144" height="24"></a></footer>
 
 <script>
 {
 const P=[
+{"t": "Webhook idempotente", "d": "s", "k": "Integraciones, NestJS/Express", "x": "Un proveedor de pagos te manda webhooks <code>POST /webhooks/payments</code> y puede repetir el mismo evento varias veces o mandarlos desordenados. Escribí el handler para que cada evento se procese una sola vez, verificando la firma y respondiendo rápido.", "e": "headers: { 'x-signature': 'sha256=...' }\nbody: { id: 'evt_1', type: 'payment.approved', orderId: 'o_9' }\n// segunda vez con evt_1 → 200 sin volver a procesar", "h": ["Conversá primero: ¿qué pasa si respondés lento? (el proveedor reintenta). ¿Qué es idempotencia?", "Verificá la firma HMAC con el cuerpo crudo y crypto.timingSafeEqual antes de confiar en nada.", "Guardá el id del evento con restricción UNIQUE (o SET NX en Redis): si ya existe, devolvé 200 y salí. El trabajo pesado va a una cola (RabbitMQ)."], "s": "app.post('/webhooks/payments', express.raw({ type: 'application/json' }), async (req, res) => {\n  const sig = req.header('x-signature') ?? '';\n  const expected = 'sha256=' + crypto.createHmac('sha256', SECRET).update(req.body).digest('hex');\n  const a = Buffer.from(sig), b = Buffer.from(expected);\n  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.sendStatus(401);\n\n  const event = JSON.parse(req.body.toString());\n  // INSERT ... ON CONFLICT (event_id) DO NOTHING → true si es nuevo\n  const isNew = await events.insertIfAbsent(event.id, event.type);\n  if (!isNew) return res.sendStatus(200); // duplicado: ya lo tenemos\n\n  await queue.publish('payments', event); // procesar fuera del request\n  res.sendStatus(200);\n});", "n": "Repreguntas: eventos desordenados (comparar estado o versión antes de aplicar), reintentos del consumidor y cola de mensajes fallidos."},
+{"t": "Ejecutar promesas con límite de concurrencia", "d": "s", "k": "Async, Node.js, TypeScript", "x": "Implementá <code>runWithLimit(tasks, limit)</code>: recibe un array de funciones que devuelven promesas y las ejecuta con, como máximo, <code>limit</code> corriendo a la vez. Devuelve los resultados en el mismo orden. Clásico para no saturar una API o la base.", "e": "const tasks = urls.map(u => () => fetch(u));\nconst res = await runWithLimit(tasks, 3); // nunca más de 3 en vuelo", "h": ["Preguntá: ¿si una falla, cortamos todo o seguimos? (acá: rechazar como Promise.all)", "Arrancá limit 'workers' que toman la siguiente tarea de un índice compartido.", "Cada worker es un bucle async: mientras queden tareas, tomá i = next++ y await tasks[i]()."], "s": "async function runWithLimit<T>(tasks: (() => Promise<T>)[], limit: number): Promise<T[]> {\n  const out: T[] = new Array(tasks.length);\n  let next = 0;\n  async function worker() {\n    while (next < tasks.length) {\n      const i = next++;\n      out[i] = await tasks[i]();\n    }\n  }\n  const n = Math.min(limit, tasks.length);\n  await Promise.all(Array.from({ length: n }, worker));\n  return out;\n}", "n": "Repreguntas: ¿cómo seguirías ante errores (allSettled)? ¿cómo agregarías timeout o cancelación con AbortController?"},
+{"t": "Reintentos con backoff exponencial", "d": "s", "k": "Resiliencia, async", "x": "Escribí <code>retry(fn, { retries, baseMs })</code> que reintenta una función async que falla, esperando <code>baseMs</code>, después el doble, y así. Si se agotan los intentos, propaga el último error.", "e": "await retry(() => callPaymentApi(), { retries: 4, baseMs: 200 });\n// espera 200, 400, 800, 1600 ms entre intentos", "h": ["Un helper sleep(ms) con una promesa y setTimeout te simplifica todo.", "Bucle for de 0 a retries con try/catch; en el catch, si era el último, relanzá.", "Para nota extra: jitter aleatorio y no reintentar errores 4xx."], "s": "const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));\n\nasync function retry<T>(fn: () => Promise<T>, { retries = 3, baseMs = 100 } = {}): Promise<T> {\n  for (let attempt = 0; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt >= retries) throw err;\n      const wait = baseMs * 2 ** attempt;\n      await sleep(wait + Math.random() * wait * 0.1); // jitter\n    }\n  }\n}", "n": "Lo que miran: qué errores conviene reintentar, idempotencia y el jitter para no generar picos."},
+{"t": "Rate limiter (token bucket)", "d": "s", "k": "Backend, diseño", "x": "Implementá una clase <code>RateLimiter</code> que permita como máximo <code>capacity</code> pedidos por cliente y recargue <code>refillPerSec</code> fichas por segundo. <code>allow(clientId)</code> devuelve true o false. Pensalo como un middleware de Express.", "e": "const rl = new RateLimiter(5, 1); // 5 de ráfaga, 1 por segundo\nrl.allow('ip-1') // true x5, después false hasta que recargue", "h": ["Por cliente guardá dos cosas: fichas disponibles y la última vez que recargaste.", "No uses timers: al llamar allow, calculá cuántas fichas se recargaron desde la última vez con Date.now().", "Repregunta segura: ¿y con varias instancias del servidor? Redis con INCR y TTL o un script Lua."], "s": "class RateLimiter {\n  private buckets = new Map<string, { tokens: number; last: number }>();\n  constructor(private capacity: number, private refillPerSec: number) {}\n\n  allow(id: string, now = Date.now()): boolean {\n    const b = this.buckets.get(id) ?? { tokens: this.capacity, last: now };\n    const elapsed = (now - b.last) / 1000;\n    b.tokens = Math.min(this.capacity, b.tokens + elapsed * this.refillPerSec);\n    b.last = now;\n    const ok = b.tokens >= 1;\n    if (ok) b.tokens -= 1;\n    this.buckets.set(id, b);\n    return ok;\n  }\n}", "n": "Pasar now como parámetro hace que se pueda testear sin esperar. Mencioná la limpieza de clientes viejos."},
+{"t": "Event emitter tipado", "d": "s", "k": "TypeScript, patrones", "x": "Implementá un <code>Emitter</code> con <code>on</code>, <code>off</code>, <code>once</code> y <code>emit</code>, tipado para que TypeScript marque error si emitís un evento con el payload equivocado.", "e": "type Events = { login: { userId: string }; logout: void };\nconst bus = new Emitter<Events>();\nbus.on('login', e => e.userId);\nbus.emit('login', { userId: 'a1' });", "h": ["Un Map de nombre de evento → Set de handlers.", "Tipá con genéricos: on<K extends keyof E>(ev: K, fn: (p: E[K]) => void).", "once: envolvé el handler en otro que se da de baja antes de llamar al original."], "s": "type Handler<T> = (payload: T) => void;\n\nclass Emitter<E extends Record<string, any>> {\n  private map = new Map<keyof E, Set<Handler<any>>>();\n\n  on<K extends keyof E>(ev: K, fn: Handler<E[K]>) {\n    if (!this.map.has(ev)) this.map.set(ev, new Set());\n    this.map.get(ev)!.add(fn);\n    return () => this.off(ev, fn);\n  }\n  off<K extends keyof E>(ev: K, fn: Handler<E[K]>) {\n    this.map.get(ev)?.delete(fn);\n  }\n  once<K extends keyof E>(ev: K, fn: Handler<E[K]>) {\n    const off = this.on(ev, p => { off(); fn(p); });\n  }\n  emit<K extends keyof E>(ev: K, payload: E[K]) {\n    [...(this.map.get(ev) ?? [])].forEach(h => h(payload));\n  }\n}", "n": "Copiar el Set antes de recorrerlo evita bugs si un handler se da de baja durante el emit."},
+{"t": "Unir intervalos (reservas superpuestas)", "d": "s", "k": "Arrays, orden", "x": "Dado un array de intervalos <code>[inicio, fin]</code> (por ejemplo turnos o reservas), uní los que se superponen.", "e": "merge([[1,3],[2,6],[8,10],[15,18]]) // [[1,6],[8,10],[15,18]]\nmerge([[1,4],[4,5]])                // [[1,5]]", "h": ["Preguntá si [1,4] y [4,5] se tocan (acá sí).", "Ordená por inicio. Después alcanza con mirar el último intervalo unido.", "Si el actual empieza antes o igual que el fin del último, extendé el fin con Math.max."], "s": "function merge(list: [number, number][]): [number, number][] {\n  const sorted = [...list].sort((a, b) => a[0] - b[0]);\n  const out: [number, number][] = [];\n  for (const [s, e] of sorted) {\n    const last = out[out.length - 1];\n    if (last && s <= last[1]) last[1] = Math.max(last[1], e);\n    else out.push([s, e]);\n  }\n  return out;\n}", "n": "O(n log n) por el orden. No mutar la entrada suma puntos."},
+{"t": "Endpoint paginado en Express", "d": "s", "k": "API REST, Node.js", "x": "Escribí un endpoint <code>GET /orders</code> en Express que devuelva pedidos paginados con <code>?limit=</code> y <code>?cursor=</code>, valide los parámetros y responda errores claros. Los datos vienen de un repositorio con <code>findAfter(cursor, limit)</code>.", "e": "GET /orders?limit=20\n// { items: [...], nextCursor: 'ord_123' }\nGET /orders?limit=abc\n// 400 { error: 'limit inválido' }", "h": ["Antes de codear, conversá: ¿paginación por offset o por cursor? ¿por qué cursor escala mejor?", "Validá: limit entero entre 1 y 100 con un valor por defecto. Pedí limit + 1 para saber si hay más.", "Envolvé en try/catch o un middleware de errores: el detalle va al log, al cliente un 500 genérico."], "s": "app.get('/orders', async (req, res, next) => {\n  const limit = req.query.limit === undefined ? 20 : Number(req.query.limit);\n  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {\n    return res.status(400).json({ error: 'limit inválido' });\n  }\n  const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : undefined;\n  try {\n    const rows = await orders.findAfter(cursor, limit + 1);\n    const items = rows.slice(0, limit);\n    const nextCursor = rows.length > limit ? items[items.length - 1].id : null;\n    res.json({ items, nextCursor });\n  } catch (err) {\n    next(err); // middleware de errores: log + 500 genérico\n  }\n});", "n": "En senior miran criterio: validación, límites, errores, índices en la base y cómo lo testearías."},
 {t:"Dos números que suman",d:"f",k:"Arrays, hash",x:"Dado un array de enteros <code>nums</code> y un número <code>target</code>, devolvé los índices de los dos números que suman <code>target</code>. Hay una sola solución y no podés usar el mismo elemento dos veces.",e:"twoSum([2, 7, 11, 15], 9) // [0, 1]\ntwoSum([3, 2, 4], 6)      // [1, 2]",h:["Probá primero la versión con dos bucles. ¿Qué complejidad tiene?","Para cada número, ¿qué número necesitarías encontrar?","Un Map de valor → índice te deja buscar ese complemento en O(1)."],s:"function twoSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(nums[i], i);\n  }\n  return null;\n}",n:"O(n) tiempo, O(n) memoria."},
 {t:"Palíndromo",d:"f",k:"Strings, dos punteros",x:"Escribí <code>isPalindrome(s)</code> que diga si un texto se lee igual al derecho y al revés, ignorando mayúsculas, espacios y signos.",e:"isPalindrome('Anita lava la tina') // true\nisPalindrome('Hola')               // false",h:["Preguntá: ¿cuentan los acentos? ¿y los números?","Primero limpiá el texto: minúsculas y solo letras y números.","Dos punteros, uno al principio y otro al final, que se acercan."],s:"function isPalindrome(s) {\n  const c = s.toLowerCase().normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .replace(/[^a-z0-9]/g, '');\n  let i = 0, j = c.length - 1;\n  while (i < j) if (c[i++] !== c[j--]) return false;\n  return true;\n}",n:"O(n). Mencionar normalize para acentos suma puntos."},
 {t:"FizzBuzz con vueltas",d:"f",k:"Bucles, condicionales",x:"Devolvé un array del 1 a <code>n</code>: los múltiplos de 3 son <code>'Fizz'</code>, de 5 <code>'Buzz'</code>, de ambos <code>'FizzBuzz'</code>. Después, el entrevistador pide que las reglas sean configurables (por ejemplo sumar 7 → 'Bazz').",e:"fizzBuzz(5) // [1, 2, 'Fizz', 4, 'Buzz']",h:["Resolvé la versión simple primero, en voz alta.","Para la segunda parte, pensá las reglas como datos: [[3,'Fizz'],[5,'Buzz']].","Concatená las palabras de todas las reglas que se cumplen; si no hay ninguna, va el número."],s:"function fizzBuzz(n, rules = [[3, 'Fizz'], [5, 'Buzz']]) {\n  const out = [];\n  for (let i = 1; i <= n; i++) {\n    const w = rules.filter(([d]) => i % d === 0).map(([, s]) => s).join('');\n    out.push(w || i);\n  }\n  return out;\n}",n:"Lo que miran acá es cómo adaptás el código cuando cambia el pedido."},
@@ -159,33 +334,76 @@ const S=[["Leé y repetí el problema","Contalo con tus palabras para confirmar 
 const R=["Repetí el problema antes de codear","Hice al menos dos preguntas","Probé un ejemplo a mano","Hablé en voz alta casi todo el tiempo","Dije la solución simple antes de optimizar","El código se entiende sin explicarlo","Revisé casos borde al final","Dije la complejidad de tiempo y memoria"];
 const T=[["var(--red)","Hablá aunque te trabes","El silencio largo es lo que peor cae. Decí qué estás pensando, aunque sea \"estoy dudando entre esto y esto\"."],["var(--blue)","Lo simple primero","Una solución que anda vale más que una brillante a medias. Después la mejorás."],["var(--amber)","Preguntar no resta","Aclarar dudas al principio muestra criterio, no falta de conocimiento."],["var(--green)","Probá el entorno antes","Cámara, micrófono, editor compartido y una conexión estable, cinco minutos antes."]];
 const $=i=>document.getElementById(i);
-const dl={f:"Fácil",m:"Media",d:"Difícil"};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dl={s:"Senior backend",f:"Fácil",m:"Media",d:"Difícil"};
 const store={get(k,d){try{const v=localStorage.getItem('lc-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lc-'+k,JSON.stringify(v))}catch(e){}}};
-let cur=store.get('cur',0),shown=0,steps=new Set(),ticks=new Set(store.get('rub',[]));
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW=/^(const|let|var|function|return|if|else|for|while|of|in|new|class|async|await|try|catch|throw|private|type|extends|import|export|typeof|true|false|null|undefined|this)$/;
+function hl(src){
+  const re=/(\/\/[^\n]*)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`[^`]*`)|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_$][\w$]*)\b(?=\s*\()|\b([A-Za-z_$][\w$]*)\b/g;
+  let out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));last=re.lastIndex;
+    if(m[1])out+=`<span class="c">${esc(m[1])}</span>`;
+    else if(m[2])out+=`<span class="s">${esc(m[2])}</span>`;
+    else if(m[3])out+=`<span class="n">${m[3]}</span>`;
+    else if(m[4])out+=KW.test(m[4])?`<span class="k">${m[4]}</span>`:`<span class="f">${m[4]}</span>`;
+    else out+=KW.test(m[5])?`<span class="k">${m[5]}</span>`:esc(m[5]);}
+  return out+esc(src.slice(last));
+}
+$('nEx').textContent=P.length;$('nSr').textContent=P.filter(p=>p.d==='s').length;
+
+/* typing editor */
+const demo="// Entrevista: 45 min\nasync function runWithLimit(tasks, limit) {\n  const out = [];\n  let next = 0;\n  // primero pregunto: ¿y si una falla?\n  async function worker() {\n    while (next < tasks.length) {\n      const i = next++;\n      out[i] = await tasks[i]();\n    }\n  }\n  await Promise.all(Array.from({ length: limit }, worker));\n  return out;\n}";
+{const el=$('typed');if(reduce){el.innerHTML=hl(demo)}else{let i=0;const tick=()=>{i+=Math.random()<.15?3:1;el.innerHTML=hl(demo.slice(0,i))+'<span class="caret"></span>';if(i<demo.length)setTimeout(tick,demo[i-1]==='\n'?180:28);else setTimeout(()=>{i=0;tick()},4500)};document.documentElement.classList.contains('jc-intro')?addEventListener('jc-intro-fin',()=>setTimeout(tick,300),{once:true}):setTimeout(tick,500)}}
+
+let cur=store.get('cur2',0),shown=0,steps=new Set(),ticks=new Set(store.get('rub',[]));
+if(cur>=P.length)cur=0;
 $('sel').innerHTML=P.map((p,i)=>`<option value="${i}">${i+1}. ${p.t} · ${dl[p.d]}</option>`).join('');
-function show(i){cur=i;shown=0;store.set('cur',i);$('sel').value=i;const p=P[i];
-$('pbody').innerHTML=`<div class="meta"><span class="tag ${p.d}">${dl[p.d]}</span><span class="tag">${p.k}</span></div><h2>${p.t}</h2><p>${p.x}</p><pre>${p.e.replace(/</g,'&lt;')}</pre>`;
-$('solcode').textContent=p.s;$('solnote').textContent=p.n;$('sol').open=false;
-$('draft').value=store.get('draft-'+i,'');hints();}
+function show(i){cur=i;shown=0;store.set('cur2',i);$('sel').value=i;const p=P[i];const b=$('pbody');
+b.classList.remove('swap');void b.offsetWidth;b.classList.add('swap');
+b.innerHTML=`<div class="meta"><span class="tag ${p.d}">${dl[p.d]}</span><span class="tag">${p.k}</span></div><h2>${p.t}</h2><p>${p.x}</p><pre class="ex">${hl(p.e)}</pre>`;
+$('solcode').innerHTML=hl(p.s);$('solnote').textContent=p.n;$('sol').open=false;
+$('draft').value=store.get('draft-'+p.t,'');hints();}
 function hints(){const p=P[cur];$('hints').innerHTML=p.h.slice(0,shown).map((h,k)=>`<div class="hint"><b>Pista ${k+1}.</b> ${h}</div>`).join('')+(shown<p.h.length?`<button id="hb">Pedir pista ${shown+1} de ${p.h.length}</button>`:'');const b=$('hb');if(b)b.onclick=()=>{shown++;hints()}}
 $('sel').onchange=e=>show(+e.target.value);
 $('rnd').onclick=()=>{let n;do n=Math.floor(Math.random()*P.length);while(n===cur&&P.length>1);show(n)};
-$('draft').oninput=e=>store.set('draft-'+cur,e.target.value);
-function metro(){$('metro').innerHTML=S.map((s,i)=>`<li class="${steps.has(i)?'ok':''}${!steps.has(i)&&i===[...Array(S.length).keys()].find(k=>!steps.has(k))?' now':''}" data-i="${i}" tabindex="0" role="checkbox" aria-checked="${steps.has(i)}"><b>${s[0]}</b><span>${s[1]}</span></li>`).join('')}
+$('draft').oninput=e=>store.set('draft-'+P[cur].t,e.target.value);
+
+function metro(){const first=[...S.keys()].find(k=>!steps.has(k));
+$('metro').innerHTML=S.map((s,i)=>`<li class="${steps.has(i)?'ok':''}${i===first?' now':''}" data-i="${i}" tabindex="0" role="checkbox" aria-checked="${steps.has(i)}"><b>${s[0]}</b><span>${s[1]}</span></li>`).join('');
+const done=first===undefined?S.length:first;$('metro').style.setProperty('--p',done?(done-1)/(S.length-1):0);
+if(steps.size===S.length)burst()}
 $('metro').onclick=e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;steps.has(i)?steps.delete(i):steps.add(i);metro()};
 $('metro').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.target.click()}};
+
+const C=2*Math.PI*52;$('ring').style.strokeDasharray=C;
 let total=1800,left=1800,timer=null;
-const fmt=s=>{const a=Math.abs(s);return (s<0?'-':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0')};
-function paint(){$('time').textContent=fmt(left);$('time').classList.toggle('late',left<0);$('prog').style.width=Math.min(100,(1-left/total)*100)+'%'}
-$('go').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('go').textContent='Seguir'}else{timer=setInterval(()=>{left--;paint()},1000);$('go').textContent='Pausa'}};
-$('reset').onclick=()=>{clearInterval(timer);timer=null;total=left=$('mins').value*60;steps.clear();metro();paint();$('go').textContent='Empezar'};
+const fmt=s=>{const a=Math.abs(s);return (s<0?'+':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0')};
+function paint(){$('time').textContent=fmt(left);const c=$('clock');c.classList.toggle('late',left<0);c.classList.toggle('warn',left>=0&&left<=300);
+$('ring').style.strokeDashoffset=C*Math.min(1,Math.max(0,1-left/total));
+$('tlabel').textContent=left<0?'tiempo extra':timer?(left<=300?'últimos minutos':'en curso'):left===total?'listo para empezar':'en pausa'}
+$('go').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('go').textContent='Seguir';$('clock').classList.remove('run')}else{timer=setInterval(()=>{left--;paint()},1000);$('go').textContent='Pausa';$('clock').classList.add('run')}paint()};
+$('reset').onclick=()=>{clearInterval(timer);timer=null;total=left=$('mins').value*60;steps.clear();metro();$('go').textContent='Empezar';$('clock').classList.remove('run');paint()};
 $('mins').onchange=()=>{if(!timer){total=left=$('mins').value*60;paint()}};
-function rub(){$('rub').innerHTML=R.map((r,i)=>`<label><input type="checkbox" id="r${i}" ${ticks.has(i)?'checked':''}><span>${r}</span></label>`).join('');score()}
-function score(){$('score').textContent=ticks.size+'/'+R.length}
-$('rub').onchange=e=>{const i=+e.target.id.slice(1);e.target.checked?ticks.add(i):ticks.delete(i);store.set('rub',[...ticks]);score()};
-$('tips').innerHTML=T.map(t=>`<div style="--c:${t[0]}"><h3>${t[1]}</h3><p style="margin:0">${t[2]}</p></div>`).join('');
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('ptext').textContent);$('copied').textContent='Copiado'}catch(e){$('copied').textContent='Seleccioná el texto y copialo a mano'}};
-show(Math.min(cur,P.length-1));metro();rub();paint();
+
+const V=["Arrancá marcando lo que sí hiciste.","Hay base. Elegí uno o dos puntos para la próxima.","Vas bien. Lo que falta se entrena repitiendo.","Muy sólido. Así se ve una buena entrevista.","Impecable. Estás para salir a la cancha."];
+function rub(){$('rub').innerHTML=R.map((r,i)=>`<label><input type="checkbox" id="r${i}" ${ticks.has(i)?'checked':''}><span class="tg"></span><span>${r}</span></label>`).join('');score(false)}
+function score(fx){const n=ticks.size;$('score').textContent=n+'/'+R.length;$('sbar').style.width=n/R.length*100+'%';$('verdict').textContent=V[Math.min(4,Math.floor(n/R.length*4.99))];if(fx&&n===R.length)burst()}
+$('rub').onchange=e=>{const i=+e.target.id.slice(1);e.target.checked?ticks.add(i):ticks.delete(i);store.set('rub',[...ticks]);score(true)};
+$('tips').innerHTML=T.map(t=>`<div style="--c:${t[0]}"><h3>${t[1]}</h3><p>${t[2]}</p></div>`).join('');
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('ptext').textContent);$('copied').textContent='¡Copiado!'}catch(e){$('copied').textContent='Seleccioná el texto y copialo a mano'}};
+
+/* confetti */
+function burst(){if(reduce)return;const cv=$('fx'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+const cols=['#3D7BFF','#22D3EE','#34D399','#FFB547','#EAF0FF'];const ps=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight*.6,vx:(Math.random()-.5)*16,vy:-Math.random()*16-6,r:Math.random()*6+3,c:cols[Math.random()*5|0],a:Math.random()*6}));let f=0;
+(function loop(){x.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<150)requestAnimationFrame(loop);else x.clearRect(0,0,cv.width,cv.height)})()}
+
+/* reveal + magnetic main button */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+if(!reduce&&matchMedia('(hover:hover)').matches){const b=$('go');b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.3}px,${(e.clientY-r.top-r.height/2)*.3}px)`});b.addEventListener('mouseleave',()=>b.style.transform='')}
+
+show(cur);metro();rub();paint();
 }
 </script>
 </body>
