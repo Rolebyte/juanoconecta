@@ -71,7 +71,9 @@ label{display:block;font-size:14px;color:var(--soft)}label>.fld,label>select{mar
 @media(max-width:600px){.item{grid-template-columns:minmax(0,1fr) 76px 44px}.item>select{grid-column:1/-1}}
 .ins{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.8fr) 44px;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
 .ins label{font-size:12px}
-.ins .c{grid-column:1/-1;font-size:14px;color:var(--soft)}
+.ins .c{grid-column:1/-1;font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.usar{border:1px solid var(--lila);background:var(--bg);color:var(--lila);border-radius:20px;padding:4px 12px;min-height:36px;font:500 14px Outfit,sans-serif;cursor:pointer}
+:root[data-theme=dark] .usar{color:#f0c9d8;border-color:#f0c9d8}
 @media(max-width:600px){.ins{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.ins .nm{grid-column:1/-2}.ins .x{grid-row:1;grid-column:3}.ins .pg{grid-column:1/-1}}
 .x{border:0;background:none;color:var(--soft);font-size:24px;cursor:pointer;min-height:44px;min-width:44px;border-radius:12px}
 .x:hover{background:var(--lila2);color:var(--bad)}
@@ -135,11 +137,12 @@ textarea{width:100%;min-height:160px;font:14px ui-monospace,monospace;border:1px
     <label>Nombre <div class="fld"><input id="pnombre" autocomplete="off"></div></label>
     <div class="pfoto"><img id="pimg" alt=""><div><button class="btn alt" id="cambiarFoto">Cambiar foto</button><input type="file" id="archivo" accept="image/*" hidden></div></div>
     <div id="receta" style="margin-top:8px"></div>
-    <div class="btns"><button class="btn alt" id="addUso">+ Sumar un insumo</button></div>
+    <div class="btns"><button class="btn alt" id="addUso">+ Sumar un insumo a esta vela</button></div>
     <div class="f2" style="margin-top:16px">
      <label>Tiempo para hacer una <div class="fld"><input id="pmin" type="number" inputmode="decimal" min="0"><span>minutos</span></div></label>
      <label>Precio que cobran hoy <div class="fld"><span>$</span><input id="pactual" type="number" inputmode="decimal" min="0" placeholder="Si ya la venden"></div></label>
     </div>
+    <div class="msg n" id="mini" style="color:var(--ink)"></div>
     <details><summary>Más opciones de este producto</summary>
      <div class="btns"><button class="btn alt" id="dup">Duplicar</button><button class="btn alt" id="del">Borrar este producto</button></div>
     </details>
@@ -278,7 +281,7 @@ function chips(){
 function receta(){
  const p=prod();
  const opts=sel=>S.insumos.map(i=>`<option value="${esc(i.id)}" ${i.id===sel?'selected':''}>${esc(i.nombre||'Sin nombre')}</option>`).join('');
- $('receta').innerHTML=p.usos.length?p.usos.map((u,k)=>`<div class="item"><select class="s" data-u="${k}" data-f="i" aria-label="Insumo">${opts(u.i)}</select><div class="fld"><input data-u="${k}" data-f="c" type="number" inputmode="decimal" min="0" value="${esc(u.c)}" aria-label="Cantidad"><span id="un${k}">${esc(base(ins(u.i))[0])}</span></div><span class="c" id="uc${k}"></span><button class="x" data-xu="${k}" aria-label="Quitar de la receta">×</button></div>`).join(''):'<p class="note">Todavía no tiene insumos. Súmenlos con el botón de abajo.</p>';
+ $('receta').innerHTML=p.usos.length?p.usos.map((u,k)=>`<div class="item"><select class="s" data-u="${k}" data-f="i" aria-label="Insumo">${opts(u.i)}</select><div class="fld"><input data-u="${k}" data-f="c" type="number" inputmode="decimal" min="0" value="${esc(u.c)}" aria-label="Cantidad"><span id="un${k}">${esc(base(ins(u.i))[0])}</span></div><span class="c" id="uc${k}"></span><button class="x" data-xu="${k}" aria-label="Quitar de la receta">×</button></div>`).join(''):'<div class="msg bad">Esta vela todavía no tiene insumos, por eso el precio sale bajo. Toquen <b>+ Sumar un insumo a esta vela</b>, elijan cuál es y pongan cuánto lleva. Si el insumo no está en la lista, primero cárguenlo en el paso 2.</div>';
  $('pnombre').value=p.nombre;foto();$('pmin').value=p.min;$('pactual').value=p.actual||'';
 }
 const FOTO0='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 50"><rect width="40" height="50" fill="#efdde3"/><rect x="13" y="20" width="14" height="22" rx="2" fill="#f2b544"/><path d="M20 9c4 5 4 8 0 10-4-2-4-5 0-10z" fill="#ff6a4d"/></svg>');
@@ -309,7 +312,8 @@ function update(){
  $('ley').innerHTML=parts.map(([l,v,c])=>`<span class="dot" style="background:${c}"></span><span>${l}</span><b>${fmt(v)}</b>`).join('');
  p.usos.forEach((u,k)=>{const i=ins(u.i),e=$('uc'+k),un=$('un'+k);if(e)e.textContent=fmt(n(u.c)*cu(i));if(un)un.textContent=base(i)[0]});
  S.insumos.forEach((i,k)=>{const e=$('ic'+k);if(!e)return;const v=cu(i),b=base(i)[0],used=S.productos.filter(q=>q.usos.some(u=>u.i===i.id)).length;
-  e.textContent=`Sale ${v<10?'$'+v.toLocaleString('es-AR',{maximumFractionDigits:2}):fmt(v)} ${({g:'el gramo',ml:'el ml',cm:'el cm',u:'cada una'})[b]}`+(used?` · lo usan ${used} producto${used>1?'s':''}`:'')});
+  const enEsta=p.usos.some(u=>u.i===i.id);
+  e.innerHTML=`<span>Sale ${v<10?'$'+v.toLocaleString('es-AR',{maximumFractionDigits:2}):fmt(v)} ${({g:'el gramo',ml:'el ml',cm:'el cm',u:'cada una'})[b]}${used?` · lo usan ${used} producto${used>1?'s':''}`:''}</span>`+(enEsta?'':`<button class="usar" data-usar="${esc(i.id)}">+ Usar en ${esc(p.nombre||'esta vela')}</button>`)});
  const a=n(p.actual);let m;
  if(a>0){const g=ganA(r,a);
   m=g<0?`<div class="msg bad">Con ${fmt(a)} están perdiendo ${fmt(-g)} por vela. No llega a cubrir lo que cuesta hacerla.</div>`
@@ -320,6 +324,7 @@ function update(){
  S.tramos.forEach((t,k)=>{const pu=rnd(r.precio*(1-n(t.p)/100)),g=ganA(r,pu),a1=$('tp'+k),a2=$('tg'+k);if(a1){a1.textContent=fmt(pu);a2.innerHTML=g<0?`<span class="warn">${fmt(g)}</span>`:fmt(g)}});
  const net=r.precio*(1-r.com)-r.mat-r.mano;
  $('eq').innerHTML=n(S.cfg.fijos)>0?(net>0?`Con este precio, para cubrir los gastos fijos del mes (${fmt(n(S.cfg.fijos))}) tienen que vender <b>${Math.ceil(n(S.cfg.fijos)/net)}</b> de estas velas. Las que vendan de ahí en más les dejan ganancia.`:'Con este precio no llegan a cubrir los gastos fijos: suban la ganancia.'):'';
+ $('mini').innerHTML=`Con lo que cargaron: les cuesta <b>${fmt(r.costo)}</b> y el precio sugerido es <b>${fmt(r.precio)}</b> (ganan ${fmt(r.gan)}).`;
  $('dn').textContent=p.nombre||'Sin nombre';$('dp').textContent=fmt(r.precio);$('dg').textContent='ganan '+fmt(r.gan)+' por vela';
  document.querySelectorAll('#chips button[data-p]').forEach(b=>{const q=S.productos.find(x=>x.id===b.dataset.p);if(q)b.querySelector('small').textContent=fmt(calc(q).precio)});
  document.querySelectorAll('#pre button').forEach(b=>b.classList.toggle('on',n(S.cfg.margen)===+b.dataset.m));
@@ -346,13 +351,14 @@ document.addEventListener('input',e=>{
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;const d=t.dataset,p=prod();
  if(d.p){S.sel=d.p;all();document.querySelector('#chips .on')?.scrollIntoView?.({inline:'nearest',block:'nearest'});return}
+ if(d.usar){p.usos.push({i:d.usar,c:1});receta();update();const q=document.querySelector(`[data-u="${p.usos.length-1}"][data-f="c"]`);q?.scrollIntoView({block:'center'});q?.focus();q?.select();toast('Listo. Ahora pongan cuánto lleva esta vela.');return}
  if(d.m){S.cfg.margen=+d.m;$('margen').value=d.m;update();return}
  if(d.xu!==undefined){antes();const nm=ins(p.usos[+d.xu].i)?.nombre||'El insumo';p.usos.splice(+d.xu,1);receta();update();toast(nm+' salió de la receta.',1);return}
  if(d.xi!==undefined){antes();const i=S.insumos[+d.xi];const used=S.productos.filter(q=>q.usos.some(u=>u.i===i.id)).length;S.insumos.splice(+d.xi,1);S.productos.forEach(q=>q.usos=q.usos.filter(u=>u.i!==i.id));all();toast((i.nombre||'El insumo')+' se borró'+(used?` y salió de ${used} receta${used>1?'s':''}.`:'.'),1);return}
  switch(t.id){
   case 'cambiarFoto':$('archivo').click();break;
   case 'addProd':{const q={id:uid('p'),nombre:'Producto nuevo',min:10,actual:0,usos:[]};S.productos.push(q);S.sel=q.id;all();$('pnombre').focus();$('pnombre').select();break}
-  case 'addUso':{if(!S.insumos.length){toast('Primero carguen un insumo en el paso 2.');break}const libre=S.insumos.find(i=>!p.usos.some(u=>u.i===i.id))||S.insumos[0];p.usos.push({i:libre.id,c:1});receta();update();document.querySelector(`[data-u="${p.usos.length-1}"][data-f="c"]`)?.focus();break}
+  case 'addUso':{if(!S.insumos.length){toast('Primero carguen un insumo en el paso 2.');break}const libre=S.insumos.find(i=>!p.usos.some(u=>u.i===i.id))||S.insumos[0];p.usos.push({i:libre.id,c:1});receta();update();const q=document.querySelector(`[data-u="${p.usos.length-1}"][data-f="c"]`);q?.focus();q?.select();toast('Elijan el insumo y pongan cuánto lleva.');break}
   case 'addIns':S.insumos.push({id:uid('i'),nombre:'',precio:0,cant:1,unidad:'u'});insumos();receta();update();document.querySelector(`[data-i="${S.insumos.length-1}"][data-f="nombre"]`)?.focus();break;
   case 'dup':{const q=clone(p);q.id=uid('p');q.nombre+=' (copia)';S.productos.push(q);S.sel=q.id;all();toast('Listo, ahora están en la copia.');break}
   case 'del':if(S.productos.length>1){antes();const nm=p.nombre;S.productos=S.productos.filter(q=>q.id!==p.id);S.sel=S.productos[0].id;all();toast(nm+' se borró.',1)}else toast('Tiene que quedar al menos un producto.');break;
