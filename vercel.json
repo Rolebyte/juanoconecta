@@ -18,6 +18,10 @@
       "destination": "/api/$1"
     },
     {
+      "source": "/muestras/legales-rafaela",
+      "destination": "/muestras/legales-rafaela.html"
+    },
+    {
       "source": "/prompts-navidad",
       "destination": "/api/clic?descarga=prompts-navidad"
     },
