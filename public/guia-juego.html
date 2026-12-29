@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Los 8 pedidos para tu videojuego</title>
+<meta name="claude:search" content="Guía gratis con los ocho pedidos, en orden, para que un videojuego hecho con Claude en three.js pase de dibujo plano a película. Cada pedido trae el texto listo para copiar y una foto de antes y después. Estética urbana nocturna con neón cian.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b1022;color:#eef2ff;font:17px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:28px 18px 70px;position:relative}
+.logo{height:32px}
+h1{font-weight:900;font-size:clamp(32px,6vw,50px);line-height:1.05;margin:26px 0 14px}
+h1 b{color:#22D3EE}
+.lead{max-width:62ch;opacity:.9}
+.ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:26px 0 34px}
+.ab figure{margin:0}.ab img{width:100%;border-radius:14px;display:block;aspect-ratio:9/16;object-fit:cover}
+.ab figcaption{font-weight:700;font-size:14px;margin-top:6px;opacity:.8}
+h2{font-size:22px;margin:40px 0 8px}
+.step{border-top:1px solid #ffffff1f;padding:22px 0}
+.step h3{margin:0 0 4px;font-size:21px;font-weight:900}.step h3 span{color:#FFD23F;margin-right:10px}
+.step p{margin:4px 0 10px;opacity:.85;max-width:64ch}
+pre{white-space:pre-wrap;background:#141b36;border-radius:12px;padding:14px 16px;font:15px/1.55 Montserrat,sans-serif;margin:0}
+button{font:700 15px Montserrat,sans-serif;background:#22D3EE;color:#05101f;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;margin-top:10px}
+button:focus-visible{outline:3px solid #fff}
+.tips li{margin:6px 0}
+.wm{position:fixed;right:-70px;bottom:-50px;width:380px;opacity:.07;pointer-events:none}
+footer{margin-top:44px;font-size:15px;opacity:.85}
+</style></head><body>
+<img class="wm" src="/img/guia-juego/isologo.svg" alt="">
+<main>
+<img class="logo" src="/img/guia-juego/logo.png" alt="JuanoConecta">
+<h1>Los 8 pedidos para que tu juego pase de <b>dibujo</b> a película</h1>
+<p class="lead">Es la misma receta que usé en el reel del juego de graffitis. No le pidas a Claude "hacelo realista": pedile estas ocho cosas, de a una y en este orden. Cada pedido se apoya en el anterior.</p>
+<div class="ab">
+<figure><img src="/img/guia-juego/antes.jpg" alt="El juego en su primera versión: calle de colores planos y un personaje de bloques"><figcaption>La primera versión</figcaption></figure>
+<figure><img src="/img/guia-juego/despues.jpg" alt="El mismo juego después de los 8 pedidos: calle mojada de noche con neones y la pieza ROLEONE en la pared"><figcaption>Ocho pedidos después</figcaption></figure>
+</div>
+
+<h2>Antes de arrancar</h2>
+<p>Pedile el juego base. Por ejemplo:</p>
+<pre id="p0">Armame un juego en three.js en un solo archivo HTML: un personaje corre solo por una calle larga de una ciudad, con edificios a los costados y la cámara siguiéndolo desde atrás. Por ahora con formas simples y colores planos.</pre>
+<button data-c="p0">Copiar</button>
+
+<div id="steps"></div>
+
+<h2>Tres consejos</h2>
+<ul class="tips">
+<li>Un pedido por mensaje. Probá el juego y recién ahí mandá el siguiente.</li>
+<li>Si algo se rompe, decile qué ves ("se puso todo negro", "el personaje desapareció") y pedile que lo arregle sin tocar lo anterior.</li>
+<li>Si la compu se pone lenta, pedile que baje la cantidad de objetos o la calidad de las sombras.</li>
+</ul>
+
+<footer>Hecho por JuanoConecta. ¿Te sirvió? Contame en los comentarios qué juego armaste.</footer>
+</main>
+<script>{
+const S=[
+['Procedural Instancing','Llena el mundo de objetos sin que el juego se ponga lento.','Usá InstancedMesh para llenar la calle con cientos de objetos: tachos, autos estacionados, postes y cables. Repartilos al azar con una semilla fija, variando tamaño y rotación, sin que bajen los cuadros por segundo.'],
+['Point Lights','Cambia la luz plana por faroles y sombras de verdad.','Sacá la luz plana. Hacelo de noche, con luz ambiente muy baja, y poné faroles con PointLight o SpotLight cada tantos metros. Sumá sombras suaves (PCFSoftShadowMap), solo en las luces más cercanas al personaje.'],
+['Rigged 3D Mesh','Le da huesos al personaje para que corra de verdad.','Reemplazá el personaje de bloques por un modelo GLB con esqueleto y animaciones de correr y de pintar (buscá uno gratis con licencia CC0). Usá AnimationMixer y cambiá de animación cuando llega a la pared.'],
+['PBR Textures','Hace que cada material reaccione distinto a la luz.','Pasá todos los materiales a MeshStandardMaterial con mapa de color, de relieve (normal) y de rugosidad: ladrillo en las paredes, chapa en las persianas y asfalto en el piso. Que cada superficie refleje la luz de forma distinta.'],
+['Planar Reflections','Moja la calle.','Mojá la calle: usá Reflector de three.js en el piso con charcos (alphaMap) que reflejen los faroles y los carteles, y dejá el resto del asfalto apenas brillante.'],
+['Emissive Bloom','Prende los neones.','Agregá carteles de neón con materiales emissive y un postproceso UnrealBloomPass para que brillen y se reflejen en los charcos, sin quemar el resto de la imagen.'],
+['Volumetric Light','Mete niebla, rayos de luz y lluvia.','Sumá niebla con FogExp2, conos de luz debajo de cada farol con blending aditivo y una lluvia fina con Points que caiga en diagonal.'],
+['Color Grading','Lo convierte en una película.','Terminá con un pase de color: ACESFilmic tone mapping y un ShaderPass con más contraste, tono azul verdoso en las sombras y naranja en las luces, viñeta suave y un poco de grano.']];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('steps').innerHTML=S.map(([n,d,p],i)=>`<div class="step"><h3><span>${i+1}/8</span>${esc(n)}</h3><p>${esc(d)}</p><pre id="s${i}">${esc(p)}</pre><button data-c="s${i}">Copiar</button></div>`).join('');
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-c]');if(!b)return;try{await navigator.clipboard.writeText(document.getElementById(b.dataset.c).textContent);b.textContent='Copiado'}catch(x){b.textContent='Seleccioná y copiá a mano'}setTimeout(()=>b.textContent='Copiar',1800)});
+}</script>
+</body></html>

@@ -18,6 +18,10 @@
       "destination": "/api/$1"
     },
     {
+      "source": "/guia-juego",
+      "destination": "/guia-juego.html"
+    },
+    {
       "source": "/muestras/legales-rafaela",
       "destination": "/muestras/legales-rafaela.html"
     },
