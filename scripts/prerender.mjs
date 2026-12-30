@@ -23,7 +23,6 @@ const RUTAS = [
   '/capacitaciones',
   '/web-para-alojamientos-cordoba',
   '/webs-y-redes-region-rafaela',
-  '/mx',
   '/privacidad',
   '/adviento',
   '/prensa',

@@ -31,7 +31,7 @@ const SobreJuanoConecta = paginaDiferida(() => import('./pages/SobreJuanoConecta
 const Opinion = paginaDiferida(() => import('./pages/Opinion'))
 const WebAlojamientosCordoba = paginaDiferida(() => import('./pages/WebAlojamientosCordoba'))
 const RegionRafaela = paginaDiferida(() => import('./pages/RegionRafaela'))
-const Mexico = paginaDiferida(() => import('./pages/Mexico'))
+// México en pausa (Juan, 30/12): src/pages/Mexico.jsx queda guardada; /mx redirige al inicio (vercel.json).
 import OpinionesNx from './components/home/OpinionesNx'
 const Privacidad = paginaDiferida(() => import('./pages/Privacidad'))
 const Adviento = paginaDiferida(() => import('./pages/Adviento'))
@@ -172,7 +172,6 @@ const DIFERIDAS = [
   ['/capacitaciones', CapacitacionesInstituciones],
   ['/web-para-alojamientos-cordoba', WebAlojamientosCordoba],
   ['/webs-y-redes-region-rafaela', RegionRafaela],
-  ['/mx', Mexico],
   ['/material', Material],
   ['/material/:slug', Material],
   ['/opinion', Opinion],
@@ -214,7 +213,6 @@ export function AppRoutes() {
         <Route path="/capacitaciones" element={<CapacitacionesInstituciones />} />
         <Route path="/web-para-alojamientos-cordoba" element={<WebAlojamientosCordoba />} />
         <Route path="/webs-y-redes-region-rafaela" element={<RegionRafaela />} />
-        <Route path="/mx" element={<Mexico />} />
         <Route path="/material" element={<Material />} />
         <Route path="/material/:slug" element={<Material />} />
         <Route path="/opinion" element={<Opinion />} />

@@ -5,7 +5,7 @@ const columnas = [
   },
   {
     titulo: 'Servicios',
-    links: [['Página web para comercios', '/pagina-web-para-comercios'], ['Asistente de IA para WhatsApp', '/asistente-ia-whatsapp'], ['Perfil de Google', '/perfil-de-google-para-negocios'], ['Capacitaciones para instituciones', '/capacitaciones'], ['Webs para alojamientos en Córdoba', '/web-para-alojamientos-cordoba'], ['Asistente de WhatsApp para México', '/mx'], ['Diseño y marca', '/#servicios'], ['Community Manager Rafaela', '/community-manager-rafaela'], ['Publicidad en Instagram', '/publicidad-instagram-rafaela']],
+    links: [['Página web para comercios', '/pagina-web-para-comercios'], ['Asistente de IA para WhatsApp', '/asistente-ia-whatsapp'], ['Perfil de Google', '/perfil-de-google-para-negocios'], ['Capacitaciones para instituciones', '/capacitaciones'], ['Webs para alojamientos en Córdoba', '/web-para-alojamientos-cordoba'], ['Diseño y marca', '/#servicios'], ['Community Manager Rafaela', '/community-manager-rafaela'], ['Publicidad en Instagram', '/publicidad-instagram-rafaela']],
   },
   {
     titulo: 'Recursos',
