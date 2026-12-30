@@ -219,7 +219,7 @@ export default function Mexico() {
           <SectionTitle eyebrow="Te suena" title="Vendes por WhatsApp, pero WhatsApp no espera" />
           <div className="grid md:grid-cols-3 gap-5">
             {PROBLEMAS.map((p, i) => (
-              <Reveal key={p.titulo} delay={i * 0.08} className="rounded-3xl border border-white/10 bg-[#0F1629] p-7">
+              <Reveal key={p.titulo} delay={i * 0.08} className="border-t border-white/15 pt-6">
                 <h3 className="text-lg font-bold text-crema">{p.titulo}</h3>
                 <p className="text-crema/55 leading-relaxed mt-2 text-[15px]">{p.texto}</p>
               </Reveal>
@@ -259,8 +259,7 @@ export default function Mexico() {
           <SectionTitle eyebrow="Cómo funciona" title="De tu mensaje a tu asistente funcionando en 7 días" />
           <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {PASOS.map((p, i) => (
-              <Reveal as="li" key={p.titulo} delay={i * 0.08} className="rounded-3xl border border-white/10 bg-[#0F1629] p-7">
-                <span className="font-bold text-sm tabular-nums text-teal">Paso {i + 1}</span>
+              <Reveal as="li" key={p.titulo} delay={i * 0.08} className="border-t border-white/15 pt-6">
                 <h3 className="text-lg font-bold text-crema mt-3">{p.titulo}</h3>
                 <p className="text-crema/55 leading-relaxed mt-2 text-[15px]">{p.texto}</p>
               </Reveal>
@@ -288,7 +287,7 @@ export default function Mexico() {
           <SectionTitle center eyebrow="Preguntas frecuentes" title="Lo que más me preguntan" />
           <div className="grid gap-3">
             {PREGUNTAS.map((p) => (
-              <details key={p.q} className="group rounded-2xl border border-white/10 bg-[#0F1629] px-6 py-5">
+              <details key={p.q} className="group border-b border-white/10 py-5">
                 <summary className="cursor-pointer list-none flex justify-between items-center gap-4 font-semibold text-crema">
                   {p.q}<span className="text-acento text-xl transition-transform group-open:rotate-45">+</span>
                 </summary>

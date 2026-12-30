@@ -24,9 +24,9 @@ export default function EnLosMedios({ limite, conLinkPrensa = false, className =
               <h3 className="text-crema text-2xl md:text-[2rem] font-extrabold tracking-[-0.02em] leading-[1.1] mt-2">{n.titulo}</h3>
               <p className="text-crema/60 mt-3 leading-relaxed max-w-xl flex-1">{n.resumen}</p>
               <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
-                <a href={`/prensa#${n.slug}`} className="font-semibold text-[15px] underline underline-offset-[6px] decoration-white/30 hover:decoration-crema">Leer la nota</a>
+                <a href={`/prensa#${n.slug}`} className="font-semibold text-[15px] subrayado">Leer la nota</a>
                 {n.link && (
-                  <a href={n.link.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-[15px] underline underline-offset-[6px] decoration-white/30 hover:decoration-crema">
+                  <a href={n.link.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-[15px] subrayado">
                     {n.link.texto}
                   </a>
                 )}
@@ -36,7 +36,7 @@ export default function EnLosMedios({ limite, conLinkPrensa = false, className =
         </div>
         {conLinkPrensa && (
           <div className="mt-12 border-t border-white/10 pt-6">
-            <a href="/prensa" className="text-sm font-semibold text-crema/70 underline underline-offset-4 decoration-white/30 hover:decoration-crema">Ver todas las notas</a>
+            <a href="/prensa" className="text-sm font-semibold text-crema/70 subrayado">Ver todas las notas</a>
           </div>
         )}
       </div>

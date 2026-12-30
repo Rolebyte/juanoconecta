@@ -18,7 +18,7 @@ const ORGANIZADORES = [
 ]
 
 const publicos = [
-  { titulo: 'Emprendedores', texto: 'Para crear contenido, vender por redes y ordenar su negocio sin gastar de más.' },
+  { titulo: 'Emprendedores', texto: 'Para crear contenido, mostrar lo que venden en redes y ordenar su negocio sin gastar de más.' },
   { titulo: 'Comercios', texto: 'Para atender mejor por WhatsApp, promocionar ofertas y ahorrar tiempo en tareas repetidas.' },
   { titulo: 'Profesionales independientes', texto: 'Para responder consultas, armar presupuestos y mostrar sus servicios en menos tiempo.' },
   { titulo: 'Socios de cámaras', texto: 'Para que la cámara les ofrezca algo práctico y cercano, que se note en el día a día de cada negocio.' },
@@ -87,7 +87,7 @@ export default function CapacitacionesInstituciones() {
     <div className="bg-fondo text-crema min-h-screen">
       <Helmet>
         <title>Capacitaciones en IA para emprendedores | JuanoConecta</title>
-        <meta name="description" content="Charlas y talleres de IA para que emprendedores y comercios vendan más y ahorren tiempo. Para municipios, comunas y cámaras de Rafaela y la región." />
+        <meta name="description" content="Charlas y talleres de IA para que emprendedores y comercios atiendan mejor, se muestren bien y ahorren tiempo. Para municipios, comunas y cámaras, presenciales o virtuales." />
         <link rel="canonical" href="https://juanoconecta.ar/capacitaciones" />
         <meta property="og:title" content="Capacitaciones en IA para emprendedores y comercios | JuanoConecta" />
         <meta property="og:url" content="https://juanoconecta.ar/capacitaciones" />
@@ -106,12 +106,12 @@ export default function CapacitacionesInstituciones() {
       <section className="pt-40 pb-24 px-6 relative overflow-hidden">
         <GridGlow />
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }} className="relative max-w-4xl mx-auto text-center">
-          <Eyebrow>Municipios · Comunas · Cámaras</Eyebrow>
+          <Eyebrow>Para municipios, comunas y cámaras</Eyebrow>
           <h1 className="text-4xl md:text-7xl font-bold leading-[1.05] tracking-tight mt-6 mb-6" style={{ textWrap: 'balance' }}>
             Llevá la <span className="text-acento">inteligencia artificial</span> a los emprendedores de tu localidad
           </h1>
           <p className="text-crema/60 text-lg md:text-xl leading-relaxed max-w-2xl mx-auto mb-10">
-            Charlas y talleres prácticos para que emprendedores y comercios vendan más, atiendan mejor y ahorren tiempo con IA. Para municipios, comunas y cámaras de Rafaela y toda la región.
+            Charlas y talleres prácticos para que emprendedores y comercios atiendan mejor, se muestren bien y ahorren tiempo con IA. Para municipios, comunas y cámaras, en forma presencial o virtual.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <BtnPrimary href={WA_PROPUESTA} external>Pedir una propuesta para mi localidad</BtnPrimary>
@@ -128,10 +128,10 @@ export default function CapacitacionesInstituciones() {
             <img src="/img/capacitaciones/jornada-ccirr-2.webp" alt="Participantes sonriendo durante la capacitación Emprender con IA" loading="lazy" width="960" height="1200" className="w-full rounded-3xl border border-white/10 object-cover aspect-[4/5] mt-10" />
           </Reveal>
           <div>
-            <SectionTitle eyebrow="Experiencia real" title="Ya lo hicimos en el Centro Comercial e Industrial de Rafaela" sub="En octubre de 2026 dimos “Emprender con IA” para el Programa de Mentorías para el Desarrollo Emprendedor del CCIRR. Así lo calificaron los participantes." />
+            <SectionTitle eyebrow="Experiencia real" title="Ya lo hicimos en el Centro Comercial e Industrial de Rafaela" sub="Dimos “Emprender con IA” para el Programa de Mentorías para el Desarrollo Emprendedor del CCIRR. Así lo calificaron los participantes." />
             <div className="grid grid-cols-3 gap-3">
               {resultados.map((r) => (
-                <div key={r.valor} className="rounded-2xl border border-white/10 bg-[#0F1629] p-4">
+                <div key={r.valor} className="border-t border-white/15 pt-4">
                   <div className="text-2xl md:text-3xl font-bold text-acento tabular-nums">{r.valor}</div>
                   <p className="text-crema/55 text-xs md:text-sm leading-snug mt-2">{r.texto}</p>
                 </div>
@@ -143,8 +143,6 @@ export default function CapacitacionesInstituciones() {
               <div className="flex flex-wrap gap-2">
                 {ORGANIZADORES.map((o, i) => (
                   <motion.span key={o.nombre}
-                    initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-                    transition={{ duration: 0.45, delay: 0.15 + i * 0.12 }}
                     className="inline-flex flex-col rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 hover:border-acento/40 transition-colors duration-300">
                     <span className="text-crema text-sm font-semibold">{o.nombre}</span>
                     {o.detalle && <span className="text-crema/45 text-xs">{o.detalle}</span>}
@@ -157,7 +155,7 @@ export default function CapacitacionesInstituciones() {
         <div className="max-w-6xl mx-auto mt-20">
           <Reveal className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-8">
             <div>
-              <Eyebrow>7 de octubre · SUM del CCIRR</Eyebrow>
+              <Eyebrow>Emprender con IA, en el CCIRR</Eyebrow>
               <h3 className="text-2xl md:text-4xl font-bold text-crema mt-4 tracking-tight">Así fue la jornada</h3>
             </div>
             <p className="text-crema/45 text-sm">Tocá una foto para verla en grande.</p>
@@ -174,8 +172,7 @@ export default function CapacitacionesInstituciones() {
             {publicos.map((p, i) => (
               <Reveal key={p.titulo} delay={i * 0.08} className="h-full">
                 <GlowCard className="h-full" inner="p-7">
-                  <span className="text-acento font-bold text-sm tabular-nums">0{i + 1}</span>
-                  <h3 className="text-xl font-bold text-crema mt-4">{p.titulo}</h3>
+                  <h3 className="text-xl font-bold text-crema">{p.titulo}</h3>
                   <p className="text-crema/55 leading-relaxed mt-3 text-[15px]">{p.texto}</p>
                 </GlowCard>
               </Reveal>
@@ -186,15 +183,13 @@ export default function CapacitacionesInstituciones() {
 
       {/* Módulos */}
       <section className="py-24 px-6 relative overflow-hidden bg-[#080C18]">
-        <div className="absolute -left-40 top-20 w-[480px] h-[480px] rounded-full bg-acento/10 blur-[120px] pointer-events-none" />
         <div className="relative max-w-6xl mx-auto">
           <SectionTitle eyebrow="Módulos" title="Elegí el foco según tu gente" sub="Todas las capacitaciones arrancan desde cero con herramientas gratuitas. Después, la institución elige en qué profundizar, y puede repetir con otro módulo." />
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {modulos.map((m, i) => (
               <Reveal key={m.titulo} delay={i * 0.08} className="h-full">
                 <GlowCard className="h-full" inner="p-7">
-                  <span className="text-acento font-bold text-sm tabular-nums">0{i + 1}</span>
-                  <h3 className="text-xl font-bold text-crema mt-4">{m.titulo}</h3>
+                  <h3 className="text-xl font-bold text-crema">{m.titulo}</h3>
                   <ul className="mt-4 grid gap-2">
                     {m.items.map((it) => (
                       <li key={it} className="flex gap-2 items-start text-crema/65 text-[15px] leading-snug"><Check />{it}</li>
@@ -216,10 +211,9 @@ export default function CapacitacionesInstituciones() {
               <Reveal key={f.n} delay={i * 0.1} className="h-full">
                 <GlowCard className="h-full" inner="p-8 flex flex-col">
                   <div className="flex items-center justify-between">
-                    <span className="text-5xl font-bold tabular-nums text-transparent [-webkit-text-stroke:1px_rgba(234,240,255,0.35)] group-hover:[-webkit-text-stroke:1px_#3D7BFF] transition-all">{f.n}</span>
-                    <span className="rounded-full border border-teal/40 text-teal text-xs font-semibold px-3 py-1">{f.duracion}</span>
+                    <span className="text-teal text-sm font-semibold">{f.duracion}</span>
                   </div>
-                  <h3 className="text-2xl font-bold text-crema mt-6">{f.titulo}</h3>
+                  <h3 className="text-2xl font-bold text-crema mt-3">{f.titulo}</h3>
                   <p className="text-crema/55 leading-relaxed mt-3">{f.texto}</p>
                 </GlowCard>
               </Reveal>
@@ -236,8 +230,7 @@ export default function CapacitacionesInstituciones() {
             {incluye.map((x, i) => (
               <Reveal key={x.titulo} delay={i * 0.08} className="h-full">
                 <GlowCard className="h-full" inner="p-7">
-                  <Check />
-                  <h3 className="text-lg font-bold text-crema mt-4">{x.titulo}</h3>
+                  <h3 className="text-lg font-bold text-crema">{x.titulo}</h3>
                   <p className="text-crema/55 leading-relaxed mt-2 text-[15px]">{x.texto}</p>
                 </GlowCard>
               </Reveal>
@@ -279,7 +272,6 @@ export default function CapacitacionesInstituciones() {
             {pasos.map((p, i) => (
               <Reveal key={p.titulo} delay={i * 0.1} className="h-full">
                 <GlowCard className="h-full" inner="p-7">
-                  <span className="w-12 h-12 rounded-2xl bg-fondo border border-acento/50 text-acento font-bold flex items-center justify-center shadow-[0_0_30px_-6px_rgba(61,123,255,0.8)]">0{i + 1}</span>
                   <h3 className="text-lg font-bold text-crema mt-5">{p.titulo}</h3>
                   <p className="text-crema/55 leading-relaxed mt-2 text-[15px]">{p.texto}</p>
                 </GlowCard>
@@ -295,7 +287,7 @@ export default function CapacitacionesInstituciones() {
           <SectionTitle center eyebrow="Preguntas frecuentes" title="Lo que suelen preguntarnos" />
           <div className="grid gap-3">
             {preguntas.map((p) => (
-              <details key={p.q} className="group rounded-2xl border border-white/10 bg-[#0F1629] px-6 py-5">
+              <details key={p.q} className="group border-b border-white/10 py-5">
                 <summary className="cursor-pointer list-none flex justify-between items-center gap-4 font-semibold text-crema">
                   {p.q}<span className="text-acento text-xl transition-transform group-open:rotate-45">+</span>
                 </summary>
@@ -308,7 +300,7 @@ export default function CapacitacionesInstituciones() {
 
       {/* CTA */}
       <section className="py-24 px-6">
-        <div className="relative max-w-6xl mx-auto overflow-hidden rounded-[2.5rem] border border-acento/30 bg-gradient-to-br from-[#16245A] via-[#121A30] to-[#0B1020] px-6 py-16 md:px-16 md:py-20 text-center">
+        <div className="relative max-w-6xl mx-auto border-t border-white/10 pt-16 md:pt-20 text-center">
           <GridGlow />
           <div className="relative">
             <h2 className="text-3xl md:text-5xl font-bold tracking-tight max-w-3xl mx-auto" style={{ textWrap: 'balance' }}>¿Querés llevar la IA a los emprendedores de tu localidad?</h2>

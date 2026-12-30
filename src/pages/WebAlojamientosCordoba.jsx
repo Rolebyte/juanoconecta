@@ -212,7 +212,7 @@ export default function WebAlojamientosCordoba() {
           alt="Valle verde entre las sierras de Córdoba" fetchpriority="high" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#0B1020]/85 via-[#0B1020]/75 to-[#0B1020]" />
         <div className="relative max-w-4xl mx-auto text-center">
-          <Eyebrow>Punilla · Carlos Paz · Calamuchita · Traslasierra</Eyebrow>
+          <Eyebrow>Punilla, Carlos Paz, Calamuchita y Traslasierra</Eyebrow>
           <h1 className="text-4xl md:text-6xl font-bold leading-[1.05] tracking-tight mt-6 mb-6" style={{ textWrap: 'balance' }}>
             Web para cabañas y alojamientos en las Sierras de Córdoba
           </h1>
@@ -234,7 +234,7 @@ export default function WebAlojamientosCordoba() {
             sub="Nos encargamos de la parte técnica para que vos sigas haciendo lo que mejor sabés: recibir bien a la gente." />
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {INCLUYE.map((it, i) => (
-              <Reveal key={it.titulo} delay={i * 0.06} className="rounded-3xl border border-white/10 bg-[#0F1629] p-7">
+              <Reveal key={it.titulo} delay={i * 0.06} className="border-t border-white/15 pt-6">
                 <div className="flex gap-3 items-start">
                   <Check />
                   <div>
@@ -286,9 +286,9 @@ export default function WebAlojamientosCordoba() {
           </div>
           <Reveal className="mt-6">
             <div className="rounded-2xl border border-dashed border-teal/40 px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <p className="text-crema/85"><span className="font-bold text-teal">9 unidades o más · </span>hoteles y complejos grandes: te armamos un presupuesto a medida.</p>
+              <p className="text-crema/85"><span className="font-bold text-teal">9 unidades o más: </span>hoteles y complejos grandes: te armamos un presupuesto a medida.</p>
               <a href={WA('Hola Juan, tengo un alojamiento de 9 unidades o más en Córdoba y quiero un presupuesto de web.')} target="_blank" rel="noopener noreferrer"
-                aria-label="web alojamientos: 9 o más" className="text-sm font-semibold text-teal hover:text-white transition-colors whitespace-nowrap">Pedir presupuesto →</a>
+                aria-label="web alojamientos: 9 o más" className="text-sm font-semibold text-teal hover:text-white transition-colors whitespace-nowrap">Pedir presupuesto</a>
             </div>
           </Reveal>
           <p className="text-crema/40 text-xs mt-4">Precios en pesos argentinos. Mantenimiento opcional Web al Día: $25.000 por mes (cambios de tarifas, fotos y disponibilidad en 48 h y reporte mensual de visitas y clics a WhatsApp).</p>
@@ -302,7 +302,7 @@ export default function WebAlojamientosCordoba() {
             sub="Cada valle tiene su huésped. La web se arma pensando en qué busca quien viaja a tu zona." />
           <div className="grid lg:grid-cols-3 gap-5">
             {ZONAS.map((z, i) => (
-              <Reveal key={z.nombre} delay={i * 0.08} className="rounded-3xl border border-white/10 bg-[#0F1629] p-7">
+              <Reveal key={z.nombre} delay={i * 0.08} className="border-t border-white/15 pt-6">
                 <h3 className="text-2xl font-bold text-crema">Valle de {z.nombre}</h3>
                 <p className="text-crema/65 leading-relaxed mt-3">{z.texto}</p>
                 <p className="text-crema/40 text-sm leading-relaxed mt-5">{z.lugares}.</p>
@@ -318,8 +318,7 @@ export default function WebAlojamientosCordoba() {
           <SectionTitle eyebrow="Cómo funciona" title="De tu mensaje a tu web publicada en 10 días" />
           <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {PASOS.map((p, i) => (
-              <Reveal as="li" key={p.titulo} delay={i * 0.08} className="rounded-3xl border border-white/10 bg-[#0F1629] p-7">
-                <span className="font-bold text-sm tabular-nums text-teal">Paso {i + 1}</span>
+              <Reveal as="li" key={p.titulo} delay={i * 0.08} className="border-t border-white/15 pt-6">
                 <h3 className="text-lg font-bold text-crema mt-3">{p.titulo}</h3>
                 <p className="text-crema/55 leading-relaxed mt-2 text-[15px]">{p.texto}</p>
               </Reveal>
@@ -336,13 +335,13 @@ export default function WebAlojamientosCordoba() {
           <SectionTitle center eyebrow="Preguntas frecuentes" title="Lo que más nos preguntan los dueños de alojamientos" />
           <div className="grid gap-3">
             {PREGUNTAS.map((p) => (
-              <details key={p.q} className="group rounded-2xl border border-white/10 bg-[#0F1629] px-6 py-5">
+              <details key={p.q} className="group border-b border-white/10 py-5">
                 <summary className="cursor-pointer list-none flex justify-between items-center gap-4 font-semibold text-crema">
                   {p.q}<span className="text-acento text-xl transition-transform group-open:rotate-45">+</span>
                 </summary>
                 <p className="text-crema/60 leading-relaxed mt-3">
                   {p.a}
-                  {p.q.startsWith('¿Hay algo más económico') && <> <a href="/perfil-de-google-para-negocios" className="text-teal hover:text-white underline underline-offset-4">Ver el Perfil de Google</a>.</>}
+                  {p.q.startsWith('¿Hay algo más económico') && <> <a href="/perfil-de-google-para-negocios" className="text-teal hover:text-white subrayado">Ver el Perfil de Google</a>.</>}
                 </p>
               </details>
             ))}
@@ -352,7 +351,7 @@ export default function WebAlojamientosCordoba() {
 
       {/* CTA */}
       <section className="py-24 px-6">
-        <div className="relative max-w-6xl mx-auto overflow-hidden rounded-[2.5rem] border border-white/10 bg-gradient-to-br from-[#14244A] via-[#121A30] to-[#0B1020] px-6 py-16 md:px-16 md:py-20 text-center">
+        <div className="relative max-w-6xl mx-auto border-t border-white/10 pt-16 md:pt-20 text-center">
           <GridGlow />
           <div className="relative">
             <h2 className="text-3xl md:text-5xl font-bold tracking-tight max-w-3xl mx-auto" style={{ textWrap: 'balance' }}>¿Querés ver cómo quedaría la web de tu alojamiento?</h2>

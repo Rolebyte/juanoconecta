@@ -12,20 +12,24 @@ export function Eyebrow({ children, className = '' }) {
   return <p className={`text-teal text-sm font-semibold ${className}`}>{children}</p>
 }
 
-// Bloque plano, sin brillo ni borde de degradé.
+// Lavada 2027: ya no es una tarjeta. Es un bloque abierto con una línea arriba, como los pasos
+// del inicio, para no caer en "todo en tarjetas". El padding de adentro solo queda arriba.
 export function GlowCard({ children, className = '', inner = '' }) {
+  const sinCaja = inner.replace(/\bp-(\d+)\b/g, 'pt-$1').replace(/\bp[xb]-\d+\b/g, '')
   return (
-    <div className={`group relative rounded-2xl border border-white/10 bg-[#0F1629] transition-colors duration-300 hover:border-white/25 ${className}`}>
-      <div className={`relative h-full ${inner}`}>{children}</div>
+    <div className={`group relative border-t border-white/15 ${className}`}>
+      <div className={`relative h-full ${sinCaja}`}>{children}</div>
     </div>
   )
 }
 
+// Lavada 2027: sin etiqueta chica sobre cada título (señal de web hecha con IA). Se acepta
+// eyebrow para no tocar las llamadas, pero no se muestra.
+// eslint-disable-next-line no-unused-vars
 export function SectionTitle({ eyebrow, title, sub, center = false }) {
   return (
     <div className={`max-w-3xl ${center ? 'mx-auto text-center' : ''} mb-14`}>
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className="text-[2rem] md:text-5xl font-extrabold text-crema mt-3 leading-[1.05] tracking-[-0.03em]" style={{ textWrap: 'balance' }}>
+      <h2 className="text-[2rem] md:text-5xl font-extrabold text-crema leading-[1.05] tracking-[-0.03em]" style={{ textWrap: 'balance' }}>
         {title}
       </h2>
       {sub && <p className="text-crema/60 text-lg leading-relaxed mt-5">{sub}</p>}
@@ -50,9 +54,9 @@ export function BtnGhost({ href, children, external = false }) {
     <a
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="inline-flex items-center justify-center min-h-[48px] text-crema font-semibold text-[15px] px-2 underline underline-offset-[6px] decoration-white/30 hover:decoration-crema transition-colors duration-300"
+      className="inline-flex items-center justify-center min-h-[48px] text-crema font-semibold text-[15px] px-2"
     >
-      {children}
+      <span className="subrayado">{children}</span>
     </a>
   )
 }
@@ -72,13 +76,13 @@ export function GridGlow() {
   return null
 }
 
-// Link de texto subrayado, sin flecha.
+// Link de texto con subrayado que se dibuja (.subrayado en index.css), sin flecha.
 export function LinkTexto({ href, children, external = false, className = '' }) {
   return (
     <a
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className={`font-semibold text-[15px] underline underline-offset-[6px] decoration-white/30 hover:decoration-crema transition-colors ${className}`}
+      className={`subrayado font-semibold text-[15px] ${className}`}
     >
       {children}
     </a>

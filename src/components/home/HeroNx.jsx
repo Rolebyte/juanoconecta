@@ -66,7 +66,7 @@ export default function HeroNx() {
             className="inline-flex items-center justify-center min-h-[48px] bg-acento hover:bg-acento-dark text-white font-semibold text-[15px] px-7 rounded-full transition-colors">
             Escribime por WhatsApp
           </a>
-          <a href="#servicios" className="font-semibold text-[15px] underline underline-offset-[6px] decoration-white/30 hover:decoration-crema">
+          <a href="#servicios" className="font-semibold text-[15px] subrayado">
             Ver servicios
           </a>
         </div>

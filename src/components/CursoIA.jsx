@@ -14,7 +14,7 @@ export default function CursoIA() {
             <a href="/curso-ia" className="inline-flex items-center justify-center min-h-[48px] px-7 rounded-full font-semibold text-[15px] bg-acento hover:bg-acento-dark text-white transition-colors">
               Ver el temario
             </a>
-            <a href="/curso-ia#anotarme" className="font-semibold text-[15px] underline underline-offset-[6px] decoration-white/30 hover:decoration-crema">
+            <a href="/curso-ia#anotarme" className="font-semibold text-[15px] subrayado">
               Sumarme a la lista de espera
             </a>
           </div>

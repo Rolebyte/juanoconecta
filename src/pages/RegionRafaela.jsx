@@ -159,7 +159,7 @@ export default function RegionRafaela() {
       <section className="pt-40 pb-24 px-6 relative overflow-hidden">
         <GridGlow />
         <div className="relative max-w-4xl mx-auto text-center">
-          <Eyebrow>Castellanos · Las Colonias · San Martín · San Cristóbal</Eyebrow>
+          <Eyebrow>Castellanos, Las Colonias, San Martín y San Cristóbal</Eyebrow>
           <h1 className="text-4xl md:text-6xl font-bold leading-[1.05] tracking-tight mt-6 mb-6" style={{ textWrap: 'balance' }}>
             Webs, redes e IA para comercios de la región de Rafaela
           </h1>
@@ -181,12 +181,12 @@ export default function RegionRafaela() {
             sub="Podés contratar un servicio solo o combinarlos. Usamos IA para trabajar rápido, pero todo se arma con tu marca." />
           <div className="grid sm:grid-cols-2 gap-5">
             {SERVICIOS.map((s, i) => (
-              <Reveal key={s.titulo} delay={i * 0.06} className="rounded-3xl border border-white/10 bg-[#0F1629] p-7 flex flex-col">
+              <Reveal key={s.titulo} delay={i * 0.06} className="border-t border-white/15 pt-6 flex flex-col">
                 <h3 className="text-xl font-bold text-crema">{s.titulo}</h3>
                 <p className="text-crema/60 leading-relaxed mt-2 text-[15px] flex-1">{s.texto}</p>
                 <div className="mt-5 flex items-center justify-between gap-4 flex-wrap">
                   <span className="font-semibold text-teal">{s.precio}</span>
-                  <a href={s.link} className="text-sm font-semibold text-crema/70 hover:text-white transition-colors">{s.linkTexto} →</a>
+                  <a href={s.link} className="text-sm font-semibold text-crema/70 hover:text-white transition-colors">{s.linkTexto}</a>
                 </div>
               </Reveal>
             ))}
@@ -212,7 +212,7 @@ export default function RegionRafaela() {
           <SectionTitle eyebrow="Zonas" title="Trabajamos en todo el centro-oeste santafesino" />
           <div className="grid md:grid-cols-2 gap-5">
             {ZONAS.map((z, i) => (
-              <Reveal key={z.nombre} delay={i * 0.06} className="rounded-3xl border border-white/10 bg-[#0F1629] p-7">
+              <Reveal key={z.nombre} delay={i * 0.06} className="border-t border-white/15 pt-6">
                 <h3 className="text-2xl font-bold text-crema">Departamento {z.nombre}</h3>
                 <p className="text-crema/65 leading-relaxed mt-3">{z.texto}</p>
                 <p className="text-crema/40 text-sm leading-relaxed mt-5">{z.lugares}.</p>
@@ -229,8 +229,7 @@ export default function RegionRafaela() {
           <SectionTitle eyebrow="Cómo trabajamos" title="Del primer mensaje a tu negocio bien presentado" />
           <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {PASOS.map((p, i) => (
-              <Reveal as="li" key={p.titulo} delay={i * 0.08} className="rounded-3xl border border-white/10 bg-[#0F1629] p-7">
-                <span className="font-bold text-sm tabular-nums text-teal">Paso {i + 1}</span>
+              <Reveal as="li" key={p.titulo} delay={i * 0.08} className="border-t border-white/15 pt-6">
                 <h3 className="text-lg font-bold text-crema mt-3">{p.titulo}</h3>
                 <p className="text-crema/55 leading-relaxed mt-2 text-[15px]">{p.texto}</p>
               </Reveal>
@@ -243,7 +242,7 @@ export default function RegionRafaela() {
       <section className="px-6 pb-24">
         <Reveal className="max-w-6xl mx-auto rounded-2xl border border-dashed border-teal/40 px-6 py-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <p className="text-crema/85 text-lg"><span className="font-bold text-teal">¿Sos de un municipio, comuna o centro comercial? </span>Llevamos capacitaciones en IA para los emprendedores y comercios de tu localidad.</p>
-          <a href="/capacitaciones" className="text-sm font-semibold text-teal hover:text-white transition-colors whitespace-nowrap">Ver capacitaciones →</a>
+          <a href="/capacitaciones" className="text-sm font-semibold text-teal hover:text-white transition-colors whitespace-nowrap">Ver capacitaciones</a>
         </Reveal>
       </section>
 
@@ -255,7 +254,7 @@ export default function RegionRafaela() {
           <SectionTitle center eyebrow="Preguntas frecuentes" title="Lo que nos preguntan los comercios de la región" />
           <div className="grid gap-3">
             {PREGUNTAS.map((p) => (
-              <details key={p.q} className="group rounded-2xl border border-white/10 bg-[#0F1629] px-6 py-5">
+              <details key={p.q} className="group border-b border-white/10 py-5">
                 <summary className="cursor-pointer list-none flex justify-between items-center gap-4 font-semibold text-crema">
                   {p.q}<span className="text-acento text-xl transition-transform group-open:rotate-45">+</span>
                 </summary>
@@ -268,7 +267,7 @@ export default function RegionRafaela() {
 
       {/* CTA */}
       <section className="py-24 px-6">
-        <div className="relative max-w-6xl mx-auto overflow-hidden rounded-[2.5rem] border border-white/10 bg-gradient-to-br from-[#14244A] via-[#121A30] to-[#0B1020] px-6 py-16 md:px-16 md:py-20 text-center">
+        <div className="relative max-w-6xl mx-auto border-t border-white/10 pt-16 md:pt-20 text-center">
           <GridGlow />
           <div className="relative">
             <h2 className="text-3xl md:text-5xl font-bold tracking-tight max-w-3xl mx-auto" style={{ textWrap: 'balance' }}>¿Qué le falta a tu negocio para que lo encuentren?</h2>

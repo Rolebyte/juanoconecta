@@ -22,7 +22,7 @@ export const CURSO = {
     },
     {
       titulo: 'IA para tu negocio',
-      detalle: 'Asistentes, automatizaciones y flujos de trabajo para responder consultas, organizar tareas y vender más.',
+      detalle: 'Asistentes, automatizaciones y flujos de trabajo para responder consultas, organizar tareas y no perder ninguna consulta.',
     },
     {
       titulo: 'Tu web o web app con IA',

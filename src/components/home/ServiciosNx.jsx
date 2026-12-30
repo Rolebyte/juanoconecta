@@ -78,7 +78,7 @@ export default function ServiciosNx() {
                           ))}
                         </ul>
                         {s.planes && (
-                          <a href={s.planes.href} tabIndex={activo ? 0 : -1} className="mt-6 inline-block text-sm font-semibold text-teal underline underline-offset-4 decoration-teal/40 hover:decoration-teal">
+                          <a href={s.planes.href} tabIndex={activo ? 0 : -1} className="mt-6 inline-block text-sm font-semibold text-teal subrayado">
                             {s.planes.texto}
                           </a>
                         )}
