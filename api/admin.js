@@ -76,7 +76,10 @@ const CATEGORIAS_INV = ['publicidad', 'suscripcion', 'contenido', 'herramienta',
 const FRECUENCIAS_INV = ['unico', 'mensual', 'anual']
 const MEDIOS_VTA = ['transferencia', 'efectivo', 'mercadopago', 'tarjeta', 'otro']
 const CASAS_DOLAR = ['oficial', 'blue', 'bolsa', 'tarjeta']
-const esInterno = (g) => /^(inv-|vta-|cfg-)/.test(String(g.ref_id || ''))
+// Cobros (30/12/2026): lo que te deben ("cob-..."), abonos mensuales de clientes fijos ("abo-..."), meta del mes y
+// facturas de las ventas de la tienda ("cfg-cobros"). Mismo esquema que inversiones: JSON en `notas`.
+const LINEAS = ['redes', 'web', 'pauta', 'consultoria', 'capacitaciones', 'agentes', 'tienda', 'otro']
+const esInterno = (g) => /^(inv-|vta-|cfg-|cob-|abo-)/.test(String(g.ref_id || ''))
 const jsonNotas = (g) => { try { return JSON.parse(g.notas || '{}') || {} } catch (e) { return {} } }
 const leerInversion = (g) => {
   const d = jsonNotas(g)
@@ -93,6 +96,23 @@ const leerVentaManual = (g) => {
     id: g.ref_id, mp_id: g.ref_id, manual: true, created_at: `${d.fecha || String(g.created_at || '').slice(0, 10)}T12:00:00-03:00`,
     servicio: g.nombre || '', cliente: d.cliente || '', email: '', monto: Number(d.monto) || 0, moneda: d.moneda === 'USD' ? 'USD' : 'ARS',
     medio: MEDIOS_VTA.includes(d.medio) ? d.medio : 'otro', proyecto: d.proyecto || '', nota: d.nota || '',
+    linea: LINEAS.includes(d.linea) ? d.linea : '', facturado: d.facturado === true, factura: d.factura || '', abono: d.abono || '',
+  }
+}
+const leerPendiente = (g) => {
+  const d = jsonNotas(g)
+  return {
+    id: g.ref_id, concepto: g.nombre || '', cliente: d.cliente || '', contacto: d.contacto || '', monto: Number(d.monto) || 0,
+    moneda: d.moneda === 'USD' ? 'USD' : 'ARS', vence: d.vence || null, linea: LINEAS.includes(d.linea) ? d.linea : '',
+    proyecto: d.proyecto || '', nota: d.nota || '', created_at: g.created_at,
+  }
+}
+const leerAbono = (g) => {
+  const d = jsonNotas(g)
+  return {
+    id: g.ref_id, servicio: g.nombre || '', cliente: d.cliente || '', contacto: d.contacto || '', monto: Number(d.monto) || 0,
+    moneda: d.moneda === 'USD' ? 'USD' : 'ARS', dia: Math.min(31, Math.max(1, Number(d.dia) || 1)), desde: d.desde || null,
+    hasta: d.hasta || null, linea: LINEAS.includes(d.linea) ? d.linea : '', proyecto: d.proyecto || '', nota: d.nota || '',
   }
 }
 const fechaOk = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '')
@@ -299,9 +319,66 @@ export default async function handler(req, res) {
       const datos = {
         fecha: b.fecha, monto, moneda: b.moneda === 'USD' ? 'USD' : 'ARS', cliente: texto(b.cliente, 200),
         medio: MEDIOS_VTA.includes(b.medio) ? b.medio : 'otro', proyecto: texto(b.proyecto, 100), nota: texto(b.nota, 1000),
+        linea: LINEAS.includes(b.linea) ? b.linea : '', facturado: b.facturado === true, factura: texto(b.factura, 60),
+        abono: idOk('abo', b.abono) ? String(b.abono) : '',
       }
+      // Si viene de un pendiente que se cobró entero, se borra el pendiente en el mismo paso.
       const g = await guardarInterno(idOk('vta', b.id) ? String(b.id) : `vta-${Date.now()}`, servicio, datos)
+      if (idOk('cob', b.cerrarPendiente)) await db(`seguimientos?origen=eq.manual&ref_id=eq.${b.cerrarPendiente}`, { method: 'DELETE' })
       return res.status(200).json(leerVentaManual(g))
+    }
+
+    // ---- Cobros: pendientes, abonos, meta del mes y facturas de la tienda ----
+    if (req.method === 'GET' && accion === 'cobros') {
+      const filas = await db('seguimientos?select=ref_id,nombre,notas,created_at&origen=eq.manual&or=(ref_id.like.cob-*,ref_id.like.abo-*,ref_id.eq.cfg-cobros)')
+      const cfg = filas.find((g) => g.ref_id === 'cfg-cobros')
+      return res.status(200).json({
+        pendientes: filas.filter((g) => g.ref_id.startsWith('cob-')).map(leerPendiente),
+        abonos: filas.filter((g) => g.ref_id.startsWith('abo-')).map(leerAbono),
+        config: cfg ? jsonNotas(cfg) : {},
+      })
+    }
+    if (req.method === 'POST' && accion === 'guardar-pendiente') {
+      const b = leerBody(req)
+      const concepto = texto(b.concepto, 200), monto = montoOk(b.monto)
+      if (!concepto) return res.status(400).json({ error: 'Falta qué te deben' })
+      if (!monto) return res.status(400).json({ error: 'Monto inválido' })
+      const datos = {
+        cliente: texto(b.cliente, 200), contacto: texto(b.contacto, 100), monto, moneda: b.moneda === 'USD' ? 'USD' : 'ARS',
+        vence: fechaOk(b.vence) ? b.vence : null, linea: LINEAS.includes(b.linea) ? b.linea : '', proyecto: texto(b.proyecto, 100), nota: texto(b.nota, 1000),
+      }
+      const g = await guardarInterno(idOk('cob', b.id) ? String(b.id) : `cob-${Date.now()}`, concepto, datos)
+      return res.status(200).json(leerPendiente(g))
+    }
+    if (req.method === 'POST' && accion === 'guardar-abono') {
+      const b = leerBody(req)
+      const servicio = texto(b.servicio, 200), monto = montoOk(b.monto)
+      if (!servicio) return res.status(400).json({ error: 'Falta el servicio' })
+      if (!monto) return res.status(400).json({ error: 'Monto inválido' })
+      const datos = {
+        cliente: texto(b.cliente, 200), contacto: texto(b.contacto, 100), monto, moneda: b.moneda === 'USD' ? 'USD' : 'ARS',
+        dia: Math.min(31, Math.max(1, Math.round(Number(b.dia) || 1))), desde: fechaOk(b.desde) ? b.desde : null, hasta: fechaOk(b.hasta) ? b.hasta : null,
+        linea: LINEAS.includes(b.linea) ? b.linea : '', proyecto: texto(b.proyecto, 100), nota: texto(b.nota, 1000),
+      }
+      const g = await guardarInterno(idOk('abo', b.id) ? String(b.id) : `abo-${Date.now()}`, servicio, datos)
+      return res.status(200).json(leerAbono(g))
+    }
+    // Meta del mes y facturas de las ventas de la tienda (no se puede agregar columna a `ventas`): { mp_id: número o 's/n' }.
+    if (req.method === 'POST' && accion === 'guardar-config-cobros') {
+      const b = leerBody(req)
+      const [g] = await db('seguimientos?select=notas&origen=eq.manual&ref_id=eq.cfg-cobros')
+      const actual = g ? jsonNotas(g) : {}
+      const datos = { ...actual }
+      if ('meta' in b) datos.meta = montoOk(b.meta) || null
+      if ('metaGastos' in b) datos.metaGastos = montoOk(b.metaGastos) || null
+      if (b.factura && typeof b.factura === 'object') {
+        const facturas = { ...(actual.facturas || {}) }
+        const mp = texto(b.factura.mp_id, 80)
+        if (mp) { if (b.factura.numero) facturas[mp] = texto(b.factura.numero, 60); else delete facturas[mp] }
+        datos.facturas = facturas
+      }
+      await guardarInterno('cfg-cobros', 'Configuración de cobros', datos)
+      return res.status(200).json(datos)
     }
     if (req.method === 'POST' && accion === 'guardar-config-inversiones') {
       const b = leerBody(req)
@@ -313,8 +390,8 @@ export default async function handler(req, res) {
       await guardarInterno('cfg-inversiones', 'Configuración de inversiones', datos)
       return res.status(200).json(datos)
     }
-    if (req.method === 'POST' && (accion === 'borrar-inversion' || accion === 'borrar-venta-manual')) {
-      const b = leerBody(req), pref = accion === 'borrar-inversion' ? 'inv' : 'vta'
+    if (req.method === 'POST' && ['borrar-inversion', 'borrar-venta-manual', 'borrar-pendiente', 'borrar-abono'].includes(accion)) {
+      const b = leerBody(req), pref = { 'borrar-inversion': 'inv', 'borrar-venta-manual': 'vta', 'borrar-pendiente': 'cob', 'borrar-abono': 'abo' }[accion]
       if (!idOk(pref, b.id)) return res.status(400).json({ error: 'Falta el registro' })
       await db(`seguimientos?origen=eq.manual&ref_id=eq.${b.id}`, { method: 'DELETE' })
       return res.status(200).json({ ok: true })

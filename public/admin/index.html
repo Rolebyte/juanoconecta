@@ -121,6 +121,9 @@ tr:hover td{background:#0E1528}
 .inv-form input,.inv-form select{padding:7px 10px;background:#18223D;border:1px solid #2a3557;border-radius:8px;color:#EAF0FF;font-size:13px;font-family:inherit;width:100%}
 .inv-form input:focus,.inv-form select:focus{outline:none;border-color:#3D7BFF}
 .inv-form .ancho{grid-column:span 2}
+.barra{height:10px;border-radius:999px;background:#18223D;overflow:hidden;margin:10px 0 6px}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,#22D3EE,#3D7BFF);border-radius:999px}
+.msg-cobro{white-space:pre-wrap;background:#0E1528;border:1px solid #22304F;border-radius:8px;padding:8px 10px;margin-top:6px;font-size:12px;color:#CFE0FF}
 .rapidos{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .neg{color:#FF6B6B}.pos{color:#1D9E75}
 td.num,th.num{text-align:right;white-space:nowrap}
@@ -162,7 +165,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
     <button class="tab" data-tab="seguimientos" onclick="showTab('seguimientos')">Seguimientos<span class="n" id="n-hoy"></span></button>
     <button class="tab" data-tab="leads" onclick="showTab('leads')">Leads<span class="n" id="n-leads"></span></button>
     <button class="tab" data-tab="encuestas" onclick="showTab('encuestas')">Encuestas<span class="n" id="n-encuestas"></span></button>
-    <button class="tab" data-tab="ventas" onclick="showTab('ventas')">Ventas<span class="n" id="n-ventas"></span></button>
+    <button class="tab" data-tab="ventas" onclick="showTab('ventas')">Ventas y cobros<span class="n" id="n-ventas"></span></button>
     <button class="tab" data-tab="inversiones" onclick="showTab('inversiones')">Inversiones<span class="n" id="n-inversiones"></span></button>
     <button class="tab" data-tab="clics" onclick="showTab('clics')">Clics en WhatsApp<span class="n" id="n-clics"></span></button>
     <button class="tab" data-tab="opiniones" onclick="showTab('opiniones')">Opiniones<span class="n" id="n-opiniones"></span></button>
@@ -214,12 +217,76 @@ td.num,th.num{text-align:right;white-space:nowrap}
   <div class="panel" id="tab-ventas">
     <div class="metrics">
       <div class="metric"><div class="metric-label">Ventas</div><div class="metric-val" id="v-total">—</div></div>
-      <div class="metric"><div class="metric-label">Facturado</div><div class="metric-val green" id="v-monto">—</div></div>
+      <div class="metric"><div class="metric-label">Cobrado en total</div><div class="metric-val green" id="v-monto">—</div></div>
       <div class="metric"><div class="metric-label">Con cupón</div><div class="metric-val blue" id="v-cupon">—</div></div>
       <div class="metric"><div class="metric-label">Este mes</div><div class="metric-val purple" id="v-mes">—</div></div>
       <div class="metric"><div class="metric-label">Ticket promedio</div><div class="metric-val amber" id="v-ticket">—</div></div>
       <div class="metric"><div class="metric-label">Clics en "Pagar" (30 días)</div><div class="metric-val blue" id="v-intentos">—</div><div class="metric-sub" id="v-intentos-sub"></div></div>
     </div>
+    <div class="card" style="margin:16px 28px 0" id="m-card">
+      <div class="top"><b>Meta del mes</b><span class="metric-sub" id="m-mes"></span></div>
+      <div id="m-estado" class="metric-sub">Poné cuánto necesitás para vos por mes. Los gastos del negocio salen solos de la pestaña Inversiones.</div>
+      <div class="barra"><i id="m-barra" style="width:0"></i></div>
+      <div class="metric-sub" id="m-proyeccion"></div>
+      <div class="inv-form" style="margin-top:10px">
+        <label>Lo que necesitás para vos por mes<input type="number" id="m-meta" min="0" step="1000" inputmode="numeric" placeholder="Ej: 900000"></label>
+        <label>Gastos del negocio por mes<input type="number" id="m-gastos" min="0" step="1000" inputmode="numeric" placeholder="Vacío = los de Inversiones"></label>
+        <div><button class="btn" onclick="guardarMeta()">Guardar meta</button></div>
+      </div>
+    </div>
+
+    <div class="grupo">Lo que te deben</div>
+    <div class="toolbar" style="padding-top:8px">
+      <span class="metric-sub" style="margin:0" id="p-resumen">Saldos, señas por completar y trabajos entregados sin cobrar.</span>
+      <button class="btn btn-sm btn-coral" onclick="abrirPendiente()">+ Me deben</button>
+    </div>
+    <div class="card" id="p-form" style="display:none;margin:0 28px 14px">
+      <div class="top"><b id="p-titulo">Anotar algo que te deben</b></div>
+      <div class="inv-form">
+        <label>Cliente<input id="p-cliente" placeholder="Nombre o negocio" maxlength="200"></label>
+        <label class="ancho">Qué te deben<input id="p-concepto" placeholder="Ej: Saldo etapa 1, segunda cuota web" maxlength="200"></label>
+        <label>Monto<input type="number" id="p-monto" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+        <label>Moneda<select id="p-moneda"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select></label>
+        <label>Para cuándo<input type="date" id="p-vence"></label>
+        <label>Servicio<select id="p-linea" class="sel-linea"></select></label>
+        <label>WhatsApp<input id="p-contacto" placeholder="Opcional, para el mensaje" maxlength="100"></label>
+        <label>Proyecto<input id="p-proyecto" list="proyectos-lista" placeholder="Opcional" maxlength="100"></label>
+        <label class="ancho">Nota<input id="p-nota" placeholder="Opcional: cuándo se cobra, qué falta entregar" maxlength="1000"></label>
+        <div style="display:flex;gap:6px"><button class="btn btn-coral" onclick="guardarPendiente()" id="p-guardar">Guardar</button><button class="btn" onclick="cerrarPendiente()">Cancelar</button></div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Cliente</th><th>Qué</th><th class="num">Monto</th><th>Para cuándo</th><th></th></tr></thead>
+      <tbody id="p-body"><tr><td colspan="5" class="empty">Cargando...</td></tr></tbody></table>
+    </div>
+
+    <div class="grupo">Abonos mensuales (clientes fijos)</div>
+    <div class="toolbar" style="padding-top:8px">
+      <span class="metric-sub" style="margin:0" id="ab-resumen">Cada cliente que te paga todos los meses, con su monto y día de pago.</span>
+      <button class="btn btn-sm btn-coral" onclick="abrirAbono()">+ Abono</button>
+    </div>
+    <div class="card" id="ab-form" style="display:none;margin:0 28px 14px">
+      <div class="top"><b id="ab-titulo">Cargar un abono mensual</b></div>
+      <div class="inv-form">
+        <label>Cliente<input id="ab-cliente" placeholder="Nombre o negocio" maxlength="200"></label>
+        <label class="ancho">Servicio<input id="ab-servicio" placeholder="Ej: Plan Crecé redes" maxlength="200"></label>
+        <label>Monto por mes<input type="number" id="ab-monto" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+        <label>Moneda<select id="ab-moneda"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select></label>
+        <label>Día de pago<input type="number" id="ab-dia" min="1" max="31" step="1" inputmode="numeric" placeholder="Ej: 10"></label>
+        <label>Desde<input type="date" id="ab-desde"></label>
+        <label>Hasta (si se dio de baja)<input type="date" id="ab-hasta"></label>
+        <label>Tipo de servicio<select id="ab-linea" class="sel-linea"></select></label>
+        <label>WhatsApp<input id="ab-contacto" placeholder="Opcional, para el mensaje" maxlength="100"></label>
+        <label class="ancho">Nota<input id="ab-nota" placeholder="Opcional" maxlength="1000"></label>
+        <div style="display:flex;gap:6px"><button class="btn btn-coral" onclick="guardarAbono()" id="ab-guardar">Guardar</button><button class="btn" onclick="cerrarAbono()">Cancelar</button></div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Cliente</th><th>Servicio</th><th class="num">Por mes</th><th>Día</th><th>Este mes</th><th></th></tr></thead>
+      <tbody id="ab-body"><tr><td colspan="6" class="empty">Cargando...</td></tr></tbody></table>
+    </div>
+
+    <div class="grupo">Lo que ya cobraste</div>
     <div class="toolbar">
       <span class="metric-sub" style="margin:0">Las compras de la tienda (Mercado Pago y Gumroad) se traen solas. Lo que te pagan por transferencia, en efectivo o con link propio, cargalo a mano.</span>
       <button class="btn btn-sm btn-coral" onclick="abrirVentaManual()">+ Cargar venta</button>
@@ -234,6 +301,8 @@ td.num,th.num{text-align:right;white-space:nowrap}
         <label>Moneda<select id="vm-moneda"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select></label>
         <label>Cómo te pagó<select id="vm-medio"><option value="transferencia">Transferencia</option><option value="efectivo">Efectivo</option><option value="mercadopago">Mercado Pago (link o QR)</option><option value="tarjeta">Tarjeta</option><option value="otro">Otro</option></select></label>
         <label>Proyecto o campaña<input id="vm-proyecto" list="proyectos-lista" placeholder="Opcional" maxlength="100"></label>
+        <label>Servicio<select id="vm-linea" class="sel-linea"></select></label>
+        <label>N.° de factura<input id="vm-factura" placeholder="Vacío = sin facturar" maxlength="60"></label>
         <label class="ancho">Nota<input id="vm-nota" placeholder="Opcional: seña, cuota 1 de 2, etc." maxlength="1000"></label>
         <div style="display:flex;gap:6px">
           <button class="btn btn-coral" onclick="guardarVentaManual()" id="vm-guardar">Guardar</button>
@@ -242,8 +311,22 @@ td.num,th.num{text-align:right;white-space:nowrap}
       </div>
     </div>
     <div class="table-wrap">
-      <table><thead><tr><th>Fecha</th><th>Servicio</th><th>Monto</th><th>Cliente</th><th>Email</th><th>Cupón / origen</th><th>ID de pago</th><th></th></tr></thead>
+      <table><thead><tr><th>Fecha</th><th>Servicio</th><th>Monto</th><th>Cliente</th><th>Email</th><th>Cupón / origen</th><th>Factura <select class="filter" id="v-filtro-fac" onchange="renderVentas()" style="padding:2px 6px;font-size:11px"><option value="">Todas</option><option value="no">Sin facturar</option><option value="si">Facturadas</option></select></th><th></th></tr></thead>
       <tbody id="v-body"><tr><td colspan="8" class="empty">Cargando...</td></tr></tbody></table>
+    </div>
+
+    <div class="grupo">Qué te deja cada servicio</div>
+    <div class="table-wrap" style="margin-top:10px">
+      <table><thead><tr><th>Servicio</th><th class="num">Cobrado en el año</th><th class="num">Parte del total</th><th class="num">Cobros</th><th class="num">Promedio por cobro</th><th class="num">Abonos por mes</th><th class="num">Te deben</th></tr></thead>
+      <tbody id="sv-body"><tr><td colspan="7" class="empty">Cargando...</td></tr></tbody></table>
+    </div>
+
+    <div class="grupo">Facturación</div>
+    <div class="metrics" style="padding-top:10px">
+      <div class="metric"><div class="metric-label">Cobrado en el año</div><div class="metric-val" id="f-cobrado">—</div></div>
+      <div class="metric"><div class="metric-label">Facturado en el año</div><div class="metric-val green" id="f-facturado">—</div></div>
+      <div class="metric"><div class="metric-label">Sin facturar</div><div class="metric-val amber" id="f-sin">—</div><div class="metric-sub" id="f-sin-sub"></div></div>
+      <div class="metric"><div class="metric-label">Facturado últimos 12 meses</div><div class="metric-val purple" id="f-12">—</div><div class="metric-sub">el número que mira el monotributo</div></div>
     </div>
   </div>
 
@@ -465,7 +548,7 @@ let adminSecret = localStorage.getItem('admin_secret') || '';
 if (adminSecret) {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app').style.display = 'block';
-  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones(); loadAdviento(); loadInversiones();
+  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones(); loadAdviento(); loadInversiones(); loadCobros();
 }
 
 function doLogin() {
@@ -475,7 +558,7 @@ function doLogin() {
   localStorage.setItem('admin_secret', pwd);
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app').style.display = 'block';
-  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones(); loadAdviento(); loadInversiones();
+  loadLeads(); loadExtras(); loadSeg(); loadClics(); loadOpiniones(); loadAdviento(); loadInversiones(); loadCobros();
 }
 function doLogout() { localStorage.removeItem('admin_secret'); location.reload(); }
 
@@ -804,13 +887,19 @@ function renderVentas() {
   document.getElementById('v-cupon').textContent = allVentas.filter((v) => v.cupon && !v.manual).length;
   document.getElementById('v-mes').textContent = pesos(suma(ars.filter((v) => v.created_at?.slice(0, 7) === mes)));
   document.getElementById('v-ticket').textContent = ars.length ? pesos(total / ars.length) : '—';
-  document.getElementById('v-body').innerHTML = allVentas.length
-    ? allVentas.map((v, i) => v.manual
-      ? `<tr><td>${fechaCorta(v.created_at.slice(0, 10))}</td><td>${esc(v.servicio)}${v.nota ? `<div class="metric-sub">${esc(v.nota)}</div>` : ''}</td><td>${monto(v)}</td><td>${esc(v.cliente)}</td><td>—</td><td>${MEDIO_VTA[v.medio] || 'Otro'} (a mano)${v.proyecto ? ` <span class="chip">${esc(v.proyecto)}</span>` : ''}</td><td>—</td><td style="white-space:nowrap"><button class="mini" onclick="editarVentaManual(${i})">Editar</button> <button class="mini" onclick="borrarVentaManual(${i})">Borrar</button></td></tr>`
-      : `<tr><td>${fecha(v.created_at)}</td><td>${esc(v.servicio)}</td><td>${monto(v)}</td><td>${esc(v.cliente)}</td><td>${esc(v.email)}</td><td>${esc(v.cupon || (v.material === 'tienda' ? 'Tienda' : '—'))}</td><td>${esc(v.mp_id)}</td><td></td></tr>`).join('')
-    : '<tr><td colspan="8" class="empty">Todavía no hay ventas. Las de la tienda aparecen solas; las transferencias cargalas con "+ Cargar venta".</td></tr>';
+  const filtroFac = document.getElementById('v-filtro-fac')?.value || '';
+  const visibles = allVentas.map((v, i) => ({ v, i })).filter(({ v }) => !filtroFac || (filtroFac === 'si') === !!facturaDe(v));
+  const celdaFac = (v, i) => facturaDe(v)
+    ? `<span class="chip si">${esc(facturaDe(v))}</span>${v.manual ? '' : ` <button class="mini" onclick="marcarFactura(${i}, true)">Quitar</button>`}`
+    : `<button class="mini" onclick="marcarFactura(${i})">Marcar facturada</button>`;
+  document.getElementById('v-body').innerHTML = visibles.length
+    ? visibles.map(({ v, i }) => v.manual
+      ? `<tr><td>${fechaCorta(v.created_at.slice(0, 10))}</td><td>${esc(v.servicio)}${v.nota ? `<div class="metric-sub">${esc(v.nota)}</div>` : ''}</td><td>${monto(v)}</td><td>${esc(v.cliente)}</td><td>—</td><td>${MEDIO_VTA[v.medio] || 'Otro'} (a mano)${v.proyecto ? ` <span class="chip">${esc(v.proyecto)}</span>` : ''}${v.linea ? ` <span class="chip">${esc(LINEA_TXT[v.linea] || v.linea)}</span>` : ''}</td><td>${celdaFac(v, i)}</td><td style="white-space:nowrap"><button class="mini" onclick="editarVentaManual(${i})">Editar</button> <button class="mini" onclick="borrarVentaManual(${i})">Borrar</button></td></tr>`
+      : `<tr><td>${fecha(v.created_at)}</td><td>${esc(v.servicio)}</td><td>${monto(v)}</td><td>${esc(v.cliente)}</td><td>${esc(v.email)}</td><td>${esc(v.cupon || (v.material === 'tienda' ? 'Tienda' : '—'))}<div class="metric-sub">${esc(v.mp_id)}</div></td><td>${celdaFac(v, i)}</td><td></td></tr>`).join('')
+    : filtroFac ? '<tr><td colspan="8" class="empty">No hay ventas con ese filtro.</td></tr>' : '<tr><td colspan="8" class="empty">Todavía no hay ventas. Las de la tienda aparecen solas; las transferencias cargalas con "+ Cargar venta".</td></tr>';
   renderIntentos();
   if (document.getElementById('i-categoria')?.options.length) renderInversiones();
+  renderCobros();
 }
 
 // Clics en los botones de pago de la tienda: muestran cuánta gente quiso comprar, aunque no haya terminado.
@@ -943,7 +1032,7 @@ async function borrarManual(i) {
 }
 
 // ---- Inversiones: lo que Juan invierte en el negocio (pauta, suscripciones, podcast, herramientas) contra lo que vende ----
-let allInv = [], invEditando = null, invCfg = {}, invDolar = null, vmEditando = null;
+let allInv = [], invEditando = null, invCfg = {}, invDolar = null, vmEditando = null, vmExtra = {};
 const CAT_INV = { publicidad: 'Publicidad (Meta Ads)', suscripcion: 'Suscripción', contenido: 'Contenido y prensa', herramienta: 'Herramienta / software', capacitacion: 'Capacitación', equipo: 'Equipo', servicio: 'Servicio contratado', otro: 'Otro' };
 const FREC_INV = { unico: 'Una vez', mensual: 'Todos los meses', anual: 'Una vez por año' };
 const MEDIO_VTA = { transferencia: 'Transferencia', efectivo: 'Efectivo', mercadopago: 'Mercado Pago', tarjeta: 'Tarjeta', otro: 'Otro' };
@@ -1167,8 +1256,9 @@ async function borrarInversion(i) {
 
 // ---- Ventas cargadas a mano (transferencias, efectivo): se suman a la pestaña Ventas y a los totales de Inversiones ----
 function abrirVentaManual() {
-  vmEditando = null;
-  ['vm-servicio', 'vm-cliente', 'vm-monto', 'vm-proyecto', 'vm-nota'].forEach((id) => { document.getElementById(id).value = ''; });
+  vmEditando = null; vmExtra = {};
+  ['vm-servicio', 'vm-cliente', 'vm-monto', 'vm-proyecto', 'vm-nota', 'vm-factura'].forEach((id) => { document.getElementById(id).value = ''; });
+  llenarLineas(); document.getElementById('vm-linea').value = '';
   document.getElementById('vm-fecha').value = hoyISO();
   document.getElementById('vm-moneda').value = 'ARS';
   document.getElementById('vm-medio').value = 'transferencia';
@@ -1177,7 +1267,7 @@ function abrirVentaManual() {
   document.getElementById('vm-form').style.display = 'block';
   document.getElementById('vm-servicio').focus();
 }
-function cerrarVentaManual() { vmEditando = null; document.getElementById('vm-form').style.display = 'none'; }
+function cerrarVentaManual() { vmEditando = null; vmExtra = {}; document.getElementById('vm-form').style.display = 'none'; }
 function editarVentaManual(i) {
   const v = allVentas[i]; if (!v || !v.manual) return;
   abrirVentaManual();
@@ -1190,6 +1280,9 @@ function editarVentaManual(i) {
   document.getElementById('vm-medio').value = v.medio;
   document.getElementById('vm-proyecto').value = v.proyecto || '';
   document.getElementById('vm-nota').value = v.nota || '';
+  document.getElementById('vm-linea').value = v.linea || '';
+  document.getElementById('vm-factura').value = v.factura || '';
+  vmExtra = { abono: v.abono || undefined };
   document.getElementById('vm-titulo').textContent = 'Editar venta: ' + v.servicio;
   document.getElementById('vm-guardar').textContent = 'Guardar cambios';
   document.getElementById('vm-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1205,14 +1298,18 @@ async function guardarVentaManual() {
     medio: document.getElementById('vm-medio').value,
     proyecto: document.getElementById('vm-proyecto').value.trim(),
     nota: document.getElementById('vm-nota').value.trim(),
+    linea: document.getElementById('vm-linea').value,
+    factura: document.getElementById('vm-factura').value.trim(),
+    ...vmExtra,
   };
+  datos.facturado = !!datos.factura;
   if (!datos.servicio) return showToast('Poné qué vendiste', true);
   if (!datos.fecha) return showToast('Poné la fecha', true);
   if (montoTxt === '' || !(datos.monto >= 0)) return showToast('Poné el monto', true);
   try {
     await postAdmin('guardar-venta-manual', datos);
     showToast(vmEditando ? 'Venta actualizada' : 'Venta cargada');
-    cerrarVentaManual(); loadExtras();
+    cerrarVentaManual(); loadExtras(); if (datos.cerrarPendiente) loadCobros();
   } catch (e) { showToast(e.message, true); }
 }
 async function borrarVentaManual(i) {
@@ -1221,13 +1318,314 @@ async function borrarVentaManual(i) {
   catch (e) { showToast('No se pudo borrar', true); }
 }
 
+// ---- Cobros (30/12/2026): lo que te deben, abonos mensuales, meta del mes, resultado por servicio y facturación ----
+let allPend = [], allAbonos = [], cobCfg = {}, pendEditando = null, aboEditando = null;
+const LINEA_TXT = { redes: 'Redes', web: 'Webs', pauta: 'Pauta (Meta Ads)', consultoria: 'Consultoría', capacitaciones: 'Capacitaciones y clases', agentes: 'Agentes de IA', tienda: 'Tienda online', otro: 'Otro' };
+const ALIAS_COBRO = 'juanoconecta.mp';
+// Las compras de la tienda (Mercado Pago, Gumroad) van solas a "Tienda online".
+const lineaDe = (v) => v.linea || (v.manual ? 'otro' : 'tienda');
+const facturaDe = (v) => (v.manual ? v.factura || (v.facturado ? 's/n' : '') : (cobCfg.facturas || {})[v.mp_id] || '');
+const montoMon = (monto, moneda) => (moneda === 'USD' ? dolaresInv(monto) : pesos(monto));
+const MES_LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+let mensajes = [];
+const botonMensaje = (texto, contacto) => `<button class="mini" onclick="verMensaje(this, ${mensajes.push({ texto, contacto }) - 1})">Mensaje</button>`;
+const nombreCorto = (c) => String(c || '').split(/[·,(]/)[0].trim().split(' ')[0];
+
+function llenarLineas() {
+  document.querySelectorAll('.sel-linea').forEach((sel) => {
+    if (sel.options.length) return;
+    sel.innerHTML = '<option value="">Elegí</option>' + Object.entries(LINEA_TXT).filter(([k]) => k !== 'tienda').map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  });
+}
+
+async function loadCobros() {
+  try {
+    const d = await cargar('/api/admin?accion=cobros');
+    if (!d) return;
+    allPend = d.pendientes || []; allAbonos = d.abonos || []; cobCfg = d.config || {};
+    llenarLineas(); renderCobros(); renderVentas(); renderAvisoHoy();
+  } catch (e) { showToast('Error al cargar cobros', true); }
+}
+
+// Abonos: fecha de pago de este mes (si el mes tiene menos días, el último) y si ya se cobró (una venta a mano con ese abono en el mes).
+function fechaAbono(a, mes) {
+  const [y, m] = mes.split('-').map(Number), ult = new Date(y, m, 0).getDate();
+  return `${mes}-${String(Math.min(a.dia, ult)).padStart(2, '0')}`;
+}
+const abonoActivo = (a, mes) => (!a.desde || a.desde.slice(0, 7) <= mes) && (!a.hasta || a.hasta.slice(0, 7) >= mes);
+const cobroDeAbono = (a, mes) => (allVentas || []).find((v) => v.manual && v.abono === a.id && String(v.created_at).slice(0, 7) === mes);
+function estadoAbono(a, mes = hoyISO().slice(0, 7)) {
+  if (!abonoActivo(a, mes)) return { activo: false };
+  const venta = cobroDeAbono(a, mes), fecha = fechaAbono(a, mes);
+  const dias = Math.round((new Date(fecha) - new Date(hoyISO())) / 86400000);
+  return { activo: true, cobrado: !!venta, venta, fecha, dias };
+}
+
+// Todo lo que te deben hoy: pendientes cargados + abonos de este mes sin cobrar cuya fecha ya llegó o llega en 7 días.
+function resumenDeudas() {
+  const hoy = hoyISO(), t = { ars: 0, usd: 0, n: 0, atrasados: 0 };
+  allPend.forEach((p) => { if (p.moneda === 'USD') t.usd += p.monto; else t.ars += p.monto; t.n++; if (p.vence && p.vence < hoy) t.atrasados++; });
+  allAbonos.forEach((a) => {
+    const e = estadoAbono(a); if (!e.activo || e.cobrado || e.dias > 7) return;
+    if (a.moneda === 'USD') t.usd += a.monto; else t.ars += a.monto; t.n++; if (e.dias < 0) t.atrasados++;
+  });
+  return t;
+}
+
+// Mensaje para mandar por WhatsApp: corto, sin fechas límite ni aumentos, con el alias y una pregunta fácil de responder.
+function mensajeCobro(nombre, que, monto, moneda) {
+  const hola = nombre ? `Hola ${nombre}, ¿cómo va?` : 'Hola, ¿cómo va?';
+  return `${hola} Te paso lo de ${que}: ${montoMon(monto, moneda)}.\nPodés transferir al alias ${ALIAS_COBRO}. ¿Te queda bien hacerlo en estos días? 😊`;
+}
+function waCobro(contacto, texto) {
+  let d = String(contacto || '').replace(/\D/g, '');
+  if (d.length < 8 || /@/.test(contacto)) return '';
+  if (!d.startsWith('54')) d = '549' + d.replace(/^0/, ''); else if (!d.startsWith('549')) d = '549' + d.slice(2);
+  return `https://wa.me/${d}?text=${encodeURIComponent(texto)}`;
+}
+function verMensaje(btn, k) {
+  const { texto, contacto } = mensajes[k] || {}; if (!texto) return;
+  const celda = btn.closest('td'), ya = celda.querySelector('.msg-cobro');
+  if (ya) { ya.remove(); return; }
+  const div = document.createElement('div'); div.className = 'msg-cobro'; div.textContent = texto;
+  const acc = document.createElement('div'); acc.style.marginTop = '6px';
+  const copiar = document.createElement('button'); copiar.className = 'mini'; copiar.textContent = 'Copiar';
+  copiar.onclick = () => navigator.clipboard.writeText(texto).then(() => showToast('Mensaje copiado'));
+  acc.appendChild(copiar);
+  const link = waCobro(contacto, texto);
+  if (link) { const a = document.createElement('a'); a.className = 'mini'; a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Abrir WhatsApp'; a.style.marginLeft = '6px'; acc.appendChild(a); }
+  div.appendChild(acc); celda.appendChild(div);
+}
+
+function renderCobros() {
+  if (!document.getElementById('p-body')) return;
+  mensajes = [];
+  const hoy = hoyISO(), mes = hoy.slice(0, 7);
+
+  // Lo que te deben
+  const pend = [...allPend].sort((x, y) => (x.vence || '9999').localeCompare(y.vence || '9999'));
+  const totP = pend.reduce((t, p) => { t[p.moneda === 'USD' ? 'usd' : 'ars'] += p.monto; return t; }, { ars: 0, usd: 0 });
+  document.getElementById('p-resumen').innerHTML = pend.length ? `En total te deben <b>${dosMonedas(totP.ars, totP.usd)}</b> entre ${pend.length} cobro${pend.length > 1 ? 's' : ''}.` : 'Saldos, señas por completar y trabajos entregados sin cobrar.';
+  document.getElementById('p-body').innerHTML = pend.length
+    ? pend.map((p) => {
+      const i = allPend.indexOf(p), atras = p.vence && p.vence < hoy;
+      const msg = mensajeCobro(nombreCorto(p.cliente), p.concepto.toLowerCase(), p.monto, p.moneda);
+      return `<tr><td>${esc(p.cliente) || '—'}${p.linea ? ` <span class="chip">${esc(LINEA_TXT[p.linea])}</span>` : ''}</td><td>${esc(p.concepto)}${p.nota ? `<div class="metric-sub">${esc(p.nota)}</div>` : ''}</td><td class="num">${montoMon(p.monto, p.moneda)}</td><td>${p.vence ? `${fechaCorta(p.vence)}${atras ? ' <span class="chip no">pasó la fecha</span>' : ''}` : '<span class="metric-sub">sin fecha</span>'}</td><td style="white-space:nowrap">${botonMensaje(msg, p.contacto)} <button class="mini" onclick="cobrarPendiente(${i})">Cobrado</button> <button class="mini" onclick="editarPendiente(${i})">Editar</button> <button class="mini" onclick="borrarPendiente(${i})">Borrar</button></td></tr>`;
+    }).join('')
+    : '<tr><td colspan="5" class="empty">Nadie te debe nada. Cuando cobres una seña o entregues sin cobrar, anotalo con "+ Me deben".</td></tr>';
+
+  // Abonos mensuales
+  const activos = allAbonos.filter((a) => abonoActivo(a, mes));
+  const totA = activos.reduce((t, a) => { t[a.moneda === 'USD' ? 'usd' : 'ars'] += a.monto; return t; }, { ars: 0, usd: 0 });
+  const cobradosA = activos.filter((a) => estadoAbono(a).cobrado).length;
+  document.getElementById('ab-resumen').innerHTML = activos.length ? `Arrancás cada mes con <b>${dosMonedas(totA.ars, totA.usd)}</b> de ${activos.length} cliente${activos.length > 1 ? 's' : ''} fijo${activos.length > 1 ? 's' : ''}. Este mes cobraste ${cobradosA} de ${activos.length}.` : 'Cada cliente que te paga todos los meses, con su monto y día de pago.';
+  const ordenA = [...allAbonos].sort((x, y) => Number(abonoActivo(y, mes)) - Number(abonoActivo(x, mes)) || x.dia - y.dia);
+  document.getElementById('ab-body').innerHTML = ordenA.length
+    ? ordenA.map((a) => {
+      const i = allAbonos.indexOf(a), e = estadoAbono(a);
+      const estado = !e.activo ? '<span class="metric-sub">dado de baja</span>'
+        : e.cobrado ? '<span class="chip si">cobrado</span>'
+          : e.dias < 0 ? `<span class="chip no">sin cobrar, era el ${fechaCorta(e.fecha)}</span>` : `<span class="chip">${e.dias === 0 ? 'hoy' : 'en ' + e.dias + ' días'}</span>`;
+      const msg = mensajeCobro(nombreCorto(a.cliente), `${a.servicio.toLowerCase()} de ${MES_LARGO[Number(mes.slice(5)) - 1]}`, a.monto, a.moneda);
+      const acciones = e.activo && !e.cobrado ? `${botonMensaje(msg, a.contacto)} <button class="mini" onclick="cobrarAbono(${i})">Cobrado este mes</button> ` : '';
+      return `<tr${e.activo ? '' : ' style="opacity:.5"'}><td>${esc(a.cliente) || '—'}</td><td>${esc(a.servicio)}${a.linea ? ` <span class="chip">${esc(LINEA_TXT[a.linea])}</span>` : ''}</td><td class="num">${montoMon(a.monto, a.moneda)}</td><td>${a.dia}</td><td>${estado}</td><td style="white-space:nowrap">${acciones}<button class="mini" onclick="editarAbono(${i})">Editar</button>${e.activo ? ` <button class="mini" onclick="bajaAbono(${i})">Dar de baja</button>` : ''} <button class="mini" onclick="borrarAbono(${i})">Borrar</button></td></tr>`;
+    }).join('')
+    : '<tr><td colspan="6" class="empty">Cargá cada cliente que te paga todos los meses y acá ves quién ya pagó y quién no.</td></tr>';
+
+  // Meta del mes: lo que necesitás para vos + gastos del negocio (los de Inversiones si no ponés otro número)
+  const ventM = ventasMes(mes), cot = cotizActual() || 0;
+  const cobradoMes = ventM.ars + ventM.usd * cot;
+  const invM = typeof totalMes === 'function' ? totalMes(allInv, mes) : { ars: 0, usd: 0 };
+  const gastos = Number(cobCfg.metaGastos) || Math.round(invM.ars + invM.usd * cot);
+  const metaVos = Number(cobCfg.meta) || 0, meta = metaVos ? metaVos + gastos : 0;
+  document.getElementById('m-meta').value = cobCfg.meta || '';
+  document.getElementById('m-gastos').value = cobCfg.metaGastos || '';
+  document.getElementById('m-mes').textContent = mesTxt(mes);
+  const porEntrar = activos.filter((a) => !estadoAbono(a).cobrado).reduce((t, a) => t + (a.moneda === 'USD' ? a.monto * cot : a.monto), 0)
+    + allPend.filter((p) => p.vence && p.vence.slice(0, 7) <= mes).reduce((t, p) => t + (p.moneda === 'USD' ? p.monto * cot : p.monto), 0);
+  if (meta) {
+    const pct = Math.round(cobradoMes / meta * 100), falta = Math.max(0, meta - cobradoMes);
+    document.getElementById('m-estado').innerHTML = `Cobraste <b>${pesos(cobradoMes)}</b> de <b>${pesos(meta)}</b> (${pct}%). ${falta ? `Te faltan <b>${pesos(falta)}</b>.` : '<b class="pos">Llegaste a la meta.</b>'} <span class="metric-sub">Meta = ${pesos(metaVos)} para vos + ${pesos(gastos)} de gastos del negocio${cobCfg.metaGastos ? '' : ' (según Inversiones)'}.</span>`;
+    document.getElementById('m-barra').style.width = Math.min(100, pct) + '%';
+    document.getElementById('m-proyeccion').innerHTML = porEntrar ? `Si cobrás los abonos del mes y lo que vence este mes, entran ${pesos(porEntrar)} más y llegás a ${pesos(cobradoMes + porEntrar)} (${Math.round((cobradoMes + porEntrar) / meta * 100)}%).` : '';
+  } else {
+    document.getElementById('m-estado').innerHTML = `Este mes cobraste <b>${pesos(cobradoMes)}</b>. Poné cuánto necesitás para vos por mes y te muestro cuánto falta.`;
+    document.getElementById('m-barra').style.width = '0';
+    document.getElementById('m-proyeccion').textContent = porEntrar ? `Por entrar este mes: ${pesos(porEntrar)} entre abonos y cobros pendientes.` : '';
+  }
+
+  // Qué te deja cada servicio (año en curso)
+  const anio = hoy.slice(0, 4), delAnio = (allVentas || []).filter((v) => String(v.created_at).slice(0, 4) === anio);
+  const porL = {};
+  const fila = (l) => (porL[l] ||= { ars: 0, usd: 0, n: 0, abonos: 0, deben: 0 });
+  delAnio.forEach((v) => { const f = fila(lineaDe(v)); if (v.moneda && v.moneda !== 'ARS') f.usd += Number(v.monto) || 0; else f.ars += Number(v.monto) || 0; f.n++; });
+  activos.forEach((a) => { fila(a.linea || 'otro').abonos += a.moneda === 'USD' ? a.monto * cot : a.monto; });
+  allPend.forEach((p) => { fila(p.linea || 'otro').deben += p.moneda === 'USD' ? p.monto * cot : p.monto; });
+  const totAnio = Object.values(porL).reduce((t, f) => t + aPesos(f.ars, f.usd), 0);
+  const filasL = Object.entries(porL).sort((x, y) => aPesos(y[1].ars, y[1].usd) - aPesos(x[1].ars, x[1].usd));
+  document.getElementById('sv-body').innerHTML = filasL.length
+    ? filasL.map(([l, f]) => `<tr><td>${esc(LINEA_TXT[l] || l)}</td><td class="num">${dosMonedas(f.ars, f.usd)}</td><td class="num">${totAnio ? Math.round(aPesos(f.ars, f.usd) / totAnio * 100) + '%' : '—'}</td><td class="num">${f.n}</td><td class="num">${f.n ? pesos(aPesos(f.ars, f.usd) / f.n) : '—'}</td><td class="num">${f.abonos ? pesos(f.abonos) : '—'}</td><td class="num">${f.deben ? pesos(f.deben) : '—'}</td></tr>`).join('')
+      + (delAnio.some((v) => v.manual && !v.linea) ? '<tr><td colspan="7" class="metric-sub">Las ventas sin servicio elegido caen en "Otro". Editalas y elegí el servicio para que la tabla sea justa.</td></tr>' : '')
+    : `<tr><td colspan="7" class="empty">Cuando cargues cobros de ${anio} con su servicio, acá ves cuánto te deja cada uno.</td></tr>`;
+
+  // Facturación
+  const sumar = (l) => l.reduce((t, v) => t + aPesos(v.moneda && v.moneda !== 'ARS' ? 0 : Number(v.monto) || 0, v.moneda && v.moneda !== 'ARS' ? Number(v.monto) || 0 : 0), 0);
+  const fac = delAnio.filter(facturaDe), sin = delAnio.filter((v) => !facturaDe(v));
+  const hace12 = new Date(); hace12.setFullYear(hace12.getFullYear() - 1);
+  const ult12 = (allVentas || []).filter((v) => facturaDe(v) && new Date(v.created_at) >= hace12);
+  document.getElementById('f-cobrado').textContent = pesos(sumar(delAnio));
+  document.getElementById('f-facturado').textContent = pesos(sumar(fac));
+  document.getElementById('f-sin').textContent = pesos(sumar(sin));
+  document.getElementById('f-sin-sub').innerHTML = sin.length ? `${sin.length} cobro${sin.length > 1 ? 's' : ''} · <a href="#" onclick="document.getElementById('v-filtro-fac').value='no';renderVentas();document.getElementById('v-body').scrollIntoView({behavior:'smooth'});return false" style="color:#22D3EE">ver cuáles</a>` : 'todo facturado';
+  document.getElementById('f-12').textContent = pesos(sumar(ult12));
+  if (cot === 0 && [...delAnio].some((v) => v.moneda && v.moneda !== 'ARS')) document.getElementById('f-sin-sub').innerHTML += ' (sin contar dólares)';
+}
+
+// ---- Lo que te deben: alta, edición, cobro y borrado ----
+function abrirPendiente() {
+  pendEditando = null; llenarLineas();
+  ['p-cliente', 'p-concepto', 'p-monto', 'p-vence', 'p-contacto', 'p-proyecto', 'p-nota', 'p-linea'].forEach((id) => { document.getElementById(id).value = ''; });
+  document.getElementById('p-moneda').value = 'ARS';
+  document.getElementById('p-titulo').textContent = 'Anotar algo que te deben';
+  document.getElementById('p-form').style.display = 'block';
+  document.getElementById('p-cliente').focus();
+}
+function cerrarPendiente() { pendEditando = null; document.getElementById('p-form').style.display = 'none'; }
+function editarPendiente(i) {
+  const p = allPend[i]; if (!p) return;
+  abrirPendiente(); pendEditando = p.id;
+  [['p-cliente', p.cliente], ['p-concepto', p.concepto], ['p-monto', p.monto], ['p-moneda', p.moneda], ['p-vence', p.vence || ''], ['p-contacto', p.contacto], ['p-proyecto', p.proyecto], ['p-nota', p.nota], ['p-linea', p.linea]].forEach(([id, v]) => { document.getElementById(id).value = v ?? ''; });
+  document.getElementById('p-titulo').textContent = 'Editar: ' + p.concepto;
+  document.getElementById('p-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+async function guardarPendiente() {
+  const datos = {
+    id: pendEditando || undefined,
+    cliente: document.getElementById('p-cliente').value.trim(), concepto: document.getElementById('p-concepto').value.trim(),
+    monto: Number(String(document.getElementById('p-monto').value).replace(',', '.')), moneda: document.getElementById('p-moneda').value,
+    vence: document.getElementById('p-vence').value || null, linea: document.getElementById('p-linea').value,
+    contacto: document.getElementById('p-contacto').value.trim(), proyecto: document.getElementById('p-proyecto').value.trim(), nota: document.getElementById('p-nota').value.trim(),
+  };
+  if (!datos.concepto) return showToast('Poné qué te deben', true);
+  if (!(datos.monto > 0)) return showToast('Poné el monto', true);
+  try { await postAdmin('guardar-pendiente', datos); showToast(pendEditando ? 'Cambios guardados' : 'Anotado'); cerrarPendiente(); loadCobros(); }
+  catch (e) { showToast(e.message, true); }
+}
+// Cobrado: pasa a Ventas con los mismos datos. Si te pagaron una parte, el resto queda como pendiente.
+async function cobrarPendiente(i) {
+  const p = allPend[i]; if (!p) return;
+  const txt = prompt(`¿Cuánto te pagó ${p.cliente || ''}? (${montoMon(p.monto, p.moneda)} es el total)`, String(p.monto));
+  if (txt === null) return;
+  const pago = Number(String(txt).replace(/\./g, '').replace(',', '.'));
+  if (!(pago > 0)) return showToast('Monto inválido', true);
+  const medio = (prompt('¿Cómo te pagó? transferencia, efectivo, mercadopago, tarjeta u otro', 'transferencia') || 'transferencia').trim().toLowerCase();
+  const venta = {
+    fecha: hoyISO(), servicio: p.concepto + (pago < p.monto ? ' (parcial)' : ''), cliente: p.cliente, monto: pago, moneda: p.moneda,
+    medio: MEDIO_VTA[medio] ? medio : 'otro', proyecto: p.proyecto, linea: p.linea, nota: p.nota,
+  };
+  try {
+    if (pago < p.monto) {
+      await postAdmin('guardar-venta-manual', venta);
+      await postAdmin('guardar-pendiente', { ...p, monto: Math.round((p.monto - pago) * 100) / 100 });
+      showToast(`Cobro anotado. Quedan ${montoMon(p.monto - pago, p.moneda)} pendientes`);
+    } else {
+      await postAdmin('guardar-venta-manual', { ...venta, cerrarPendiente: p.id });
+      showToast('Cobrado y pasado a Ventas');
+    }
+    loadExtras(); loadCobros();
+  } catch (e) { showToast(e.message, true); }
+}
+async function borrarPendiente(i) {
+  const p = allPend[i]; if (!p || !confirm(`¿Borrar "${p.concepto}" de ${p.cliente || 'este cliente'}? Usalo solo si ya no te lo van a pagar o lo cargaste mal.`)) return;
+  try { await postAdmin('borrar-pendiente', { id: p.id }); showToast('Borrado'); loadCobros(); }
+  catch (e) { showToast('No se pudo borrar', true); }
+}
+
+// ---- Abonos mensuales ----
+function abrirAbono() {
+  aboEditando = null; llenarLineas();
+  ['ab-cliente', 'ab-servicio', 'ab-monto', 'ab-dia', 'ab-hasta', 'ab-contacto', 'ab-nota', 'ab-linea'].forEach((id) => { document.getElementById(id).value = ''; });
+  document.getElementById('ab-moneda').value = 'ARS';
+  document.getElementById('ab-desde').value = hoyISO();
+  document.getElementById('ab-titulo').textContent = 'Cargar un abono mensual';
+  document.getElementById('ab-form').style.display = 'block';
+  document.getElementById('ab-cliente').focus();
+}
+function cerrarAbono() { aboEditando = null; document.getElementById('ab-form').style.display = 'none'; }
+function editarAbono(i) {
+  const a = allAbonos[i]; if (!a) return;
+  abrirAbono(); aboEditando = a.id;
+  [['ab-cliente', a.cliente], ['ab-servicio', a.servicio], ['ab-monto', a.monto], ['ab-moneda', a.moneda], ['ab-dia', a.dia], ['ab-desde', a.desde || ''], ['ab-hasta', a.hasta || ''], ['ab-contacto', a.contacto], ['ab-nota', a.nota], ['ab-linea', a.linea]].forEach(([id, v]) => { document.getElementById(id).value = v ?? ''; });
+  document.getElementById('ab-titulo').textContent = 'Editar abono: ' + a.cliente;
+  document.getElementById('ab-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+async function guardarAbono() {
+  const datos = {
+    id: aboEditando || undefined,
+    cliente: document.getElementById('ab-cliente').value.trim(), servicio: document.getElementById('ab-servicio').value.trim(),
+    monto: Number(String(document.getElementById('ab-monto').value).replace(',', '.')), moneda: document.getElementById('ab-moneda').value,
+    dia: Number(document.getElementById('ab-dia').value), desde: document.getElementById('ab-desde').value || null, hasta: document.getElementById('ab-hasta').value || null,
+    linea: document.getElementById('ab-linea').value, contacto: document.getElementById('ab-contacto').value.trim(), nota: document.getElementById('ab-nota').value.trim(),
+  };
+  if (!datos.servicio) return showToast('Poné el servicio', true);
+  if (!(datos.monto > 0)) return showToast('Poné el monto', true);
+  if (!(datos.dia >= 1 && datos.dia <= 31)) return showToast('Poné el día de pago (1 a 31)', true);
+  try { await postAdmin('guardar-abono', datos); showToast(aboEditando ? 'Cambios guardados' : 'Abono cargado'); cerrarAbono(); loadCobros(); }
+  catch (e) { showToast(e.message, true); }
+}
+async function cobrarAbono(i) {
+  const a = allAbonos[i]; if (!a) return;
+  const mes = hoyISO().slice(0, 7);
+  const medio = prompt(`¿Cómo te pagó ${a.cliente} el abono de ${mesTxt(mes)}? transferencia, efectivo, mercadopago, tarjeta u otro`, 'transferencia');
+  if (medio === null) return;
+  try {
+    await postAdmin('guardar-venta-manual', {
+      fecha: hoyISO(), servicio: `${a.servicio} · abono ${mesTxt(mes)}`, cliente: a.cliente, monto: a.monto, moneda: a.moneda,
+      medio: MEDIO_VTA[medio.trim().toLowerCase()] ? medio.trim().toLowerCase() : 'otro', proyecto: a.proyecto, linea: a.linea, abono: a.id,
+    });
+    showToast('Abono cobrado y pasado a Ventas'); loadExtras();
+  } catch (e) { showToast(e.message, true); }
+}
+async function bajaAbono(i) {
+  const a = allAbonos[i]; if (!a || !confirm(`¿Dar de baja el abono de ${a.cliente}? Lo ya cobrado queda registrado.`)) return;
+  try { await postAdmin('guardar-abono', { ...a, hasta: hoyISO() }); showToast('Dado de baja'); loadCobros(); }
+  catch (e) { showToast(e.message, true); }
+}
+async function borrarAbono(i) {
+  const a = allAbonos[i]; if (!a || !confirm(`¿Borrar el abono de ${a.cliente}? Si dejó de pagar, mejor "Dar de baja".`)) return;
+  try { await postAdmin('borrar-abono', { id: a.id }); showToast('Borrado'); loadCobros(); }
+  catch (e) { showToast('No se pudo borrar', true); }
+}
+
+// ---- Meta y facturas ----
+async function guardarMeta() {
+  try {
+    cobCfg = await postAdmin('guardar-config-cobros', { meta: Number(document.getElementById('m-meta').value) || null, metaGastos: Number(document.getElementById('m-gastos').value) || null });
+    showToast('Meta guardada'); renderCobros();
+  } catch (e) { showToast(e.message, true); }
+}
+async function marcarFactura(i, quitar) {
+  const v = allVentas[i]; if (!v) return;
+  const numero = quitar ? '' : prompt('Número de factura (podés dejar "s/n")', 's/n');
+  if (numero === null) return;
+  try {
+    if (v.manual) await postAdmin('guardar-venta-manual', { ...v, fecha: v.created_at.slice(0, 10), factura: numero, facturado: !!numero });
+    else cobCfg = await postAdmin('guardar-config-cobros', { factura: { mp_id: v.mp_id, numero } });
+    showToast(numero ? 'Marcada como facturada' : 'Factura quitada');
+    if (v.manual) loadExtras(); else { renderVentas(); }
+  } catch (e) { showToast(e.message, true); }
+}
+
 // Aviso arriba de la pestaña Hoy: cobros de los próximos 7 días y tope del mes.
 function renderAvisoHoy() {
   const el = document.getElementById('h-cobros'); if (!el) return;
   const cobros = proximosCobros(7), tope = estadoTope(), partes = [];
   if (cobros.length) partes.push('<b>Se cobran pronto:</b> ' + cobros.map((c) => `${esc(c.r.concepto)} ${montoInv(c.r)} ${cuandoTxt(c.dias)}`).join(' · ') + '. Si alguna no la usás, dala de baja antes.');
+  const deben = resumenDeudas();
+  if (deben.n) partes.push(`<b>Te deben ${dosMonedas(deben.ars, deben.usd)}</b> entre ${deben.n} cobro${deben.n > 1 ? 's' : ''}${deben.atrasados ? `, ${deben.atrasados} ya pasado${deben.atrasados > 1 ? 's' : ''} de fecha` : ''}. <a href="#" onclick="showTab('ventas');return false" style="color:#22D3EE">Ver y mandar el mensaje</a>`);
   if (tope && tope.pct >= 80) partes.push(`<b class="${tope.pct > 100 ? 'neg' : 'vence'}">${tope.pct > 100 ? 'Pasaste' : 'Estás cerca de'} tu tope de inversión del mes:</b> llevás ${pesos(tope.usado)} de ${pesos(tope.tope)} (${tope.pct}%).`);
-  el.innerHTML = partes.length ? `<div class="hoy-aviso">${partes.join('<br>')} <a href="#" onclick="showTab('inversiones');return false" style="color:#22D3EE">Ver inversiones</a></div>` : '';
+  const deInv = cobros.length || (tope && tope.pct >= 80);
+  el.innerHTML = partes.length ? `<div class="hoy-aviso">${partes.join('<br>')}${deInv ? ` <a href="#" onclick="showTab('inversiones');return false" style="color:#22D3EE">Ver inversiones</a>` : ''}</div>` : '';
 }
 
 function renderInversiones() {
