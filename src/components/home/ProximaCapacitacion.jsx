@@ -31,10 +31,13 @@ export default function ProximaCapacitacion() {
             Las llevamos a tu localidad junto con municipios, comunas y cámaras. Jornadas prácticas, para salir usando la IA en el negocio ese mismo día.
           </p>
           <div className="border-t border-white/10 mt-9 pt-2">
-            <p className="text-teal text-sm font-semibold mt-5">{pasada ? 'Última jornada' : 'Próxima jornada'}</p>
+            <p className="text-teal text-sm font-semibold mt-5">{pasada ? 'Ya lo hicimos' : 'Próxima jornada'}</p>
             <h3 className="text-acento text-3xl md:text-[2.4rem] font-extrabold tracking-tight leading-tight mt-2">{c.titulo}</h3>
+            {/* Una jornada pasada se cuenta como experiencia, sin día ni horario que la hagan ver vieja. */}
             <p className="text-crema/60 leading-relaxed mt-3 max-w-xl">
-              {c.dia}, de {c.horario}. {c.lugar}. {c.contexto.split(' · ')[0]}.
+              {pasada
+                ? `Jornada práctica en el ${c.lugar.replace(/^SUM del /, '')}, dentro del ${c.contexto.split(' · ')[0].replace(/ \d{4}$/, '')}.`
+                : `${c.dia}, de ${c.horario}. ${c.lugar}. ${c.contexto.split(' · ')[0]}.`}
             </p>
           </div>
           <div className="flex flex-wrap gap-x-7 gap-y-4 items-center mt-9">

@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { Suspense, useEffect, useRef } from 'react'
+import { BrowserRouter, Routes, Route, useLocation, matchPath } from 'react-router-dom'
 import { pixel } from './pixel'
+import { paginaDiferida } from './lib/paginaDiferida'
 import { Helmet } from 'react-helmet-async'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -9,11 +10,10 @@ import PopupLeadMagnet from './components/PopupLeadMagnet'
 import WhatsAppButton from './components/WhatsAppButton'
 import Portfolio from './components/Portfolio'
 import CursoIA from './components/CursoIA'
-import CursoIAPage from './pages/CursoIA'
-import Recursos from './pages/Recursos'
-import CapacitacionesInstituciones from './pages/CapacitacionesInstituciones'
-import Material from './pages/Material'
-import PromoTemporada from './pages/PromoTemporada'
+const CursoIAPage = paginaDiferida(() => import('./pages/CursoIA'))
+const Recursos = paginaDiferida(() => import('./pages/Recursos'))
+const CapacitacionesInstituciones = paginaDiferida(() => import('./pages/CapacitacionesInstituciones'))
+const Material = paginaDiferida(() => import('./pages/Material'))
 import PromoBanda from './components/PromoBanda'
 import HeroNx from './components/home/HeroNx'
 import MarqueeClientes from './components/home/MarqueeClientes'
@@ -23,22 +23,22 @@ import CasosNx from './components/home/CasosNx'
 import FaqNx, { faqs } from './components/home/FaqNx'
 import ProcesoNx from './components/home/ProcesoNx'
 import ProximaCapacitacion from './components/home/ProximaCapacitacion'
-import CommunityManagerRafaela from './pages/CommunityManagerRafaela'
-import RedesSocialesNegociosRafaela from './pages/RedesSocialesNegociosRafaela'
-import PublicidadInstagramRafaela from './pages/PublicidadInstagramRafaela'
-import MarketingDigitalRafaela from './pages/MarketingDigitalRafaela'
-import SobreJuanoConecta from './pages/SobreJuanoConecta'
-import Opinion from './pages/Opinion'
-import WebAlojamientosCordoba from './pages/WebAlojamientosCordoba'
-import RegionRafaela from './pages/RegionRafaela'
-import Mexico from './pages/Mexico'
+const CommunityManagerRafaela = paginaDiferida(() => import('./pages/CommunityManagerRafaela'))
+const RedesSocialesNegociosRafaela = paginaDiferida(() => import('./pages/RedesSocialesNegociosRafaela'))
+const PublicidadInstagramRafaela = paginaDiferida(() => import('./pages/PublicidadInstagramRafaela'))
+const MarketingDigitalRafaela = paginaDiferida(() => import('./pages/MarketingDigitalRafaela'))
+const SobreJuanoConecta = paginaDiferida(() => import('./pages/SobreJuanoConecta'))
+const Opinion = paginaDiferida(() => import('./pages/Opinion'))
+const WebAlojamientosCordoba = paginaDiferida(() => import('./pages/WebAlojamientosCordoba'))
+const RegionRafaela = paginaDiferida(() => import('./pages/RegionRafaela'))
+const Mexico = paginaDiferida(() => import('./pages/Mexico'))
 import OpinionesNx from './components/home/OpinionesNx'
-import Privacidad from './pages/Privacidad'
-import Adviento from './pages/Adviento'
-import Prensa from './pages/Prensa'
-import Noel from './pages/Noel'
-import Servicio from './pages/Servicio'
-import ChatJuanoConecta from './pages/ChatJuanoConecta'
+const Privacidad = paginaDiferida(() => import('./pages/Privacidad'))
+const Adviento = paginaDiferida(() => import('./pages/Adviento'))
+const Prensa = paginaDiferida(() => import('./pages/Prensa'))
+const Noel = paginaDiferida(() => import('./pages/Noel'))
+const Servicio = paginaDiferida(() => import('./pages/Servicio'))
+const ChatJuanoConecta = paginaDiferida(() => import('./pages/ChatJuanoConecta'))
 import EnLosMedios from './components/prensa/EnLosMedios'
 
 // Al llegar a cualquier página con /ruta#seccion, el navegador intenta saltar antes de que
@@ -160,12 +160,48 @@ function Home() {
   )
 }
 
+// Ruta → página diferida, para precargar la de la URL actual antes de dibujar.
+const DIFERIDAS = [
+  ['/community-manager-rafaela', CommunityManagerRafaela],
+  ['/redes-sociales-para-negocios-rafaela', RedesSocialesNegociosRafaela],
+  ['/publicidad-instagram-rafaela', PublicidadInstagramRafaela],
+  ['/marketing-digital-rafaela', MarketingDigitalRafaela],
+  ['/sobre-juanoconecta', SobreJuanoConecta],
+  ['/curso-ia', CursoIAPage],
+  ['/tienda', Recursos],
+  ['/capacitaciones', CapacitacionesInstituciones],
+  ['/web-para-alojamientos-cordoba', WebAlojamientosCordoba],
+  ['/webs-y-redes-region-rafaela', RegionRafaela],
+  ['/mx', Mexico],
+  ['/material', Material],
+  ['/material/:slug', Material],
+  ['/opinion', Opinion],
+  ['/privacidad', Privacidad],
+  ['/adviento', Adviento],
+  ['/prensa', Prensa],
+  ['/noel', Noel],
+  ['/chat', ChatJuanoConecta],
+  ['/pagina-web-para-comercios', Servicio],
+  ['/asistente-ia-whatsapp', Servicio],
+  ['/perfil-de-google-para-negocios', Servicio],
+]
+
+export function precargarRuta(pathname) {
+  const hit = DIFERIDAS.find(([ruta]) => matchPath(ruta, pathname))
+  return hit ? hit[1].precargar() : Promise.resolve()
+}
+
+export function precargarTodas() {
+  return Promise.all(DIFERIDAS.map(([, P]) => P.precargar()))
+}
+
 // Rutas compartidas entre el navegador (BrowserRouter) y el prerender de build (StaticRouter).
 export function AppRoutes() {
   return (
     <>
       <IrASeccion />
       <PixelPaginas />
+      <Suspense fallback={<div className="bg-fondo min-h-screen" />}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/community-manager-rafaela" element={<CommunityManagerRafaela />} />
@@ -176,8 +212,6 @@ export function AppRoutes() {
         <Route path="/curso-ia" element={<CursoIAPage />} />
         <Route path="/tienda" element={<Recursos />} />
         <Route path="/capacitaciones" element={<CapacitacionesInstituciones />} />
-        <Route path="/navidad" element={<PromoTemporada slug="navidad" />} />
-        <Route path="/verano" element={<PromoTemporada slug="verano" />} />
         <Route path="/web-para-alojamientos-cordoba" element={<WebAlojamientosCordoba />} />
         <Route path="/webs-y-redes-region-rafaela" element={<RegionRafaela />} />
         <Route path="/mx" element={<Mexico />} />
@@ -193,6 +227,7 @@ export function AppRoutes() {
         <Route path="/asistente-ia-whatsapp" element={<Servicio slug="asistente-ia-whatsapp" />} />
         <Route path="/perfil-de-google-para-negocios" element={<Servicio slug="perfil-de-google-para-negocios" />} />
       </Routes>
+      </Suspense>
     </>
   )
 }
