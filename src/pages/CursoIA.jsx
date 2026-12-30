@@ -44,7 +44,7 @@ export default function CursoIAPage() {
           transition={{ duration: 0.7 }}
           className="relative max-w-4xl mx-auto text-center"
         >
-          <Eyebrow>Formación · JuanoConecta</Eyebrow>
+          <Eyebrow>Formación en IA</Eyebrow>
           <h1 className="text-4xl md:text-7xl font-bold leading-[1.05] tracking-tight mt-6 mb-6" style={{ textWrap: 'balance' }}>
             {CURSO.nombre.replace('Inteligencia Artificial aplicada', '')}
             <span className="text-acento">Inteligencia Artificial aplicada</span>
@@ -54,7 +54,7 @@ export default function CursoIAPage() {
             <BtnPrimary href="#anotarme">Sumarme a la lista de espera</BtnPrimary>
             <BtnGhost href="#temario">Ver el temario</BtnGhost>
           </div>
-          <p className="text-crema/45 text-sm mt-6">{CURSO.estado} · {CURSO.modalidad}</p>
+          <p className="text-crema/45 text-sm mt-6">{CURSO.estado}. {CURSO.modalidad}.</p>
         </motion.div>
       </section>
 
@@ -77,13 +77,11 @@ export default function CursoIAPage() {
 
       {/* Temario */}
       <section id="temario" className="py-24 px-6 relative overflow-hidden">
-        <div className="absolute right-0 top-10 w-[520px] h-[520px] rounded-full bg-acento/10 blur-[140px] pointer-events-none" />
         <div className="relative max-w-6xl mx-auto">
           <SectionTitle eyebrow="Temario" title="Qué vas a aprender" sub="Cuatro módulos prácticos. Salís con herramientas que podés usar al día siguiente." />
           <ol className="border-t border-white/10">
             {CURSO.modulos.map((m, i) => (
-              <li key={m.titulo} className="group grid grid-cols-[auto_1fr] gap-6 md:gap-10 py-8 border-b border-white/10 px-2 md:px-6 hover:bg-white/[0.02] transition-colors">
-                <span className="w-14 md:w-28 text-4xl md:text-6xl font-bold leading-none tabular-nums text-transparent [-webkit-text-stroke:1px_rgba(234,240,255,0.35)] group-hover:[-webkit-text-stroke:1px_#3D7BFF] transition-all">{String(i + 1).padStart(2, '0')}</span>
+              <li key={m.titulo} className="py-8 border-b border-white/10">
                 <div>
                   <h3 className="text-xl md:text-2xl font-bold text-crema">{m.titulo}</h3>
                   <p className="text-crema/55 leading-relaxed mt-2 max-w-2xl">{m.detalle}</p>
@@ -116,7 +114,7 @@ export default function CursoIAPage() {
 
       {/* CTA */}
       <section id="anotarme" className="py-24 px-6 scroll-mt-16">
-        <div className="relative max-w-6xl mx-auto overflow-hidden rounded-[2.5rem] border border-acento/30 bg-gradient-to-br from-[#16245A] via-[#121A30] to-[#0B1020] px-6 py-16 md:px-16 md:py-20 text-center">
+        <div className="relative max-w-6xl mx-auto border-t border-white/10 pt-16 md:pt-20 text-center">
           <GridGlow />
           <div className="relative">
             <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-5">Reservá tu lugar</h2>

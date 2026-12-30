@@ -23,7 +23,7 @@ export default function PromoBanda({ className = '' }) {
               <span className="block text-crema font-semibold leading-snug mt-1">24 días para conectar tu negocio: cada día se abre una puerta con un regalo.</span>
             </span>
           </span>
-          <span className="text-crema text-sm font-semibold whitespace-nowrap underline underline-offset-4 decoration-white/30 group-hover:decoration-crema">Abrir</span>
+          <span className="text-crema text-sm font-semibold whitespace-nowrap subrayado group-hover:decoration-crema">Abrir</span>
         </Link>
       )}
       {promos.map((p) => (
@@ -35,7 +35,7 @@ export default function PromoBanda({ className = '' }) {
               <span className="block text-crema font-semibold leading-snug mt-1">{p.banda}</span>
             </span>
           </span>
-          <span className="text-crema text-sm font-semibold whitespace-nowrap underline underline-offset-4 decoration-white/30 group-hover:decoration-crema">Ver</span>
+          <span className="text-crema text-sm font-semibold whitespace-nowrap subrayado group-hover:decoration-crema">Ver</span>
         </Link>
       ))}
     </div>

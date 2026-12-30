@@ -115,7 +115,7 @@ function ProjectCard({ project, onClick }) {
       <div>
         <p className="text-crema/60 leading-relaxed">{project.desc}</p>
         <p className="text-crema/40 text-sm mt-3">{project.tags.join(', ')}</p>
-        <span className="inline-block mt-4 text-sm font-semibold text-crema underline underline-offset-4 decoration-white/30 group-hover:decoration-crema">
+        <span className="inline-block mt-4 text-sm font-semibold text-crema subrayado group-hover:decoration-crema">
           {project.live ? 'Ver el sitio' : 'Ver el proyecto'}
         </span>
       </div>

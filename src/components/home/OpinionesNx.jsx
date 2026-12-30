@@ -65,7 +65,7 @@ export default function OpinionesNx({
               {todas ? 'Ver menos' : `Ver las ${lista.length} opiniones`}
             </button>
           )}
-          <a href="/opinion" className="text-sm font-semibold text-crema/70 underline underline-offset-4 decoration-white/30 hover:decoration-crema">¿Trabajaste con nosotros? Dejá tu opinión</a>
+          <a href="/opinion" className="text-sm font-semibold text-crema/70 subrayado">¿Trabajaste con nosotros? Dejá tu opinión</a>
         </div>
       </div>
     </section>
