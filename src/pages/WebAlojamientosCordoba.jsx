@@ -105,7 +105,7 @@ const PREGUNTAS = [
   },
   {
     q: '¿Hay algo más económico para empezar?',
-    a: 'Sí. El Kit Temporada arma el contenido de tus redes para el verano con tus fotos, tus tarifas y respuestas listas para las consultas. Está en la página de la Promo Verano.',
+    a: 'Sí. Podés arrancar por el Perfil de Empresa de Google completo, desde $34.900: fotos, horarios, tarifas y WhatsApp para que te encuentren en Maps. Después sumás la web cuando quieras.',
   },
 ]
 
@@ -342,7 +342,7 @@ export default function WebAlojamientosCordoba() {
                 </summary>
                 <p className="text-crema/60 leading-relaxed mt-3">
                   {p.a}
-                  {p.q.startsWith('¿Hay algo más económico') && <> <a href="/verano#paquetes" className="text-teal hover:text-white underline underline-offset-4">Ver el Kit Temporada</a>.</>}
+                  {p.q.startsWith('¿Hay algo más económico') && <> <a href="/perfil-de-google-para-negocios" className="text-teal hover:text-white underline underline-offset-4">Ver el Perfil de Google</a>.</>}
                 </p>
               </details>
             ))}

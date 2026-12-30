@@ -2,7 +2,9 @@
 import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom/server'
 import { HelmetProvider } from 'react-helmet-async'
-import { AppRoutes } from './App.jsx'
+import { AppRoutes, precargarTodas } from './App.jsx'
+
+export { precargarTodas }
 
 export function render(url) {
   const helmetContext = {}

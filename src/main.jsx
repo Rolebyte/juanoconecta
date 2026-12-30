@@ -1,7 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { HelmetProvider } from 'react-helmet-async'
-import App from './App.jsx'
+import App, { precargarRuta } from './App.jsx'
 import './index.css'
 import { pixel } from './pixel'
 
@@ -26,10 +26,13 @@ document.addEventListener('click', (e) => {
   }
 }, true)
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+// Primero baja el código de la página actual (si no es el inicio) y recién ahí dibuja,
+// así el texto prerenderizado no se reemplaza por una pantalla vacía.
+const dibujar = () => ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <HelmetProvider>
       <App />
     </HelmetProvider>
   </React.StrictMode>,
 )
+precargarRuta(window.location.pathname).then(dibujar, dibujar)

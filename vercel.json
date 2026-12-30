@@ -10,6 +10,16 @@
       ],
       "destination": "https://juanoconecta.ar/$1",
       "permanent": true
+    },
+    {
+      "source": "/navidad",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/verano",
+      "destination": "/web-para-alojamientos-cordoba",
+      "permanent": false
     }
   ],
   "rewrites": [

@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url'
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(raiz, 'dist')
-const { render } = await import(path.join(raiz, 'dist-ssr', 'entry-server.js'))
+const { render, precargarTodas } = await import(path.join(raiz, 'dist-ssr', 'entry-server.js'))
+// Las páginas se cargan aparte en el navegador; para el prerender las precargamos todas.
+await precargarTodas()
 
 const RUTAS = [
   '/',
@@ -19,8 +21,6 @@ const RUTAS = [
   '/curso-ia',
   '/tienda',
   '/capacitaciones',
-  '/navidad',
-  '/verano',
   '/web-para-alojamientos-cordoba',
   '/webs-y-redes-region-rafaela',
   '/mx',
