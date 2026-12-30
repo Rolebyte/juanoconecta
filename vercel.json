@@ -20,6 +20,11 @@
       "source": "/verano",
       "destination": "/web-para-alojamientos-cordoba",
       "permanent": false
+    },
+    {
+      "source": "/mx",
+      "destination": "/",
+      "permanent": false
     }
   ],
   "rewrites": [
