@@ -25,33 +25,10 @@ h1 span{color:var(--cian)}
 .bar{flex:1;font-size:13px;color:var(--mut)}
 .bar i{display:block;height:8px;border-radius:9px;background:#ffffff1a;margin-top:4px;overflow:hidden}
 .bar b{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--cian),var(--azul));transition:width .6s}
-#stage{position:relative;flex:1;min-height:300px;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#pet{width:min(66vw,290px);height:auto;overflow:visible}
-#body{transform-origin:150px 250px;animation:float 3.2s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-10px) scale(1.02,.98)}}
-.sleep #body{animation:breathe 4s ease-in-out infinite}
-@keyframes breathe{50%{transform:scale(1.03,.97) translateY(4px)}}
-.jump #body{animation:jump .6s ease-out}
-@keyframes jump{30%{transform:translateY(-46px) scale(.94,1.08)}60%{transform:translateY(0) scale(1.08,.9)}}
-.think #body{animation:think 1s ease-in-out infinite}
-@keyframes think{50%{transform:rotate(-4deg) translateY(-4px)}}
-.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
-@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-.sleep .eye{transform:scaleY(.12);animation:none}
-.think .eye{transform:translateY(-6px) scaleY(.9)}
-.happy .eye{display:none}.happy .eyeH{display:inline}
-.eyeH{display:none}
-#mouth{transform-box:fill-box;transform-origin:center;transition:transform .06s}
-#ant{transform-origin:150px 70px;animation:wig 2.4s ease-in-out infinite}
-@keyframes wig{50%{transform:rotate(8deg)}}
-.listen #ant circle{fill:var(--rosa)}
-.listen #ring{opacity:1}
-#ring{opacity:0;transition:opacity .2s}
-.blush{opacity:0;transition:opacity .3s}.happy .blush{opacity:.8}
-#z{position:absolute;top:14%;right:16%;font-weight:800;font-size:28px;color:var(--cian);opacity:0}
-.sleep #z{animation:zz 2.5s infinite}
+#stage{position:relative;flex:1;min-height:340px;margin:0 -16px;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 @keyframes zz{0%{opacity:0;transform:translate(0,10px)}40%{opacity:1}100%{opacity:0;transform:translate(18px,-30px)}}
-#bubble{position:absolute;left:0;right:0;top:4px;margin:auto;max-width:94%;width:max-content;background:#fff;color:#0B1430;border-radius:20px;padding:12px 16px;font-weight:600;font-size:16px;line-height:1.4;box-shadow:0 10px 30px #0006;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;-webkit-user-select:text;user-select:text}
+#bubble{z-index:2;position:absolute;left:0;right:0;top:4px;margin:auto;max-width:94%;width:max-content;background:#fff;color:#0B1430;border-radius:20px;padding:12px 16px;font-weight:600;font-size:16px;line-height:1.4;box-shadow:0 10px 30px #0006;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;-webkit-user-select:text;user-select:text}
 #bubble.on{opacity:1;transform:none}
 #you{min-height:22px;text-align:center;color:var(--mut);font-size:14px;margin:4px 0 8px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
@@ -98,30 +75,7 @@ input::placeholder{color:#9FB3D9aa}
 
  <div id="stage" aria-label="Coni, tocalo para saludarlo">
   <div id="bubble" aria-live="polite"></div>
-  <div id="z">z</div>
-  <svg id="pet" viewBox="0 0 300 300" aria-hidden="true">
-   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FE6FA"/><stop offset=".5" stop-color="#22D3EE"/><stop offset="1" stop-color="#3D7BFF"/></linearGradient>
-    <radialGradient id="sh" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></radialGradient>
-   </defs>
-   <ellipse cx="150" cy="282" rx="80" ry="10" fill="#000" opacity=".3"/>
-   <circle id="ring" cx="150" cy="165" r="112" fill="none" stroke="#FF7AA8" stroke-width="4" stroke-dasharray="10 10"/>
-   <g id="body">
-    <g id="ant"><line x1="150" y1="72" x2="150" y2="40" stroke="#22D3EE" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="34" r="11" fill="#22D3EE"/></g>
-    <path d="M150 70c70 0 105 50 105 110s-40 95-105 95S45 240 45 180 80 70 150 70z" fill="url(#g)"/>
-    <path d="M150 70c70 0 105 50 105 110s-40 95-105 95S45 240 45 180 80 70 150 70z" fill="url(#sh)"/>
-    <ellipse cx="150" cy="170" rx="78" ry="62" fill="#0B1430"/>
-    <ellipse class="eye" cx="120" cy="160" rx="12" ry="17" fill="#EAF2FF"/>
-    <ellipse class="eye" cx="180" cy="160" rx="12" ry="17" fill="#EAF2FF"/>
-    <path class="eyeH" d="M106 164q14-18 28 0" stroke="#EAF2FF" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <path class="eyeH" d="M166 164q14-18 28 0" stroke="#EAF2FF" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <ellipse class="blush" cx="96" cy="192" rx="12" ry="7" fill="#FF7AA8"/>
-    <ellipse class="blush" cx="204" cy="192" rx="12" ry="7" fill="#FF7AA8"/>
-    <ellipse id="mouth" cx="150" cy="200" rx="16" ry="5" fill="#22D3EE"/>
-    <ellipse cx="48" cy="190" rx="14" ry="22" fill="#3D7BFF"/>
-    <ellipse cx="252" cy="190" rx="14" ry="22" fill="#3D7BFF"/>
-   </g>
-  </svg>
+  <canvas id="cv"></canvas>
  </div>
 
  <div id="you"></div>
@@ -144,10 +98,11 @@ input::placeholder{color:#9FB3D9aa}
  <p class="note" id="note">Tocá el micrófono y hablale. Coni lee tu panel, no cambia nada.</p>
 </main>
 
+<script src="/admin/coni/three.min.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
-const stage=$('stage'), bubble=$('bubble'), mouth=$('mouth');
+const stage=$('stage'), bubble=$('bubble'), mouth={style:{}};
 const RATE = 1.15; // sube el tono de la voz de ElevenLabs para que suene a personaje
 let secret = '';
 try { secret = localStorage.getItem('admin_secret') || ''; } catch(e) {}
@@ -248,9 +203,199 @@ async function ask(q){
 $('f').onsubmit = e => { e.preventDefault(); ask($('q').value); };
 $('chips').onclick = e => { if(e.target.tagName==='BUTTON') ask(e.target.textContent); };
 
+
+/* ---------- Coni en 3D (three.js) ---------- */
+const T = window.THREE;
+let render3d = null;
+if (T) {
+const cv = $('cv');
+const renderer = new T.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.outputEncoding = T.sRGBEncoding;
+const W = () => stage.clientWidth, H = () => stage.clientHeight;
+const scene = new T.Scene();
+// cielo degradé
+{
+ const c = document.createElement('canvas'); c.width = 2; c.height = 256;
+ const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+ gr.addColorStop(0, '#0B1430'); gr.addColorStop(.55, '#1B2E6B'); gr.addColorStop(1, '#2A4FA8');
+ g.fillStyle = gr; g.fillRect(0, 0, 2, 256);
+ const tx = new T.CanvasTexture(c); tx.encoding = T.sRGBEncoding; scene.background = tx;
+}
+scene.fog = new T.Fog(0x1B2E6B, 14, 34);
+
+const cam = new T.PerspectiveCamera(38, 1, 0.1, 100);
+let camAng = 0.2, camH = 2.7;
+function placeCam() { const r = 9 * Math.max(1, H() / Math.max(1, W())); cam.position.set(Math.sin(camAng) * r, camH, Math.cos(camAng) * r); cam.lookAt(0, 1.75, 0); }
+placeCam();
+
+// luces
+scene.add(new T.HemisphereLight(0xbfe8ff, 0x1b2e6b, 0.5));
+const sun = new T.DirectionalLight(0xffffff, 0.85);
+sun.position.set(4, 8, 5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 });
+scene.add(sun);
+const rim = new T.DirectionalLight(0x22D3EE, 0.9); rim.position.set(-5, 3, -4); scene.add(rim);
+
+// toon
+const grad = (() => { const d = new Uint8Array([90, 160, 230, 255]); const t = new T.DataTexture(d, 4, 1, T.LuminanceFormat); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return t; })();
+const toon = (color, extra = {}) => new T.MeshToonMaterial({ color, gradientMap: grad, ...extra });
+const outlineMat = new T.MeshBasicMaterial({ color: 0x06102a, side: T.BackSide });
+function withOutline(mesh, s = 1.045) { const o = new T.Mesh(mesh.geometry, outlineMat); o.scale.setScalar(s); mesh.add(o); return mesh; }
+
+// isla flotante
+const island = new T.Group(); scene.add(island);
+{
+ const top = new T.Mesh(new T.CylinderGeometry(3.2, 3.0, 0.5, 40), toon(0x3D7BFF)); top.position.y = -0.25; top.receiveShadow = true; island.add(top);
+ const grass = new T.Mesh(new T.CylinderGeometry(3.25, 3.25, 0.12, 40), toon(0x1A9FC4)); grass.position.y = 0.02; grass.receiveShadow = true; island.add(grass);
+ const rock = new T.Mesh(new T.ConeGeometry(3.0, 2.6, 7), toon(0x1B2E6B)); rock.position.y = -1.8; rock.rotation.x = Math.PI; island.add(rock);
+ // isologo oC en el piso
+ const ring = (r, a0, a1) => { const m = new T.Mesh(new T.TorusGeometry(r, 0.09, 8, 40, a1 - a0), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .35 })); m.rotation.x = -Math.PI / 2; m.rotation.z = a0; m.position.y = 0.09; return m; };
+ const o = ring(0.7, 0, Math.PI * 2); o.position.x = -1.9; o.position.z = 1.3; island.add(o);
+ const cc = ring(0.7, Math.PI * .25, Math.PI * 1.75); cc.position.x = -0.6; cc.position.z = 1.3; island.add(cc);
+}
+// cubitos flotantes
+const cubes = [];
+for (let i = 0; i < 9; i++) {
+ const m = withOutline(new T.Mesh(new T.BoxGeometry(.35, .35, .35), toon(i % 3 ? 0x22D3EE : 0xffffff)), 1.12);
+ const a = i / 9 * Math.PI * 2, r = 5.2 + (i % 3) * .9;
+ m.position.set(Math.cos(a) * r, 1 + (i % 4) * .7, -Math.abs(Math.sin(a)) * r - 1); m.userData = { a, r, s: .3 + Math.random() * .4, y: m.position.y };
+ scene.add(m); cubes.push(m);
+}
+// estrellitas
+{
+ const g = new T.BufferGeometry(), p = [];
+ for (let i = 0; i < 300; i++) p.push((Math.random() - .5) * 60, Math.random() * 25 + 2, -15 - Math.random() * 20);
+ g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+ scene.add(new T.Points(g, new T.PointsMaterial({ color: 0xffffff, size: .08, transparent: true, opacity: .7 })));
+}
+
+// ---------- Coni ----------
+const coni = new T.Group(); scene.add(coni);
+const rig = new T.Group(); coni.add(rig); // rebote/squash
+const bodyMat = toon(0x22D3EE);
+{ // degradé vertical en el cuerpo con colores por vértice
+}
+const bodyGeo = new T.SphereGeometry(1, 48, 36);
+{
+ const pos = bodyGeo.attributes.position, col = [];
+ const a = new T.Color(0x5FE6FA), b = new T.Color(0x2A5FE0), c = new T.Color();
+ for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); c.copy(b).lerp(a, (y + 1) / 2); col.push(c.r, c.g, c.b); }
+ bodyGeo.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+ bodyMat.vertexColors = true; bodyMat.color.set(0xffffff);
+}
+const body = withOutline(new T.Mesh(bodyGeo, bodyMat), 1.035);
+body.scale.set(1.05, 1.0, 0.95); body.position.y = 1.35; body.castShadow = true; rig.add(body);
+
+// visor (cara)
+const face = new T.Group(); face.position.set(0, 1.42, 0); rig.add(face);
+const visor = new T.Mesh(new T.SphereGeometry(1, 40, 30, Math.PI / 2 - 1.2, 2.4, 0.78, 1.55), new T.MeshPhongMaterial({ color: 0x0B1430, shininess: 90, specular: 0x446699 }));
+visor.scale.set(0.98, 0.86, 1.08); visor.position.y = -0.05; face.add(visor);
+const glow = c => new T.MeshBasicMaterial({ color: c });
+const eyeL = new T.Mesh(new T.SphereGeometry(0.11, 20, 14), glow(0xEAF2FF)); eyeL.scale.set(1.15, 1.6, .6); eyeL.position.set(-0.26, 0.06, 1.05);
+const eyeR = eyeL.clone(); eyeR.position.x = 0.26;
+face.add(eyeL, eyeR);
+const happyEyes = new T.Group(); face.add(happyEyes); happyEyes.visible = false;
+for (const x of [-0.26, 0.26]) { const h = new T.Mesh(new T.TorusGeometry(0.1, 0.03, 8, 20, Math.PI), glow(0xEAF2FF)); h.position.set(x, 0.02, 1.06); happyEyes.add(h); }
+const mouth3 = new T.Mesh(new T.SphereGeometry(0.1, 20, 12), glow(0x22D3EE)); mouth3.scale.set(1.3, 0.3, .4); mouth3.position.set(0, -0.24, 1.02); face.add(mouth3);
+const blush = []; for (const x of [-0.45, 0.45]) { const b = new T.Mesh(new T.CircleGeometry(0.08, 16), new T.MeshBasicMaterial({ color: 0xFF7AA8, transparent: true, opacity: 0 })); b.position.set(x, -0.12, 0.88); b.scale.y = .6; face.add(b); blush.push(b); }
+
+// antena
+const ant = new T.Group(); ant.position.set(0, 2.33, 0); rig.add(ant);
+const stick = new T.Mesh(new T.CylinderGeometry(0.035, 0.05, 0.45, 8), toon(0x3D7BFF)); stick.position.y = 0.22; ant.add(stick);
+const bulb = new T.Mesh(new T.SphereGeometry(0.13, 20, 14), glow(0x22D3EE)); bulb.position.y = 0.5; ant.add(bulb);
+const bulbLight = new T.PointLight(0x22D3EE, 0.8, 3); bulbLight.position.y = 0.5; ant.add(bulbLight);
+
+// manitos flotantes y patitas
+const handL = withOutline(new T.Mesh(new T.SphereGeometry(0.22, 20, 14), toon(0x3D7BFF)), 1.08); handL.castShadow = true;
+const handR = handL.clone();
+rig.add(handL, handR);
+const feet = [];
+for (const x of [-0.42, 0.42]) { const f = withOutline(new T.Mesh(new T.SphereGeometry(0.24, 20, 14), toon(0x1B2E6B)), 1.08); f.scale.set(1, .6, 1.3); f.position.set(x, 0.18, 0.1); f.castShadow = true; rig.add(f); feet.push(f); }
+// isologo en la panza
+{
+ const m = new T.MeshBasicMaterial({ color: 0xffffff });
+ const o = new T.Mesh(new T.TorusGeometry(0.1, 0.028, 8, 24), m); o.position.set(-0.11, 0.78, 0.92);
+ const c = new T.Mesh(new T.TorusGeometry(0.1, 0.028, 8, 24, Math.PI * 1.5), m); c.position.set(0.11, 0.78, 0.92); c.rotation.z = Math.PI * .25;
+ rig.add(o, c);
+}
+const shadowBlob = new T.Mesh(new T.CircleGeometry(0.9, 32), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .25 }));
+shadowBlob.rotation.x = -Math.PI / 2; shadowBlob.position.y = 0.1; scene.add(shadowBlob);
+
+// Zzz
+const zs = [];
+for (let i = 0; i < 3; i++) {
+ const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#22D3EE'; g.font = '800 52px system-ui'; g.fillText('z', 14, 50);
+ const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), transparent: true, opacity: 0 })); s.scale.setScalar(.45); scene.add(s); zs.push(s);
+}
+// chispas
+const sparks = [];
+function burst(color = 0x22D3EE, n = 14) {
+ for (let i = 0; i < n; i++) {
+  const s = new T.Mesh(new T.OctahedronGeometry(0.07), glow(color)); s.position.copy(coni.position).add(new T.Vector3(0, 1.5, 0));
+  s.userData.v = new T.Vector3((Math.random() - .5) * 5, Math.random() * 4 + 2, (Math.random() - .5) * 5); s.userData.t = 0; scene.add(s); sparks.push(s);
+ }
+}
+
+
+function fit(){ const w=W(), h=H(); if(!w||!h) return; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); placeCam(); }
+new ResizeObserver(fit).observe(stage); fit();
+const look = new T.Vector2();
+let st3='idle', stT=0, happyT=0, blinkT=2, t=0, wasJump=false, wasHappy=false;
+const ray = new T.Raycaster(), ptr = new T.Vector2();
+let drag=null, moved=0;
+const rel = e => { const r=cv.getBoundingClientRect(); return [ (e.clientX-r.left)/r.width*2-1, -((e.clientY-r.top)/r.height)*2+1 ]; };
+cv.addEventListener('pointerdown', e => { drag={x:e.clientX,y:e.clientY,a:camAng,h:camH}; moved=0; });
+addEventListener('pointermove', e => { const [x,y]=rel(e); look.set(Math.max(-1,Math.min(1,x)), Math.max(-1,Math.min(1,y)));
+ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
+ camAng=drag.a-dx*0.008; camH=Math.max(0.6,Math.min(5,drag.h+dy*0.01)); placeCam(); });
+addEventListener('pointerup', e => { if(drag && moved<8){ const [x,y]=rel(e); ptr.set(x,y); ray.setFromCamera(ptr,cam); if(ray.intersectObject(coni,true).length) onTap(); } drag=null; });
+const level3 = () => { if(!speaking) return 0; if(analyser && src){ analyser.getByteTimeDomainData(buf); let m=0; for(let i=0;i<buf.length;i++){ const d=Math.abs(buf[i]-128); if(d>m) m=d; } return Math.min(1,m/60); } return 0.3+Math.random()*0.5; };
+const clock = new T.Clock();
+render3d = function frame(){
+ const dt=Math.min(0.05,clock.getDelta()); t+=dt; stT+=dt;
+ const cl=stage.classList, sleeping=cl.contains('sleep'), thinking=cl.contains('think'), listen=cl.contains('listen');
+ const jumpNow=cl.contains('jump'); if(jumpNow && !wasJump){ st3='jump'; stT=0; burst(); } wasJump=jumpNow;
+ const hap=cl.contains('happy'); if(hap) happyT=0.3; wasHappy=hap;
+ let y=sleeping?Math.sin(t*1.4)*0.03:Math.sin(t*2.4)*0.12+0.12, sx=1, sy=1, rotY=0, tilt=0;
+ if(st3==='jump'){ const p=stT/0.75; if(p<1){ y+=Math.sin(p*Math.PI)*1.2; rotY=p*Math.PI*2; const sq=Math.sin(p*Math.PI*2); sy=1+sq*0.12; sx=1-sq*0.08; if(p<.12){ sy=.82; sx=1.12; } } else st3='idle'; }
+ if(thinking){ tilt=Math.sin(t*2)*0.12; }
+ rig.position.y=y; rig.scale.set(sx,sy,sx); rig.rotation.z+=(tilt-rig.rotation.z)*0.1;
+ const ly=sleeping?0:look.x*0.5, lx=sleeping?0.25:(thinking?-0.2:-look.y*0.25);
+ coni.rotation.y += ((rotY||ly)-coni.rotation.y)*(st3==='jump'?1:0.08);
+ rig.rotation.x += (lx-rig.rotation.x)*0.08;
+ shadowBlob.scale.setScalar(1-y*0.25); shadowBlob.material.opacity=0.28-y*0.08;
+ handL.position.set(-1.25, 1.1+Math.sin(t*2.4+1)*0.08, 0.15);
+ handR.position.set(1.25, 1.1+Math.sin(t*2.4+2)*0.08, 0.15);
+ if(thinking){ handR.position.set(0.55, 1.05, 1.0); }
+ if(speaking && !thinking){ handR.position.y += Math.sin(t*6)*0.12; handL.position.y += Math.cos(t*5)*0.08; }
+ if(sleeping){ handL.position.y=handR.position.y=0.75; }
+ ant.rotation.z=Math.sin(t*3)*0.15;
+ bulb.material.color.set(listen?0xFF7AA8:(thinking?0xFFD166:0x22D3EE)); bulbLight.color.copy(bulb.material.color);
+ const v=level3();
+ bulbLight.intensity=0.6+Math.sin(t*(thinking?10:4))*0.2+v*1.5;
+ happyT-=dt; const happy=happyT>0 && !sleeping;
+ happyEyes.visible=happy; eyeL.visible=eyeR.visible=!happy;
+ blinkT-=dt; let ey=1.6; if(blinkT<0){ ey=0.15; if(blinkT<-0.12) blinkT=2+Math.random()*3; } if(sleeping) ey=0.12;
+ eyeL.scale.y=eyeR.scale.y=ey;
+ const ex=sleeping?0:look.x*0.06, eyy=sleeping?0:(thinking?0.08:look.y*0.04);
+ eyeL.position.set(-0.26+ex,0.06+eyy,1.05); eyeR.position.set(0.26+ex,0.06+eyy,1.05);
+ blush.forEach(b=>b.material.opacity+=((happy?.85:0)-b.material.opacity)*.15);
+ mouth3.scale.set(1.3-v*0.2,0.3+v*1.6,.4);
+ zs.forEach((z,i)=>{ const p=((t*0.5+i/3)%1); z.material.opacity=sleeping?Math.sin(p*Math.PI):0; z.position.set(0.7+p*0.8,2.4+p*1.2,0.3); });
+ cubes.forEach(c=>{ const u=c.userData; c.position.y=u.y+Math.sin(t*u.s*3+u.a)*0.25; c.rotation.x+=dt*u.s; c.rotation.y+=dt*u.s*1.3; });
+ for(let i=sparks.length-1;i>=0;i--){ const s2=sparks[i]; s2.userData.t+=dt; s2.userData.v.y-=9*dt; s2.position.addScaledVector(s2.userData.v,dt); s2.rotation.x+=dt*8; s2.scale.setScalar(Math.max(0,1-s2.userData.t)); if(s2.userData.t>1){ scene.remove(s2); sparks.splice(i,1); } }
+ island.position.y=Math.sin(t*0.8)*0.05;
+ renderer.render(scene,cam);
+ requestAnimationFrame(frame);
+};
+render3d();
+}
+
 /* ---------- mascota ---------- */
 let saludado=false;
-stage.onclick = () => {
+const onTap = () => {
  unlock(); const dormido = stage.classList.contains('sleep'); wake(); an+=6; bars(); mood('happy',1500); mood('jump',600);
  if(!saludado){ saludado=true; return say('¡Hola Juan! Soy Coni. Tocame o preguntame algo.', {clipKey:'hola'}); }
  const r=[['t1','¡Jeje, cosquillas!'],['t2','¡Hola! ¿En qué te ayudo?'],['t3','Estoy acá, listo para laburar.']];
