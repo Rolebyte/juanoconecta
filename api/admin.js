@@ -2,6 +2,7 @@
 // Usa la misma contraseña que los leads (ADMIN_SECRET) y la service key de Supabase.
 import { productos, precioNumero } from '../src/data/tienda.js'
 import { armarHoy } from './_agente-hoy.js'
+import { resumenPanel, responderConi } from './_coni.js'
 import { claveAdmin, cortarAdmin } from './_seguridad.js'
 import { PUERTAS } from '../src/data/adviento.js'
 
@@ -235,6 +236,35 @@ export default async function handler(req, res) {
       } catch (e) {
         console.error('hoy', e?.message)
         return res.status(e?.codigo === 'sin-clave' ? 503 : 502).json({ error: e?.codigo === 'sin-clave' ? 'sin-clave' : 'No se pudo armar la lista. Probá de nuevo en un rato.' })
+      }
+    }
+
+    // Coni, la mascota asistente (/admin/coni): lee un resumen del panel y contesta con voz. Solo lee, no cambia nada.
+    if (req.method === 'POST' && accion === 'coni') {
+      try {
+        const hace = (d) => new Date(Date.now() - d * 86400000).toISOString()
+        const [lista, internos, web, opiniones, clics] = await Promise.all([
+          armarSeguimientos(db),
+          db('seguimientos?select=ref_id,nombre,notas,created_at&origen=eq.manual&or=(ref_id.like.cob-*,ref_id.like.abo-*,ref_id.like.vta-*,ref_id.like.inv-*,ref_id.eq.cfg-cobros)'),
+          db('ventas?select=created_at,servicio,monto,moneda,cliente&order=created_at.desc&limit=60'),
+          db('opiniones?select=created_at,estrellas,servicio,nombre,texto,visible&order=created_at.desc&limit=10').catch(() => []),
+          db(`clics?select=pagina,boton,destino&created_at=gte.${hace(7)}&limit=5000`).catch(() => []),
+        ])
+        const cfg = internos.find((g) => g.ref_id === 'cfg-cobros')
+        const ventas = [...web, ...internos.filter((g) => g.ref_id.startsWith('vta-')).map(leerVentaManual)]
+          .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+        const datos = resumenPanel({
+          lista, ventas, config: cfg ? jsonNotas(cfg) : {},
+          pendientes: internos.filter((g) => g.ref_id.startsWith('cob-')).map(leerPendiente),
+          abonos: internos.filter((g) => g.ref_id.startsWith('abo-')).map(leerAbono),
+          gastos: internos.filter((g) => g.ref_id.startsWith('inv-')).map(leerInversion),
+          opiniones, clics,
+        })
+        return res.status(200).json(await responderConi(datos, leerBody(req)))
+      } catch (e) {
+        console.error('coni', e?.message)
+        if (e?.codigo === 'vacio') return res.status(400).json({ error: 'No te escuché. ¿Me lo repetís?' })
+        return res.status(e?.codigo === 'sin-clave' ? 503 : 502).json({ error: e?.codigo === 'sin-clave' ? 'Me falta la clave de la IA.' : 'Se me cortó la conexión. Probá de nuevo.' })
       }
     }
 
