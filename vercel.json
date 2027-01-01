@@ -33,6 +33,10 @@
       "destination": "/api/$1"
     },
     {
+      "source": "/admin/coni",
+      "destination": "/admin/coni.html"
+    },
+    {
       "source": "/guia-juego",
       "destination": "/guia-juego.html"
     },
@@ -161,6 +165,15 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/admin/coni(.*)",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(self), geolocation=(), payment=()"
         }
       ]
     }

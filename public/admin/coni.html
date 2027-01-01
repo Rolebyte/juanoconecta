@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0B1430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coni">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Coni</title>
+<!-- Coni: mascota asistente privada de Juan. Lee el panel vía /api/admin?accion=coni (misma clave que /admin). -->
+<style>
+:root{color-scheme:dark;--bg:#0B1430;--ink:#EAF2FF;--mut:#9FB3D9;--cian:#22D3EE;--azul:#3D7BFF;--rosa:#FF7AA8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#1B2E6B 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-user-select:none;user-select:none}
+main{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:14px 16px 18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-weight:800;font-size:28px;line-height:1.05;margin:0;letter-spacing:-.5px}
+h1 span{color:var(--cian)}
+.tag{font-size:13px;color:var(--mut)}
+.bars{display:flex;gap:14px;margin-top:10px}
+.bar{flex:1;font-size:13px;color:var(--mut)}
+.bar i{display:block;height:8px;border-radius:9px;background:#ffffff1a;margin-top:4px;overflow:hidden}
+.bar b{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--cian),var(--azul));transition:width .6s}
+#stage{position:relative;flex:1;min-height:300px;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pet{width:min(66vw,290px);height:auto;overflow:visible}
+#body{transform-origin:150px 250px;animation:float 3.2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) scale(1.02,.98)}}
+.sleep #body{animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.03,.97) translateY(4px)}}
+.jump #body{animation:jump .6s ease-out}
+@keyframes jump{30%{transform:translateY(-46px) scale(.94,1.08)}60%{transform:translateY(0) scale(1.08,.9)}}
+.think #body{animation:think 1s ease-in-out infinite}
+@keyframes think{50%{transform:rotate(-4deg) translateY(-4px)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.sleep .eye{transform:scaleY(.12);animation:none}
+.think .eye{transform:translateY(-6px) scaleY(.9)}
+.happy .eye{display:none}.happy .eyeH{display:inline}
+.eyeH{display:none}
+#mouth{transform-box:fill-box;transform-origin:center;transition:transform .06s}
+#ant{transform-origin:150px 70px;animation:wig 2.4s ease-in-out infinite}
+@keyframes wig{50%{transform:rotate(8deg)}}
+.listen #ant circle{fill:var(--rosa)}
+.listen #ring{opacity:1}
+#ring{opacity:0;transition:opacity .2s}
+.blush{opacity:0;transition:opacity .3s}.happy .blush{opacity:.8}
+#z{position:absolute;top:14%;right:16%;font-weight:800;font-size:28px;color:var(--cian);opacity:0}
+.sleep #z{animation:zz 2.5s infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,10px)}40%{opacity:1}100%{opacity:0;transform:translate(18px,-30px)}}
+#bubble{position:absolute;left:0;right:0;top:4px;margin:auto;max-width:94%;width:max-content;background:#fff;color:#0B1430;border-radius:20px;padding:12px 16px;font-weight:600;font-size:16px;line-height:1.4;box-shadow:0 10px 30px #0006;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;-webkit-user-select:text;user-select:text}
+#bubble.on{opacity:1;transform:none}
+#you{min-height:22px;text-align:center;color:var(--mut);font-size:14px;margin:4px 0 8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none}
+button{font:600 15px system-ui,-apple-system,sans-serif;color:var(--ink);background:#ffffff14;border:1px solid #ffffff26;border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+button:focus-visible,input:focus-visible{outline:3px solid var(--cian);outline-offset:2px}
+.care{display:flex;gap:8px;justify-content:center;margin:6px 0 10px;flex-wrap:wrap}
+form{display:flex;gap:8px;align-items:center}
+input{flex:1;font:16px system-ui,-apple-system,sans-serif;color:var(--ink);background:#ffffff12;border:1px solid #ffffff2e;border-radius:999px;padding:12px 16px;min-height:48px;-webkit-user-select:text;user-select:text}
+input::placeholder{color:#9FB3D9aa}
+#mic{width:64px;height:64px;padding:0;border-radius:50%;background:linear-gradient(135deg,var(--cian),var(--azul));border:0;display:grid;place-items:center;flex:none;box-shadow:0 6px 20px #22d3ee44}
+#mic.on{background:var(--rosa);animation:pm 1s infinite}
+@keyframes pm{50%{transform:scale(1.08)}}
+#send{flex:none}
+.note{font-size:13px;color:var(--mut);text-align:center;margin-top:10px}
+#login{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;padding:24px;z-index:9}
+#login form{flex-direction:column;align-items:stretch;width:min(360px,100%)}
+#login h2{margin:0 0 6px;font-size:24px}
+#login p{color:var(--mut);margin:0 0 12px}
+#err{color:var(--rosa);min-height:20px;font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="login">
+ <form id="lf">
+  <h2>Hola, soy Coni</h2>
+  <p>Poné la clave del panel para que pueda leer tus datos.</p>
+  <input id="pwd" type="password" autocomplete="current-password" placeholder="Clave del panel" aria-label="Clave del panel">
+  <div id="err"></div>
+  <button type="submit">Entrar</button>
+ </form>
+</div>
+<main>
+ <header>
+  <div><h1>Co<span>ni</span></h1><div class="tag">Tu mascota asistente</div></div>
+  <button id="mute" aria-label="Sonido">Sonido: sí</button>
+ </header>
+ <div class="bars">
+  <div class="bar">Ánimo <i><b id="bAn" style="width:80%"></b></i></div>
+  <div class="bar">Energía <i><b id="bEn" style="width:70%"></b></i></div>
+ </div>
+
+ <div id="stage" aria-label="Coni, tocalo para saludarlo">
+  <div id="bubble" aria-live="polite"></div>
+  <div id="z">z</div>
+  <svg id="pet" viewBox="0 0 300 300" aria-hidden="true">
+   <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FE6FA"/><stop offset=".5" stop-color="#22D3EE"/><stop offset="1" stop-color="#3D7BFF"/></linearGradient>
+    <radialGradient id="sh" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></radialGradient>
+   </defs>
+   <ellipse cx="150" cy="282" rx="80" ry="10" fill="#000" opacity=".3"/>
+   <circle id="ring" cx="150" cy="165" r="112" fill="none" stroke="#FF7AA8" stroke-width="4" stroke-dasharray="10 10"/>
+   <g id="body">
+    <g id="ant"><line x1="150" y1="72" x2="150" y2="40" stroke="#22D3EE" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="34" r="11" fill="#22D3EE"/></g>
+    <path d="M150 70c70 0 105 50 105 110s-40 95-105 95S45 240 45 180 80 70 150 70z" fill="url(#g)"/>
+    <path d="M150 70c70 0 105 50 105 110s-40 95-105 95S45 240 45 180 80 70 150 70z" fill="url(#sh)"/>
+    <ellipse cx="150" cy="170" rx="78" ry="62" fill="#0B1430"/>
+    <ellipse class="eye" cx="120" cy="160" rx="12" ry="17" fill="#EAF2FF"/>
+    <ellipse class="eye" cx="180" cy="160" rx="12" ry="17" fill="#EAF2FF"/>
+    <path class="eyeH" d="M106 164q14-18 28 0" stroke="#EAF2FF" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path class="eyeH" d="M166 164q14-18 28 0" stroke="#EAF2FF" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <ellipse class="blush" cx="96" cy="192" rx="12" ry="7" fill="#FF7AA8"/>
+    <ellipse class="blush" cx="204" cy="192" rx="12" ry="7" fill="#FF7AA8"/>
+    <ellipse id="mouth" cx="150" cy="200" rx="16" ry="5" fill="#22D3EE"/>
+    <ellipse cx="48" cy="190" rx="14" ry="22" fill="#3D7BFF"/>
+    <ellipse cx="252" cy="190" rx="14" ry="22" fill="#3D7BFF"/>
+   </g>
+  </svg>
+ </div>
+
+ <div id="you"></div>
+ <div class="chips" id="chips">
+  <button type="button">¿Qué tengo pendiente hoy?</button>
+  <button type="button">¿Quién me debe plata?</button>
+  <button type="button">¿A quién le escribo hoy?</button>
+  <button type="button">¿Cómo vengo este mes?</button>
+ </div>
+ <div class="care">
+  <button id="pet-btn" type="button">Acariciar</button>
+  <button id="cafe" type="button">Darle café</button>
+  <button id="nap" type="button">A dormir</button>
+ </div>
+ <form id="f">
+  <input id="q" autocomplete="off" enterkeyhint="send" placeholder="Escribile a Coni…" aria-label="Tu pregunta">
+  <button id="mic" type="button" aria-label="Hablarle"><svg width="28" height="28" viewBox="0 0 24 24" fill="#0B1430"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9z"/></svg></button>
+  <button id="send" type="submit">Enviar</button>
+ </form>
+ <p class="note" id="note">Tocá el micrófono y hablale. Coni lee tu panel, no cambia nada.</p>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const stage=$('stage'), bubble=$('bubble'), mouth=$('mouth');
+const RATE = 1.15; // sube el tono de la voz de ElevenLabs para que suene a personaje
+let secret = '';
+try { secret = localStorage.getItem('admin_secret') || ''; } catch(e) {}
+let an=80, en=70, muted=false, speaking=false, last=Date.now(), listening=false, busy=false;
+const hist = [];
+try { const s = JSON.parse(localStorage.getItem('coni_estado')||'{}'); if(s.an!=null){ an=s.an; en=s.en; } if(s.muted) muted=true; } catch(e) {}
+
+function guardar(){ try{ localStorage.setItem('coni_estado', JSON.stringify({an,en,muted})); }catch(e){} }
+function mood(cls, ms){ stage.classList.add(cls); if(ms) setTimeout(()=>stage.classList.remove(cls), ms); }
+function bars(){ an=Math.max(0,Math.min(100,an)); en=Math.max(0,Math.min(100,en)); $('bAn').style.width=an+'%'; $('bEn').style.width=en+'%'; guardar(); }
+function wake(){ last=Date.now(); stage.classList.remove('sleep'); }
+function showMute(){ $('mute').textContent = muted ? 'Sonido: no' : 'Sonido: sí'; }
+bars(); showMute();
+
+/* ---------- audio: todo pasa por Web Audio (anda en iPhone si se destraba con un toque) ---------- */
+let actx=null, analyser=null, buf=null, src=null;
+function unlock(){
+ if(!actx){
+  try{
+   actx = new (window.AudioContext||window.webkitAudioContext)();
+   analyser = actx.createAnalyser(); analyser.fftSize = 512; buf = new Uint8Array(analyser.fftSize);
+   analyser.connect(actx.destination);
+   const s = actx.createBufferSource(); s.buffer = actx.createBuffer(1,1,22050); s.connect(actx.destination); s.start(0);
+  }catch(e){ actx=null; }
+ }
+ if(actx && actx.state==='suspended') actx.resume();
+}
+function stopAudio(){ try{ src && src.stop(); }catch(e){} src=null; if('speechSynthesis' in window) speechSynthesis.cancel(); speaking=false; mouth.style.transform=''; }
+function lip(){
+ if(!speaking){ mouth.style.transform=''; return; }
+ let v = 0.3+Math.random()*0.5;
+ if(analyser && src){ analyser.getByteTimeDomainData(buf); let m=0; for(let i=0;i<buf.length;i++){ const d=Math.abs(buf[i]-128); if(d>m) m=d; } v=Math.min(1,m/60); }
+ mouth.style.transform = `scale(${0.85+v*0.35},${1+v*3.6})`;
+ requestAnimationFrame(lip);
+}
+async function playBytes(arrayBuffer, rate){
+ if(!actx) throw new Error('sin audio');
+ const ab = await new Promise((ok,ko)=>{ const p = actx.decodeAudioData(arrayBuffer, ok, ko); if(p && p.catch) p.catch(ko); });
+ stopAudio();
+ return new Promise(res=>{
+  const s = actx.createBufferSource(); s.buffer = ab; s.playbackRate.value = rate; s.connect(analyser);
+  s.onended = () => { if(src===s){ speaking=false; src=null; mouth.style.transform=''; } res(); };
+  src = s; speaking = true; s.start(0); lip();
+ });
+}
+const b64 = s => { const bin = atob(s); const u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u.buffer; };
+const clips = {};
+async function clip(k){ if(!clips[k]) clips[k] = fetch('/admin/coni/voz/'+k+'.mp3').then(r=>r.arrayBuffer()); return (await clips[k]).slice(0); }
+function browserVoice(text){
+ return new Promise(res=>{
+  if(!('speechSynthesis' in window)){ res(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang='es-AR'; u.rate=1.05; u.pitch=1.35;
+  const v = speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang)); if(v) u.voice=v;
+  u.onend = u.onerror = () => { speaking=false; res(); };
+  speaking = true; lip(); speechSynthesis.speak(u);
+ });
+}
+
+function bubbleOn(text){ bubble.textContent = text; bubble.classList.add('on'); clearTimeout(bubbleOn.t); }
+function bubbleOffLater(ms){ clearTimeout(bubbleOn.t); bubbleOn.t = setTimeout(()=>bubble.classList.remove('on'), ms); }
+async function say(text, {clipKey, audio}={}){
+ bubbleOn(text);
+ if(!muted){
+  try{
+   if(clipKey) await playBytes(await clip(clipKey), 1);
+   else if(audio) await playBytes(b64(audio), RATE);
+   else await browserVoice(text);
+  }catch(e){ await browserVoice(text); }
+ }
+ bubbleOffLater(muted ? 7000 : 3500);
+}
+
+/* ---------- cerebro: el panel vía /api/admin?accion=coni ---------- */
+async function ask(q){
+ q = (q||'').trim(); if(!q || busy) return;
+ unlock(); wake(); busy = true;
+ $('you').textContent = '“'+q+'”'; $('q').value='';
+ en-=3; an+=2; bars();
+ stage.classList.add('think'); bubbleOn('Mmm, dejame ver…');
+ try{
+  const r = await fetch('/api/admin?accion=coni', { method:'POST', headers:{'Content-Type':'application/json','x-admin-secret':secret},
+   body: JSON.stringify({ texto:q, historial:hist.slice(-8), animo:an, energia:en }) });
+  if(r.status===401){ stage.classList.remove('think'); busy=false; return pedirClave('La clave no anduvo. Probá de nuevo.'); }
+  const d = await r.json().catch(()=>({}));
+  stage.classList.remove('think');
+  if(!r.ok){ busy=false; return say(d.error || 'Se me cortó la conexión. Probá de nuevo.'); }
+  hist.push({role:'user',content:q},{role:'assistant',content:d.texto});
+  if(d.emocion==='feliz') mood('happy',3000);
+  mood('jump',600);
+  await say(d.texto, {audio:d.audio});
+ }catch(e){
+  stage.classList.remove('think');
+  await say('No me puedo conectar. ¿Tenés internet?');
+ }finally{ busy=false; }
+}
+
+$('f').onsubmit = e => { e.preventDefault(); ask($('q').value); };
+$('chips').onclick = e => { if(e.target.tagName==='BUTTON') ask(e.target.textContent); };
+
+/* ---------- mascota ---------- */
+let saludado=false;
+stage.onclick = () => {
+ unlock(); const dormido = stage.classList.contains('sleep'); wake(); an+=6; bars(); mood('happy',1500); mood('jump',600);
+ if(!saludado){ saludado=true; return say('¡Hola Juan! Soy Coni. Tocame o preguntame algo.', {clipKey:'hola'}); }
+ const r=[['t1','¡Jeje, cosquillas!'],['t2','¡Hola! ¿En qué te ayudo?'],['t3','Estoy acá, listo para laburar.']];
+ const x = dormido ? ['t4','¡Epa! Me despertaste.'] : r[Math.floor(Math.random()*r.length)];
+ say(x[1], {clipKey:x[0]});
+};
+$('pet-btn').onclick = () => { unlock(); wake(); an+=15; bars(); mood('happy',2000); say('Mmm, qué lindo. Me subiste el ánimo.', {clipKey:'mimo'}); };
+$('cafe').onclick = () => { unlock(); wake(); en+=25; bars(); mood('jump',600); en>95 ? say('Uy, ya tomé demasiado café. ¡Estoy a mil!', {clipKey:'cafe2'}) : say('¡Gracias! Con este café te ordeno el día entero.', {clipKey:'cafe'}); };
+$('nap').onclick = () => { stopAudio(); bubble.classList.remove('on'); stage.classList.add('sleep'); last=0; };
+$('mute').onclick = () => { muted=!muted; showMute(); guardar(); if(muted) stopAudio(); };
+setInterval(()=>{ en-=1; an-=1; bars(); if(!speaking && !busy && !listening && Date.now()-last>60000) stage.classList.add('sleep'); }, 8000);
+
+/* ---------- micrófono: reconocimiento de voz del navegador (Safari en iPhone y Chrome) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec=null;
+function setMic(on){ listening=on; $('mic').classList.toggle('on',on); stage.classList.toggle('listen',on); if(on) $('you').textContent='Te escucho…'; }
+$('mic').onclick = () => {
+ unlock(); wake(); stopAudio();
+ if(listening){ rec && rec.stop(); return; }
+ if(!SR){ $('q').focus(); $('you').textContent='Acá usá el micrófono del teclado y tocá Enviar'; return; }
+ let texto='', enviado=false;
+ rec = new SR(); rec.lang='es-AR'; rec.interimResults=true; rec.continuous=false;
+ rec.onresult = e => { texto=[...e.results].map(r=>r[0].transcript).join(''); $('you').textContent=texto; };
+ rec.onerror = e => { setMic(false); if(e.error==='not-allowed'||e.error==='service-not-allowed') $('you').textContent='Dale permiso al micrófono en el navegador y probá de nuevo'; else if(e.error==='no-speech') $('you').textContent='No te escuché. Tocá y hablame.'; };
+ rec.onend = () => { setMic(false); if(texto && !enviado){ enviado=true; ask(texto); } };
+ try{ rec.start(); setMic(true); }catch(e){ setMic(false); }
+};
+
+/* ---------- clave ---------- */
+function pedirClave(msg){ $('login').style.display='grid'; $('err').textContent = msg||''; setTimeout(()=>$('pwd').focus(),50); }
+$('lf').onsubmit = e => { e.preventDefault(); const v=$('pwd').value.trim(); if(!v) return; secret=v; try{ localStorage.setItem('admin_secret', v); }catch(e){} $('pwd').value=''; $('login').style.display='none'; };
+if(!secret) pedirClave();
+else setTimeout(()=>{ bubbleOn('¡Hola Juan! Tocame o tocá el micrófono para hablarme.'); bubbleOffLater(5000); }, 500);
+}
+</script>
+</body>
+</html>
